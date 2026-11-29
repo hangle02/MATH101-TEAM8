@@ -49,6 +49,6 @@ env/
 # --- Office lock files ---
 ~$*
 
-# --- Node (nếu demo dùng JS build) ---
+# --- Node (if the demo uses a JS build) ---
 node_modules/
 dist/

@@ -1,212 +1,215 @@
 # Project 2 — How does a computer learn? Gradient descent
 
-**Kế hoạch thực hiện — MATH101 Team 8**
-Nguồn yêu cầu: [Math_101_Project_Guidelines.pdf](Math_101_Project_Guidelines.pdf) (trang 3–4)
+**Project plan — MATH101 Team 8**
+Requirements source: [Math_101_Project_Guidelines.pdf](Math_101_Project_Guidelines.pdf) (pages 3–4)
 
-> **Guiding question:** Đạo hàm giúp cải thiện một dự đoán như thế nào, và khi nào quá trình đó thất bại?
+> **Guiding question:** How can derivatives improve a prediction, and when might the process fail?
 
 ---
 
-## 0. Tổng quan sản phẩm cần nộp
+## 0. Deliverables overview
 
-| Sản phẩm | Ghi chú |
+| Deliverable | Notes |
 |---|---|
-| **Báo cáo viết ngắn** (short written report) | Trình bày đủ Component 1 + Component 2, có trích dẫn nguồn |
-| **Poster** | Trình bày trực quan; thuyết trình nhóm |
-| **Code / spreadsheet** | Cài đặt gradient descent; phải *giải thích được toán bên dưới* |
-| **Demo (khuyến khích)** | Project 2 không bắt buộc demo, nhưng một demo tương tác (QR code trên poster) sẽ tăng điểm trình bày |
-| **Danh mục nguồn** | Trích dẫn dữ liệu, kiến thức toán, hình ảnh, code tham khảo |
+| **Short written report** | Covers Component 1 + Component 2, with citations |
+| **Poster** | Visual presentation; group presentation |
+| **Code / spreadsheet** | Gradient descent implementation; we must *explain the underlying mathematics* |
+| **Demo (recommended)** | Not required for Project 2, but an interactive demo (QR code on the poster) strengthens the presentation |
+| **References** | Cite data, mathematical background, images, and adapted code |
 
-Yêu cầu chung cần nhớ:
-- Phải có **phân tích / lựa chọn mô hình của riêng nhóm**, không chỉ lặp lại ví dụ trên lớp.
-- Dữ liệu: tự đo, dữ liệu công bố, hoặc dữ liệu mô phỏng **được ghi rõ là mô phỏng**.
-- Rubric chấm điểm và yêu cầu nộp chi tiết sẽ được giảng viên gửi riêng → **theo dõi và cập nhật plan khi có**.
+General requirements to keep in mind:
+- The project must include **our own analysis / modeling choices**, not just reproduce a class example.
+- Data: own measurements, published data, or simulated data **clearly labeled as simulated**.
+- Assessment rubric and detailed submission requirements will be provided separately → **track them and update this plan when available**.
 
 ---
 
-## 1. Component 1 — Mô hình toán & phân tích
+## 1. Component 1 — Mathematical model and analysis
 
-### 1.1 Ý tưởng hình học
-**Cần làm:**
-- Giải thích dấu của $L'(a)$: nếu $L'(a) > 0$ thì hàm đang tăng → đi xuống dốc là sang **trái**; nếu $L'(a) < 0$ → sang **phải**. Do đó bước $-\eta L'(a)$ luôn có hướng xuống dốc.
-- Giải thích công thức cập nhật $a_{n+1} = a_n - \eta L'(a_n)$, $\eta > 0$: hướng do dấu đạo hàm quyết định, độ lớn bước tỉ lệ với $|L'(a_n)|$ (dốc càng đứng bước càng dài, gần đáy bước tự nhỏ lại).
-- Giải thích vì sao **bước quá lớn có thể làm loss tăng** dù hướng ban đầu đúng: đạo hàm chỉ là thông tin *cục bộ* (xấp xỉ tuyến tính $L(a+h) \approx L(a) + L'(a)h$ chỉ đúng khi $h$ nhỏ) → bước lớn "nhảy qua" đáy sang sườn bên kia, cao hơn điểm xuất phát.
-- **Hình minh họa:** parabol + tiếp tuyến + 1 bước nhỏ (loss giảm) và 1 bước lớn (loss tăng).
+### 1.1 The geometric idea
+**To do:**
+- Explain the sign of $L'(a)$: if $L'(a) > 0$ the function is increasing → downhill is to the **left**; if $L'(a) < 0$ → to the **right**. Hence the step $-\eta L'(a)$ always points downhill.
+- Explain the update rule $a_{n+1} = a_n - \eta L'(a_n)$, $\eta > 0$: the direction comes from the sign of the derivative, the step size is proportional to $|L'(a_n)|$ (steeper slope → longer step; near the bottom the steps shrink automatically).
+- Explain why **a large step can increase the loss** even though its initial direction is downhill: the derivative is only *local* information (the linear approximation $L(a+h) \approx L(a) + L'(a)h$ only holds for small $h$) → a large step "jumps over" the bottom onto the opposite slope, higher than the starting point.
+- **Figure:** parabola + tangent line + one small step (loss decreases) and one large step (loss increases).
 
-### 1.2 Khảo sát learning rate với $L(a) = c(a-a_*)^2 + d$
-**Cần làm (đã phác thảo lời giải):**
-- $L'(a) = 2c(a - a_*)$. Đặt sai số $e_n = a_n - a_*$:
+### 1.2 Learning rate analysis for $L(a) = c(a-a_*)^2 + d$
+**To do (solution sketched):**
+- $L'(a) = 2c(a - a_*)$. Let the error be $e_n = a_n - a_*$:
   $$e_{n+1} = e_n - \eta \cdot 2c\, e_n = (1 - 2c\eta)\, e_n \;\Rightarrow\; e_n = (1-2c\eta)^n e_0.$$
-- Phân loại theo $r = 1 - 2c\eta$:
+- Classification by $r = 1 - 2c\eta$:
 
-| Khoảng $\eta$ | $r$ | Hành vi |
+| Range of $\eta$ | $r$ | Behavior |
 |---|---|---|
-| $0 < \eta < \frac{1}{2c}$ | $0 < r < 1$ | Hội tụ **đơn điệu** (từ một phía) |
-| $\eta = \frac{1}{2c}$ | $r = 0$ | Tới $a_*$ **sau đúng 1 bước** |
-| $\frac{1}{2c} < \eta < \frac{1}{c}$ | $-1 < r < 0$ | Hội tụ nhưng **dao động** qua lại quanh $a_*$ |
-| $\eta = \frac{1}{c}$ | $r = -1$ | Dao động mãi giữa $a_* \pm e_0$ |
-| $\eta > \frac{1}{c}$ | $r < -1$ | **Phân kỳ** (dao động, biên độ tăng) |
+| $0 < \eta < \frac{1}{2c}$ | $0 < r < 1$ | **Monotone** convergence (from one side) |
+| $\eta = \frac{1}{2c}$ | $r = 0$ | Reaches $a_*$ **in exactly one step** |
+| $\frac{1}{2c} < \eta < \frac{1}{c}$ | $-1 < r < 0$ | Converges but **oscillates** around $a_*$ |
+| $\eta = \frac{1}{c}$ | $r = -1$ | Oscillates forever between $a_* \pm e_0$ |
+| $\eta > \frac{1}{c}$ | $r < -1$ | **Diverges** (oscillation with growing amplitude) |
 
-- Tính thêm: loss $L(a_n) - d = c\,e_n^2 = c\,r^{2n} e_0^2$ → loss giảm theo cấp số nhân với tỉ số $r^2$.
-- **Đồ thị cần vẽ:** (a) "cobweb"/đường zig-zag các điểm $a_n$ trên parabol cho 4–5 giá trị $\eta$; (b) $|e_n|$ theo $n$ (thang log) để thấy tốc độ hội tụ.
-- Chọn cụ thể ví dụ số, vd. $c = 2, a_* = 3, d = 1$ → ngưỡng $\eta = 0.25$ và $\eta = 0.5$.
+- Also: $L(a_n) - d = c\,e_n^2 = c\,r^{2n} e_0^2$ → the loss decreases geometrically with ratio $r^2$.
+- **Figures:** (a) zig-zag ("cobweb") path of $a_n$ on the parabola for 4–5 values of $\eta$; (b) $|e_n|$ vs $n$ (log scale) to show convergence speed.
+- Pick a concrete numerical example, e.g. $c = 2, a_* = 3, d = 1$ → thresholds $\eta = 0.25$ and $\eta = 0.5$.
 
-### 1.3 So sánh với giải trực tiếp $L'(a) = 0$
-**Cần làm:**
-- Với hàm bậc hai: giải trực tiếp ra ngay $a_*$ → gradient descent "thừa".
-- Khi $L'(a) = 0$ khó/không giải được dạng đóng (vd. loss của mô hình mũ ở Component 2, hoặc mô hình nhiều tham số): lặp chỉ cần **tính được $L'$ tại một điểm**, không cần giải phương trình.
-- Nêu thêm: chi phí mỗi bước rẻ, mở rộng được cho hàng triệu tham số (machine learning thực tế); nhược điểm: phải chọn $\eta$, số bước, điều kiện dừng, có thể kẹt local min.
-- (Tùy chọn) nhắc tới Newton's method như một phương pháp lặp khác để so sánh.
+### 1.3 Comparison with solving $L'(a) = 0$ directly
+**To do:**
+- For a quadratic: solving directly gives $a_*$ immediately → gradient descent is "unnecessary".
+- When $L'(a) = 0$ is hard or impossible to solve in closed form (e.g. the exponential model loss in Component 2, or models with many parameters): iteration only requires **evaluating $L'$ at a point**, not solving an equation.
+- Also mention: each step is cheap and the method scales to millions of parameters (real machine learning); drawbacks: choosing $\eta$, number of steps, stopping criterion, possibly getting stuck in a local minimum.
+- (Optional) mention Newton's method as another iterative method for comparison.
 
-### 1.4 Hạn chế: nhiều cực tiểu địa phương
-**Cần làm:**
-- Xây dựng hàm có 2 cực tiểu địa phương **cao thấp khác nhau**, vd. $L(a) = a^4 - 4a^2 + a$ (hoặc tự thiết kế). Tính $L'$, tìm các điểm tới hạn (có thể giải số), xác định min nào là global.
-- Thí nghiệm: chạy GD từ nhiều điểm xuất phát $a_0$ → vẽ "điểm xuất phát → cực tiểu đạt được" (basin of attraction).
-- Giải thích vì sao thuật toán **đứng yên** tại cực tiểu khả vi: $L'(a_*) = 0 \Rightarrow a_{n+1} = a_n - \eta\cdot 0 = a_n$ (điểm bất động); và gần đó mọi bước đều hướng về $a_*$.
-- Chọn **một** trong hai hướng (có trích dẫn nguồn):
-  - **Thoát local min:** random restarts / multi-start, momentum, simulated annealing, nhiễu trong stochastic gradient descent (có thể cài đặt thử random restart — đơn giản nhất).
-  - **Khi nào local min là đủ:** khi chênh lệch loss nhỏ hơn sai số đo/độ chính xác cần thiết; trong deep learning nhiều local min có loss gần như nhau.
-- Nguồn gợi ý: Goodfellow, Bengio, Courville — *Deep Learning* (2016), Ch. 4 & 8; Ruder (2016) *An overview of gradient descent optimization algorithms* (arXiv:1609.04747).
+### 1.4 Limitation: multiple local minima
+**To do:**
+- Construct a function with two local minima of **different heights**, e.g. $L(a) = a^4 - 4a^2 + a$ (or our own design). Compute $L'$, find the critical points (numerically if needed), identify the global minimum.
+- Experiment: run GD from many starting points $a_0$ → plot "starting point → minimum reached" (basin of attraction).
+- Explain why the algorithm **stays fixed** at a differentiable local minimum: $L'(a_*) = 0 \Rightarrow a_{n+1} = a_n - \eta\cdot 0 = a_n$ (fixed point); nearby, every step points back toward $a_*$.
+- Choose **one** of two directions (with citations):
+  - **Escaping a poor local minimum:** random restarts / multi-start, momentum, simulated annealing, noise in stochastic gradient descent (random restart is the simplest to implement).
+  - **When a local minimum is sufficient:** when the loss difference is smaller than measurement error / required accuracy; in deep learning many local minima have nearly equal loss.
+- Suggested sources: Goodfellow, Bengio, Courville — *Deep Learning* (2016), Ch. 4 & 8; Ruder (2016) *An overview of gradient descent optimization algorithms* (arXiv:1609.04747).
 
 ---
 
-## 2. Component 2 — Ứng dụng: fit 2 mô hình một tham số
+## 2. Component 2 — Application: fitting two one-parameter models
 
-Phải fit **cả hai** mô hình: $f_a(x) = ax$ và $f_a(x) = Ae^{ax}$ (A cố định, A > 0).
+We must fit **both** models: $f_a(x) = ax$ and $f_a(x) = Ae^{ax}$ (A fixed, A > 0).
 
-### 2.1 Ứng dụng & dữ liệu — ĐÃ CHỐT: "Ly cà phê của bạn ở lại trong người bao lâu?"
-Chi tiết đầy đủ: [Project2_Caffeine_Proposal.md](Project2_Caffeine_Proposal.md)
+### 2.1 Application & data — DECIDED: "How long does your coffee stay in your body?"
+Full details: [Project2_Caffeine_Proposal.md](Project2_Caffeine_Proposal.md)
 
-| Mô hình | Ứng dụng | Dữ liệu | Phương án dự phòng |
+| Model | Application | Data | Fallback |
 |---|---|---|---|
-| Tuyến tính $C = ax$ | Lượng caffeine (mg) theo thể tích ly (ml). Qua gốc vì 0 ml ⇒ 0 mg. $a$ = nồng độ caffeine (mg/ml). | Hàm lượng caffeine theo cỡ ly do các chuỗi cà phê công bố + cơ sở dữ liệu công khai (USDA FoodData Central) | Gộp nhiều loại cà phê pha máy để có đủ điểm |
-| Mũ $y = Ae^{at}$ | Nồng độ thuốc trong máu giảm dần (pha đào thải). $A$ = nồng độ tại đỉnh, $a<0$, tính **half-life**. Áp dụng: uống cà phê muộn nhất lúc mấy giờ. | Bộ `Theoph` trong R (theophylline, cùng họ với caffeine); nâng cấp: số hóa dữ liệu caffeine từ bài báo | Dữ liệu mô phỏng từ half-life caffeine trong tài liệu, **ghi rõ nhãn** |
+| Linear $C = ax$ | Caffeine (mg) vs cup volume (ml). Through the origin since 0 ml ⇒ 0 mg. $a$ = caffeine concentration (mg/ml). | Caffeine content by cup size published by coffee chains + public databases (USDA FoodData Central) | Combine several brewed-coffee drinks to get enough points |
+| Exponential $y = Ae^{at}$ | Drug concentration in blood during the elimination phase. $A$ = peak concentration, $a<0$, compute the **half-life**. Application: the latest time to drink coffee. | R dataset `Theoph` (theophylline, same family as caffeine); upgrade: digitize caffeine data from a published paper | Simulated data from the literature caffeine half-life, **clearly labeled** |
 
-Liên kết hai mô hình: lượng caffeine $D$ từ mô hình tuyến tính là điểm xuất phát của đường đào thải $De^{at}$ (làm việc theo **lượng mg**, không theo nồng độ, để khớp đơn vị).
+Linking the two models: the caffeine amount $D$ from the linear model is the starting value of the elimination curve $De^{at}$ (work with **amount in mg**, not concentration, so the units match).
 
-### 2.2 Xây dựng loss và đạo hàm
-- **Tuyến tính:**
+### 2.2 Loss functions and derivatives
+- **Linear:**
   $L(a) = \frac{1}{m}\sum (a x_i - y_i)^2$, $\;L'(a) = \frac{2}{m}\sum x_i(a x_i - y_i)$.
-  → $L$ là **parabol** dạng $c(a-a_*)^2 + d$ với $c = \frac{1}{m}\sum x_i^2$, $a_* = \frac{\sum x_i y_i}{\sum x_i^2}$ → **nối trực tiếp với 1.2**: ngưỡng hội tụ $\eta < 1/c = m/\sum x_i^2$ (dự đoán trước rồi kiểm chứng bằng code!).
-- **Mũ:**
-  $L(a) = \frac{1}{m}\sum (A e^{a x_i} - y_i)^2$, $\;L'(a) = \frac{2}{m}\sum (A e^{a x_i} - y_i)\, A x_i e^{a x_i}$.
-  → $L'(a) = 0$ **không giải được dạng đóng** → nối với 1.3.
-- **Cách chọn A:** chỉ fit từ lúc nồng độ đạt đỉnh, dời gốc thời gian về thời điểm đỉnh, $A$ = nồng độ đo tại đỉnh; bàn về ảnh hưởng nếu điểm đỉnh có sai số.
-- Lưu ý đề: dùng sai số bình phương trên **y gốc**, KHÔNG lấy log rồi fit tuyến tính (đó là loss khác). Có thể dùng log-fit chỉ để *so sánh* hoặc chọn $a_0$.
+  → $L$ is a **parabola** of the form $c(a-a_*)^2 + d$ with $c = \frac{1}{m}\sum x_i^2$, $a_* = \frac{\sum x_i y_i}{\sum x_i^2}$ → **direct link to 1.2**: convergence threshold $\eta < 1/c = m/\sum x_i^2$ (predict it first, then verify with code!).
+- **Exponential:**
+  $L(a) = \frac{1}{m}\sum (A e^{a t_i} - y_i)^2$, $\;L'(a) = \frac{2}{m}\sum (A e^{a t_i} - y_i)\, A t_i e^{a t_i}$.
+  → $L'(a) = 0$ **has no closed-form solution** → link to 1.3.
+- **Choosing A:** fit only from the peak onward, shift the time origin to the peak, $A$ = measured peak concentration; discuss the effect of error in the peak value.
+- Guideline note: use squared errors in the **original y-values**, do NOT take logarithms and fit a line (that minimizes a different loss). A log-fit may be used only *for comparison* or to choose $a_0$.
 
-### 2.3 Cài đặt gradient descent
-- Công cụ: **Python (Jupyter notebook: numpy + matplotlib)** là chính; có thể làm thêm bản Google Sheets để minh họa từng bước trên poster.
-- Thí nghiệm bắt buộc:
-  - Nhiều **learning rate** (dưới ngưỡng, gần ngưỡng, vượt ngưỡng) và nhiều **giá trị khởi đầu** $a_0$.
-  - Biểu đồ **loss vs iteration** cho mỗi cấu hình.
-  - Biểu đồ **đường fit vs dữ liệu**.
-  - Điều kiện dừng: $|L'(a_n)| < \varepsilon$ hoặc số vòng tối đa.
-- Kiểm tra: mô hình tuyến tính so với nghiệm đóng $a_*$; mô hình mũ so với kết quả GD từ các $a_0$ khác nhau (và có thể đối chiếu `scipy.optimize` chỉ để kiểm tra).
-- Quan sát mô hình mũ: $L'$ có thể rất lớn khi $a$ xa nghiệm (do $e^{ax}$) → nhạy với $\eta$ và $a_0$, dễ tràn số → ghi lại và giải thích.
+### 2.3 Gradient descent implementation
+- Tools: **Python (Jupyter notebooks: numpy + matplotlib)** as the main tool; optionally a Google Sheets version to illustrate individual steps on the poster.
+- Required experiments:
+  - Several **learning rates** (below, near, and above the threshold) and several **starting values** $a_0$.
+  - **Loss vs iteration** plots for each configuration.
+  - **Fitted curve vs data** plots.
+  - Stopping criterion: $|L'(a_n)| < \varepsilon$ or a maximum number of iterations.
+- Checks: linear model against the closed-form $a_*$; exponential model by comparing GD results from different $a_0$ (optionally cross-check with `scipy.optimize`, for verification only).
+- Exponential model observation: $L'$ can be very large when $a$ is far from the solution (because of $e^{at}$) → sensitive to $\eta$ and $a_0$, risk of overflow → record and explain.
 
-### 2.4 Diễn giải kết quả
-- **Đơn vị & ý nghĩa của $a$:** tuyến tính: mg/ml (nồng độ caffeine của đồ uống); mũ: 1/giờ (tốc độ đào thải).
-- **Half-life:** từ $Ae^{a t_{1/2}} = \tfrac12 A$ ⇒ $t_{1/2} = \frac{\ln 2}{|a|}$. Tính số cụ thể, đối chiếu với half-life caffeine trong tài liệu (thường trích khoảng 3–7 giờ).
-- **Giờ uống muộn nhất:** $De^{at} < N \iff t > \ln(N/D)/a$, với ngưỡng $N$ do nhóm đặt; khảo sát độ nhạy theo $N$ và half-life.
+### 2.4 Interpreting results
+- **Meaning & units of $a$:** linear: mg/ml (caffeine concentration of the drink); exponential: 1/hour (elimination rate).
+- **Half-life:** from $Ae^{a t_{1/2}} = \tfrac12 A$ ⇒ $t_{1/2} = \frac{\ln 2}{|a|}$. Compute it and compare with the caffeine half-life reported in the literature (commonly about 3–7 hours).
+- **Latest drinking time:** $De^{at} < N \iff t > \ln(N/D)/a$, with a threshold $N$ chosen by the team; study the sensitivity to $N$ and to the half-life.
 
-### 2.5 So sánh hai mô hình (phần thảo luận)
-- Mô hình nào tìm được tham số tốt nhất **trực tiếp** (tuyến tính: có; mũ: không).
-- **Độ nhạy** với $\eta$ và $a_0$: tuyến tính có ngưỡng rõ ràng $1/c$; mũ thì độ cong thay đổi theo $a$ → không có một ngưỡng cố định.
-- Hạn chế: hàm lượng caffeine dao động theo cách pha; pha hấp thụ và pha phân bố không theo một hàm mũ đơn; dữ liệu `Theoph` là chất cùng họ chứ không phải caffeine; half-life khác nhau giữa các cá nhân; ngưỡng "ngủ được" là giả thiết.
-- Ghi chú: ứng dụng không bắt buộc thể hiện hiện tượng local minimum.
+### 2.5 Comparing the two models (discussion)
+- Which model's best parameter can be found **directly** (linear: yes; exponential: no).
+- **Sensitivity** to $\eta$ and $a_0$: the linear model has a clear threshold $1/c$; for the exponential model the curvature changes with $a$ → no single fixed threshold.
+- Limitations: caffeine content varies with brewing; the absorption and distribution phases do not follow a single exponential; `Theoph` is a related compound, not caffeine; half-life varies between individuals; the "can sleep" threshold is an assumption.
+- Note: the application does not need to exhibit the local-minimum limitation.
 
 ---
 
 ## 3. Demo & poster
 
-- **Demo tương tác (đề xuất):** trang web nhỏ (HTML/JS) hoặc notebook có slider $\eta$, $a_0$ → xem các bước đi trên đồ thị loss và loss theo iteration. Đặt **QR code** trên poster hoặc mang laptop.
-- **Bố cục poster gợi ý:**
-  1. Câu hỏi + hình "đứng trên đồ thị loss"
-  2. Công thức cập nhật & ý nghĩa hình học
-  3. Bảng phân loại $\eta$ (1.2) + hình zig-zag
-  4. Hàm hai cực tiểu + basin of attraction
-  5. Ứng dụng tuyến tính: dữ liệu, fit, loss curve
-  6. Ứng dụng mũ: dữ liệu, fit, half-life
-  7. So sánh, hạn chế, kết luận + QR + nguồn
+- **Interactive demo (proposed):** a small web page (HTML/JS) or notebook: choose cup size and drinking time → see remaining caffeine and a suitable bedtime; plus sliders for $\eta$, $a_0$ to watch GD step along the loss curve and the loss vs iteration plot. Put a **QR code** on the poster or bring a laptop.
+- **Suggested poster layout:**
+  1. Question + "standing on the loss curve" figure
+  2. Update rule & geometric meaning
+  3. $\eta$ classification table (1.2) + zig-zag figure
+  4. Two-minima function + basin of attraction
+  5. Linear application: data, fit, loss curve
+  6. Exponential application: data, fit, half-life, latest coffee time
+  7. Comparison, limitations, conclusion + QR + references
 
 ---
 
-## 4. Phân công đề xuất (4–5 người)
+## 4. Team roles (5 members)
 
-> Bản chi tiết từng việc, hạn và phụ thuộc: [Project2_Task_Assignment.md](Project2_Task_Assignment.md)
+> Detailed tasks, deadlines and dependencies: [Project2_Task_Assignment.md](Project2_Task_Assignment.md)
 
-| Vai trò | Nhiệm vụ chính |
+| Role | Main responsibilities |
 |---|---|
-| **TV1 — Toán lý thuyết** | 1.1, 1.2 (chứng minh, bảng phân loại), viết phần lý thuyết báo cáo |
-| **TV2 — Toán + nghiên cứu** | 1.3, 1.4 (hàm 2 cực tiểu, nghiên cứu cách thoát local min, nguồn trích dẫn) |
-| **TV3 — Dữ liệu** | Thu thập hàm lượng caffeine theo cỡ ly, xử lý bộ `Theoph`, tìm nguồn dữ liệu caffeine thật, ghi giả thiết & trích dẫn; 2.1, 2.4 |
-| **TV4 — Code** | Notebook GD, tất cả đồ thị, thí nghiệm $\eta$/$a_0$; 2.2–2.3 |
-| **TV5 — Trình bày** | Demo tương tác + QR, thiết kế poster, ghép & biên tập báo cáo, 2.5 |
+| **M1 — Core math** | 1.1, 1.2, 1.3; write the theory sections of the report |
+| **M2 — Advanced math & research** | 1.4 (two-minima function, escaping local minima, citations); pharmacology background for caffeine |
+| **M3 — Data** | Caffeine-by-size data, `Theoph` processing, search for real caffeine data, assumptions & citations; 2.1, 2.4 |
+| **M4 — Code** | Shared GD code, all fits and figures, $\eta$/$a_0$ experiments; 2.2–2.3 |
+| **M5 — Presentation** | Interactive demo + QR, poster design, report assembly and editing; 2.5 |
 
-Mọi người cùng review chéo phần toán (mỗi công thức có ít nhất 1 người khác kiểm tra).
+Every formula is checked by at least one other member.
 
 ---
 
-## 5. Timeline đề xuất (điều chỉnh theo deadline thật)
+## 5. Timeline (adjust to the real deadlines)
 
-| Tuần | Mốc |
+| Week | Milestone |
 |---|---|
-| **1** | Chốt ứng dụng & cách đo; phân công; dựng repo/notebook; bắt đầu đo dữ liệu |
-| **2** | Hoàn thành 1.1–1.3 (lời giải viết tay → LaTeX/Markdown); code GD cho hàm bậc hai + đồ thị 1.2 |
-| **3** | 1.4 (hàm 2 cực tiểu, nghiên cứu); fit 2 mô hình trên dữ liệu thật; các thí nghiệm $\eta$, $a_0$ |
-| **4** | Diễn giải, so sánh; viết bản nháp báo cáo; làm demo |
-| **5** | Thiết kế poster, review chéo, sửa báo cáo; tập thuyết trình; in poster + kiểm tra QR |
+| **1** | Repo + shared GD code + both datasets + report template; ask the instructor about deadlines/rubric |
+| **2** | Solutions for 1.1–1.3, two-minima function, pharmacology background, model code |
+| **3** | All notebooks run; first version of the demo |
+| **4** | Each member submits a draft of their section; final figures; final demo |
+| **5** | Final report; poster; presentation rehearsal; print poster + test QR |
 
 ---
 
-## 6. Cấu trúc thư mục dự kiến
+## 6. Planned folder structure
 
 ```
 MATH101-TEAM8/
 ├── docs/
 │   ├── Math_101_Project_Guidelines.pdf
-│   └── Project2_Plan.md          ← file này
-├── data/                          # dữ liệu đo (csv) + mô tả cách đo
-├── notebooks/                     # gradient_descent.ipynb
-├── src/                           # hàm GD dùng chung (nếu cần)
-├── figures/                       # hình xuất cho báo cáo & poster
-├── demo/                          # demo tương tác (HTML/JS)
-├── report/                        # báo cáo (LaTeX hoặc docx)
+│   ├── Project2_Plan.md               ← this file
+│   ├── Project2_Caffeine_Proposal.md
+│   ├── Project2_Task_Assignment.md
+│   └── references.md
+├── data/                               # CSV data + data/README.md (sources, processing)
+├── notebooks/                          # Jupyter notebooks for experiments
+├── src/                                # shared Python code (gd.py, models.py, plot_style.py)
+├── figures/                            # exported figures for report & poster
+├── demo/                               # interactive demo (HTML/JS)
+├── report/                             # written report
 └── poster/
 ```
 
 ---
 
-## 7. Checklist đối chiếu yêu cầu đề
+## 7. Requirements checklist
 
 **Component 1**
-- [ ] Dấu $L'(a)$ ↔ hướng xuống dốc; giải thích $a_{n+1} = a_n - \eta L'(a_n)$
-- [ ] Vì sao bước lớn làm loss tăng
-- [ ] $e_{n+1} = (1-2c\eta)e_n$; hội tụ / dao động / phân kỳ; minh họa đồ thị
-- [ ] So sánh GD với giải $L'(a)=0$; khi nào lặp hữu ích
-- [ ] Hàm 2 cực tiểu khác độ cao; ảnh hưởng điểm xuất phát
-- [ ] Giải thích vì sao GD đứng yên ở cực tiểu khả vi
-- [ ] Nghiên cứu cách thoát local min **hoặc** khi nào local min là đủ — có trích dẫn
+- [ ] Sign of $L'(a)$ ↔ downhill direction; explain $a_{n+1} = a_n - \eta L'(a_n)$
+- [ ] Why a large step can increase the loss
+- [ ] $e_{n+1} = (1-2c\eta)e_n$; convergence / oscillation / divergence; graphical illustration
+- [ ] Compare GD with solving $L'(a)=0$; when iteration is useful
+- [ ] Function with two local minima of different heights; effect of starting point
+- [ ] Explain why GD stays fixed at a differentiable local minimum
+- [ ] Research escaping a poor local minimum **or** when a local minimum is sufficient — with citations
 
 **Component 2**
-- [ ] Mô tả ứng dụng, dữ liệu, giả thiết, lý do chọn mô hình; giải thích đường thẳng qua gốc
-- [ ] Giải thích cách chọn $A$
-- [ ] Loss MSE và $L'(a)$ cho cả hai mô hình
-- [ ] Cài đặt GD; so sánh learning rate & giá trị khởi đầu
-- [ ] Đồ thị loss vs iteration; đường fit vs dữ liệu
-- [ ] Ý nghĩa & đơn vị của $a$; half-life/doubling time
-- [ ] So sánh 2 mô hình: độ nhạy, có giải trực tiếp được không
-- [ ] Dùng squared error trên $y$ gốc (không fit log)
+- [ ] Describe application, data, assumptions, why the model fits; justify the line through the origin
+- [ ] Explain how $A$ is determined
+- [ ] MSE loss and $L'(a)$ for both models
+- [ ] Implement GD; compare learning rates & starting values
+- [ ] Loss vs iteration plots; fitted curves vs data
+- [ ] Meaning & units of $a$; half-life
+- [ ] Compare the two models: sensitivity, whether the best parameter can be found directly
+- [ ] Squared errors in the original $y$ (no log fit)
 
-**Chung**
-- [ ] Dữ liệu mô phỏng (nếu có) được ghi nhãn rõ
-- [ ] Trích dẫn đủ nguồn (dữ liệu, toán, hình, code)
-- [ ] Báo cáo ngắn + poster (+ QR demo)
+**General**
+- [ ] Simulated data (if any) clearly labeled
+- [ ] All sources cited (data, math, images, code)
+- [ ] Short report + poster (+ QR demo)
 
 ---
 
-## 8. Câu hỏi cần làm rõ với giảng viên / nhóm
-- Deadline báo cáo & ngày trình bày poster?
-- Rubric chấm điểm, độ dài báo cáo, khổ poster?
-- Báo cáo viết bằng tiếng Anh hay tiếng Việt? Định dạng (LaTeX/Word)?
-- Nhóm chốt dữ liệu tự đo hay dùng dữ liệu công bố?
+## 8. Open questions for the instructor / team
+- Report deadline and poster presentation date?
+- Assessment rubric, report length, poster size?
+- Report language (English/Vietnamese)? Format (LaTeX/Word)?
+- Is the caffeine application (different from the guideline examples) acceptable?

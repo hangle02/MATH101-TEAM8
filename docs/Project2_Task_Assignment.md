@@ -1,129 +1,129 @@
-# Phân công công việc — Project 2 (Team 8, 5 người)
+# Task Assignment — Project 2 (Team 8, 5 members)
 
-Đề tài: *Ly cà phê của bạn ở lại trong người bao lâu?*
-Tài liệu liên quan: [Plan tổng](Project2_Plan.md) · [Proposal caffeine](Project2_Caffeine_Proposal.md) · [Guideline](Math_101_Project_Guidelines.pdf)
+Topic: *How long does your coffee stay in your body?*
+Related documents: [Main plan](Project2_Plan.md) · [Caffeine proposal](Project2_Caffeine_Proposal.md) · [Guideline](Math_101_Project_Guidelines.pdf)
 
-> Điền tên vào cột **Người phụ trách** ở mục 1, rồi thay "TV1–TV5" trong cả file. Timeline tính theo tuần kể từ lúc bắt đầu; khi có deadline thật thì đổi sang ngày cụ thể.
+> Fill in names in the **Owner** column of Section 1, then replace "M1–M5" throughout this file. Deadlines are in weeks from the start; replace them with real dates once the deadlines are known.
 
 ---
 
-## 1. Vai trò
+## 1. Roles
 
-| Mã | Vai trò | Người phụ trách | Phần đề phụ trách | Review chéo cho |
+| ID | Role | Owner | Guideline parts | Cross-reviews |
 |---|---|---|---|---|
-| **TV1** | Toán lý thuyết | _______ | C1.1, C1.2, C1.3 | TV2 |
-| **TV2** | Toán nâng cao & nghiên cứu | _______ | C1.4 + cơ sở dược học của caffeine | TV1 |
-| **TV3** | Dữ liệu & diễn giải | _______ | C2.1, C2.4 | TV4 |
-| **TV4** | Code & thí nghiệm | _______ | C2.2, C2.3 | TV3 |
-| **TV5** | Trình bày & tổng hợp | _______ | C2.5, demo, poster, biên tập báo cáo | Cả nhóm (kiểm tra tính thống nhất) |
+| **M1** | Core math | _______ | C1.1, C1.2, C1.3 | M2 |
+| **M2** | Advanced math & research | _______ | C1.4 + pharmacology background for caffeine | M1 |
+| **M3** | Data & interpretation | _______ | C2.1, C2.4 | M4 |
+| **M4** | Code & experiments | _______ | C2.2, C2.3 | M3 |
+| **M5** | Presentation & integration | _______ | C2.5, demo, poster, report editing | Whole team (consistency check) |
 
-**Nguyên tắc chung**
-- Mỗi người **viết luôn phần báo cáo** cho phần mình làm (không dồn hết cho TV5). TV5 chỉ ghép và biên tập.
-- Mỗi công thức, mỗi đồ thị phải được **ít nhất 1 người khác kiểm tra** trước khi đưa vào báo cáo.
-- Ai dùng nguồn nào thì **tự ghi trích dẫn** vào `docs/references.md` ngay lúc dùng.
-
----
-
-## 2. Việc chi tiết từng người
-
-### TV1 — Toán lý thuyết
-| ID | Việc | Sản phẩm | Hạn |
-|---|---|---|---|
-| T1.1 | Giải thích dấu $L'(a)$ ↔ hướng xuống dốc; ý nghĩa $a_{n+1}=a_n-\eta L'(a_n)$ | Đoạn viết + hình tiếp tuyến | Tuần 2 |
-| T1.2 | Chỉ ra bước lớn có thể làm loss tăng (ví dụ số cụ thể trên parabol) | Ví dụ + hình bước nhỏ/bước lớn | Tuần 2 |
-| T1.3 | Chứng minh $e_{n+1}=(1-2c\eta)e_n$; bảng phân loại hội tụ / dao động / phân kỳ | Lời giải đầy đủ + bảng | Tuần 2 |
-| T1.4 | Thí nghiệm số cho T1.3 (dùng hàm `gd` của TV4): đường zig-zag trên parabol, $\lvert e_n\rvert$ theo $n$ (thang log) | Notebook `notebooks/01_quadratic.ipynb` + hình | Tuần 3 |
-| T1.5 | So sánh gradient descent với giải trực tiếp $L'(a)=0$; khi nào lặp có lợi (nối sang mô hình mũ) | Đoạn viết | Tuần 3 |
-| T1.6 | Viết phần Component 1 (mục 1.1–1.3) trong báo cáo | Bản nháp | Tuần 4 |
-
-### TV2 — Toán nâng cao & nghiên cứu
-| ID | Việc | Sản phẩm | Hạn |
-|---|---|---|---|
-| T2.1 | Chọn hàm có 2 cực tiểu khác độ cao (vd. $a^4-4a^2+a$); tính $L'$, các điểm tới hạn, xác định global min | Lời giải | Tuần 2 |
-| T2.2 | Chạy GD từ nhiều $a_0$; vẽ "điểm xuất phát → cực tiểu đạt được" | Notebook `notebooks/02_local_minima.ipynb` + hình | Tuần 3 |
-| T2.3 | Giải thích vì sao GD đứng yên ở cực tiểu khả vi ($L'=0$ ⇒ điểm bất động) | Đoạn viết | Tuần 3 |
-| T2.4 | Nghiên cứu cách thoát local min (random restart, momentum, ...) **hoặc** khi nào local min là đủ; có trích dẫn. Nếu kịp: cài thử random restart | Đoạn viết + nguồn | Tuần 3 |
-| T2.5 | Cơ sở dược học: vì sao đào thải caffeine theo hàm mũ ($y'=ay$), half-life caffeine trong tài liệu, các yếu tố làm thay đổi half-life | Đoạn viết + nguồn | Tuần 2 |
-| T2.6 | Viết phần mục 1.4 + đoạn nền tảng dược học trong báo cáo | Bản nháp | Tuần 4 |
-
-### TV3 — Dữ liệu & diễn giải
-| ID | Việc | Sản phẩm | Hạn |
-|---|---|---|---|
-| T3.1 | Thu thập hàm lượng caffeine theo cỡ ly (các chuỗi công bố + USDA FoodData Central); cố định 1 loại đồ uống | `data/caffeine_by_size.csv` + `data/README.md` (nguồn từng dòng) | Tuần 1 |
-| T3.2 | Xuất bộ `Theoph` từ R ra CSV; chọn 1 người làm ví dụ chính; cắt từ đỉnh, dời gốc thời gian, xác định $A$ | `data/theoph.csv`, `data/theoph_subjectX_elim.csv` | Tuần 1 |
-| T3.3 | Tìm bài báo có dữ liệu nồng độ caffeine theo thời gian; nếu có thì số hóa bằng WebPlotDigitizer | `data/caffeine_pk.csv` hoặc ghi chú "không tìm được" | Tuần 2 |
-| T3.4 | Mô tả ứng dụng, dữ liệu, giả thiết; lý giải đường thẳng qua gốc và cách chọn $A$ | Đoạn viết | Tuần 3 |
-| T3.5 | Diễn giải kết quả: ý nghĩa & đơn vị $a_1$, $a_2$; half-life; giờ uống muộn nhất $t>\ln(N/D)/a$ cho vài kịch bản (cỡ ly, ngưỡng $N$, half-life) | Bảng kịch bản + đoạn viết | Tuần 4 |
-| T3.6 | (Mở rộng) Fit $a$ cho cả 12 người trong `Theoph`, so sánh half-life | Hình + 1 đoạn | Tuần 4 |
-
-### TV4 — Code & thí nghiệm
-| ID | Việc | Sản phẩm | Hạn |
-|---|---|---|---|
-| T4.1 | Viết hàm dùng chung: `gd(dL, a0, eta, max_iter, tol)` trả về lịch sử $a_n$ và $L(a_n)$; style vẽ hình chung | `src/gd.py`, `src/plot_style.py` | **Tuần 1** (TV1, TV2 cần dùng) |
-| T4.2 | Dựng môi trường: `requirements.txt`, cấu trúc thư mục | Repo chạy được | Tuần 1 |
-| T4.3 | Viết $L$, $L'$ cho 2 mô hình; kiểm tra $L'$ bằng sai phân hữu hạn | `src/models.py` | Tuần 2 |
-| T4.4 | Mô hình tuyến tính: so GD với nghiệm đóng $a_*$; dự đoán ngưỡng $\eta<1/c$ rồi kiểm chứng | Notebook `notebooks/03_linear_fit.ipynb` | Tuần 3 |
-| T4.5 | Mô hình mũ: thí nghiệm nhiều $\eta$ và $a_0$; loss theo vòng lặp; đường fit vs dữ liệu; vẽ phần dư | Notebook `notebooks/04_exp_fit.ipynb` | Tuần 3 |
-| T4.6 | Xuất toàn bộ hình cuối cùng (cùng style, có đơn vị trục) | `figures/*.png` | Tuần 4 |
-| T4.7 | Viết phần Component 2 mục 2.2–2.3 trong báo cáo | Bản nháp | Tuần 4 |
-
-### TV5 — Trình bày & tổng hợp
-| ID | Việc | Sản phẩm | Hạn |
-|---|---|---|---|
-| T5.1 | Lập khung báo cáo + quy ước chung (ký hiệu, đơn vị, cách trích dẫn); tạo `docs/references.md` | Template báo cáo | Tuần 1 |
-| T5.2 | Hỏi giảng viên: deadline, rubric, độ dài, ngôn ngữ, khổ poster; xác nhận đề tài caffeine được chấp nhận | Cập nhật plan | Tuần 1 |
-| T5.3 | Demo tương tác: chọn cỡ ly + giờ uống → đường caffeine còn lại & giờ ngủ phù hợp; bảng điều khiển $\eta$, $a_0$ xem GD chạy từng bước | `demo/` (bản thô tuần 3 với số liệu tạm, bản cuối tuần 4) | Tuần 4 |
-| T5.4 | Viết phần so sánh 2 mô hình (độ nhạy, giải trực tiếp được không) dựa trên kết quả của TV4 | Đoạn viết | Tuần 4 |
-| T5.5 | Ghép & biên tập báo cáo; kiểm tra ký hiệu, đơn vị, trích dẫn thống nhất | Báo cáo hoàn chỉnh | Tuần 5 |
-| T5.6 | Thiết kế poster, tạo QR code tới demo, kiểm tra QR trên điện thoại | Poster | Tuần 5 |
+**Ground rules**
+- Everyone **writes the report section for their own work** (don't leave it all to M5). M5 only assembles and edits.
+- Every formula and figure is **checked by at least one other member** before it goes into the report.
+- Whoever uses a source **adds the citation** to `docs/references.md` right away.
 
 ---
 
-## 3. Phụ thuộc giữa các việc
+## 2. Tasks per member
+
+### M1 — Core math
+| ID | Task | Output | Due |
+|---|---|---|---|
+| T1.1 | Explain sign of $L'(a)$ ↔ downhill direction; meaning of $a_{n+1}=a_n-\eta L'(a_n)$ | Write-up + tangent-line figure | Week 2 |
+| T1.2 | Show that a large step can increase the loss (concrete numerical example on a parabola) | Example + small/large step figure | Week 2 |
+| T1.3 | Prove $e_{n+1}=(1-2c\eta)e_n$; table of convergence / oscillation / divergence | Full solution + table | Week 2 |
+| T1.4 | Numerical experiments for T1.3 (using M4's `gd` function): zig-zag path on the parabola, $\lvert e_n\rvert$ vs $n$ (log scale) | Notebook `notebooks/01_quadratic.ipynb` + figures | Week 3 |
+| T1.5 | Compare gradient descent with solving $L'(a)=0$ directly; when iteration helps (link to the exponential model) | Write-up | Week 3 |
+| T1.6 | Write Component 1 (sections 1.1–1.3) of the report | Draft | Week 4 |
+
+### M2 — Advanced math & research
+| ID | Task | Output | Due |
+|---|---|---|---|
+| T2.1 | Choose a function with two minima of different heights (e.g. $a^4-4a^2+a$); compute $L'$, critical points, identify the global minimum | Solution | Week 2 |
+| T2.2 | Run GD from many $a_0$; plot "starting point → minimum reached" | Notebook `notebooks/02_local_minima.ipynb` + figures | Week 3 |
+| T2.3 | Explain why GD stays fixed at a differentiable local minimum ($L'=0$ ⇒ fixed point) | Write-up | Week 3 |
+| T2.4 | Research escaping local minima (random restart, momentum, ...) **or** when a local minimum is sufficient; with citations. If time permits: implement random restart | Write-up + sources | Week 3 |
+| T2.5 | Pharmacology background: why caffeine elimination is exponential ($y'=ay$), literature half-life, factors that change it | Write-up + sources | Week 2 |
+| T2.6 | Write section 1.4 + pharmacology background in the report | Draft | Week 4 |
+
+### M3 — Data & interpretation
+| ID | Task | Output | Due |
+|---|---|---|---|
+| T3.1 | Collect caffeine content by cup size (chain publications + USDA FoodData Central); fix one drink type | `data/caffeine_by_size.csv` + `data/README.md` (source per row) | Week 1 |
+| T3.2 | Export `Theoph` from R to CSV; pick one subject as the main example; cut from the peak, shift the time origin, determine $A$ | `data/theoph.csv`, `data/theoph_subjectX_elim.csv` | Week 1 |
+| T3.3 | Search for a paper with caffeine concentration–time data; if found, digitize it with WebPlotDigitizer | `data/caffeine_pk.csv` or a "not found" note | Week 2 |
+| T3.4 | Describe the application, data, assumptions; justify the line through the origin and the choice of $A$ | Write-up | Week 3 |
+| T3.5 | Interpret results: meaning & units of $a_1$, $a_2$; half-life; latest drinking time $t>\ln(N/D)/a$ for several scenarios (cup size, threshold $N$, half-life) | Scenario table + write-up | Week 4 |
+| T3.6 | (Extension) Fit $a$ for all 12 subjects in `Theoph`, compare half-lives | Figure + paragraph | Week 4 |
+
+### M4 — Code & experiments
+| ID | Task | Output | Due |
+|---|---|---|---|
+| T4.1 | Write shared function `gd(dL, a0, eta, max_iter, tol)` returning the history of $a_n$ and $L(a_n)$; shared plot style | `src/gd.py`, `src/plot_style.py` | **Week 1** (M1, M2 depend on it) |
+| T4.2 | Set up the environment: `requirements.txt`, folder structure | Working repo | Week 1 |
+| T4.3 | Implement $L$, $L'$ for both models; check $L'$ with finite differences | `src/models.py` | Week 2 |
+| T4.4 | Linear model: compare GD with the closed-form $a_*$; predict the threshold $\eta<1/c$ and verify | Notebook `notebooks/03_linear_fit.ipynb` | Week 3 |
+| T4.5 | Exponential model: experiments with several $\eta$ and $a_0$; loss vs iteration; fitted curve vs data; residual plot | Notebook `notebooks/04_exp_fit.ipynb` | Week 3 |
+| T4.6 | Export all final figures (same style, axis labels with units) | `figures/*.png` | Week 4 |
+| T4.7 | Write Component 2 sections 2.2–2.3 of the report | Draft | Week 4 |
+
+### M5 — Presentation & integration
+| ID | Task | Output | Due |
+|---|---|---|---|
+| T5.1 | Create the report outline + shared conventions (notation, units, citation style); create `docs/references.md` | Report template | Week 1 |
+| T5.2 | Ask the instructor: deadlines, rubric, length, language, poster size; confirm the caffeine topic is accepted | Plan update | Week 1 |
+| T5.3 | Interactive demo: choose cup size + drinking time → remaining-caffeine curve & suitable bedtime; controls for $\eta$, $a_0$ to watch GD step by step | `demo/` (rough version in week 3 with placeholder numbers, final in week 4) | Week 4 |
+| T5.4 | Write the comparison of the two models (sensitivity, direct solvability) based on M4's results | Write-up | Week 4 |
+| T5.5 | Assemble & edit the report; check notation, units and citations are consistent | Final report | Week 5 |
+| T5.6 | Design the poster, create the QR code to the demo, test it on a phone | Poster | Week 5 |
+
+---
+
+## 3. Dependencies
 
 ```
-Tuần 1:  T4.1 gd.py ───────────┬──► T1.4 (TV1)  ──┐
-         T3.1, T3.2 dữ liệu ───┼──► T4.4, T4.5 ───┼──► T3.5 diễn giải ──► T5.4 so sánh
-                               └──► T2.2 (TV2)    │                        │
-         T5.1 template ─────────────────────────────────────────────────► T5.5 ghép báo cáo
-                                                  └──► T4.6 hình ─────► T5.6 poster
-                                    T5.3 demo (bản thô dùng số liệu tạm) ─► cập nhật số cuối
+Week 1:  T4.1 gd.py ──────────────┬──► T1.4 (M1)  ──┐
+         T3.1, T3.2 data ─────────┼──► T4.4, T4.5 ──┼──► T3.5 interpretation ──► T5.4 comparison
+                                  └──► T2.2 (M2)    │                              │
+         T5.1 template ─────────────────────────────────────────────────────────► T5.5 assemble report
+                                                    └──► T4.6 figures ──────────► T5.6 poster
+                                       T5.3 demo (rough, placeholder numbers) ──► final numbers
 ```
 
-**Hai việc chặn nhiều người nhất — phải xong tuần 1:**
-1. `src/gd.py` (TV4)
-2. Dữ liệu caffeine theo cỡ ly + `Theoph` đã cắt sẵn (TV3)
+**The two tasks that block the most people — must be done in week 1:**
+1. `src/gd.py` (M4)
+2. Caffeine-by-size data + pre-cut `Theoph` data (M3)
 
 ---
 
-## 4. Timeline & mốc họp nhóm
+## 4. Timeline & team check-ins
 
-| Tuần | Mốc cần đạt | Họp cuối tuần kiểm tra |
+| Week | Milestone | End-of-week check-in |
 |---|---|---|
-| **1** | Repo + `gd.py` + 2 bộ dữ liệu + template báo cáo + hỏi giảng viên | Mọi người chạy được `gd.py` trên máy mình |
-| **2** | Lời giải toán C1.1–1.3, hàm 2 cực tiểu, nền tảng dược học, `models.py` | Review chéo lời giải toán (TV1↔TV2) |
-| **3** | Toàn bộ notebook chạy xong; demo bản thô | Xem tất cả hình, chốt hình nào lên poster |
-| **4** | Mỗi người nộp bản nháp phần mình; hình cuối; demo bản cuối | Đọc chéo bản nháp |
-| **5** | Báo cáo hoàn chỉnh; poster; tập thuyết trình (mỗi người nói phần mình) | Tổng duyệt + in poster |
+| **1** | Repo + `gd.py` + both datasets + report template + questions to instructor | Everyone can run `gd.py` on their machine |
+| **2** | Math solutions C1.1–1.3, two-minima function, pharmacology background, `models.py` | Cross-review math solutions (M1↔M2) |
+| **3** | All notebooks run; rough demo | Review all figures, choose poster figures |
+| **4** | Everyone submits a draft of their section; final figures; final demo | Cross-read drafts |
+| **5** | Final report; poster; presentation rehearsal (each member presents their part) | Dress rehearsal + print poster |
 
 ---
 
-## 5. Quy ước làm việc
+## 5. Working conventions
 
-- **Git:** mỗi người làm trên branch riêng (`tv1-quadratic`, `tv4-gd-core`, ...), mở pull request và nhờ người review chéo duyệt trước khi merge vào `main`.
-- **Ký hiệu thống nhất:** tham số $a$, learning rate $\eta$, điểm xuất phát $a_0$, loss $L(a)$, nghiệm $a_*$, sai số $e_n = a_n - a_*$, lượng caffeine trong ly $D$, ngưỡng ngủ $N$.
-- **Đơn vị:** thể tích ml, caffeine mg, nồng độ mg/L, thời gian giờ.
-- **Dữ liệu:** mọi file trong `data/` phải có dòng tương ứng trong `data/README.md` ghi nguồn, ngày lấy, cách xử lý. Dữ liệu mô phỏng ghi rõ chữ **"mô phỏng"**.
-- **Hình:** dùng `src/plot_style.py`; trục có tên và đơn vị; lưu PNG vào `figures/` với tên mô tả (`linear_loss_vs_iter.png`).
+- **Git:** each member works on their own branch (`m1-quadratic`, `m4-gd-core`, ...), opens a pull request, and has their cross-reviewer approve before merging into `main`.
+- **Notation:** parameter $a$, learning rate $\eta$, starting value $a_0$, loss $L(a)$, solution $a_*$, error $e_n = a_n - a_*$, caffeine in the cup $D$, sleep threshold $N$.
+- **Units:** volume ml, caffeine mg, concentration mg/L, time hours.
+- **Data:** every file in `data/` has a matching entry in `data/README.md` with source, retrieval date and processing steps. Simulated data is clearly marked **"simulated"**.
+- **Figures:** use `src/plot_style.py`; axes labeled with units; save PNGs to `figures/` with descriptive names (`linear_loss_vs_iter.png`).
 
 ---
 
-## 6. Bảng theo dõi
+## 6. Progress tracker
 
-| ID | Người | Trạng thái |
+| IDs | Member | Status |
 |---|---|---|
-| T1.1–T1.6 | TV1 | ☐ ☐ ☐ ☐ ☐ ☐ |
-| T2.1–T2.6 | TV2 | ☐ ☐ ☐ ☐ ☐ ☐ |
-| T3.1–T3.6 | TV3 | ☐ ☐ ☐ ☐ ☐ ☐ |
-| T4.1–T4.7 | TV4 | ☐ ☐ ☐ ☐ ☐ ☐ ☐ |
-| T5.1–T5.6 | TV5 | ☐ ☐ ☐ ☐ ☐ ☐ |
+| T1.1–T1.6 | M1 | ☐ ☐ ☐ ☐ ☐ ☐ |
+| T2.1–T2.6 | M2 | ☐ ☐ ☐ ☐ ☐ ☐ |
+| T3.1–T3.6 | M3 | ☐ ☐ ☐ ☐ ☐ ☐ |
+| T4.1–T4.7 | M4 | ☐ ☐ ☐ ☐ ☐ ☐ ☐ |
+| T5.1–T5.6 | M5 | ☐ ☐ ☐ ☐ ☐ ☐ |

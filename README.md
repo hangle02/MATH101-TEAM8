@@ -1,25 +1,25 @@
 # MATH101 — Team 8
 
 **Project 2: How does a computer learn? Gradient descent**
-Đề tài: *Ly cà phê của bạn ở lại trong người bao lâu?*
+Topic: *How long does your coffee stay in your body?*
 
-## Tài liệu
-- [Guideline của môn](docs/Math_101_Project_Guidelines.pdf) — Project 2 ở trang 3–4
-- [Kế hoạch thực hiện](docs/Project2_Plan.md) — phân công, timeline, checklist
-- [Phân công công việc](docs/Project2_Task_Assignment.md) — việc từng người, hạn, phụ thuộc
-- [Proposal đề tài caffeine](docs/Project2_Caffeine_Proposal.md) — mô hình, dữ liệu, giả thiết, hạn chế
+## Documents
+- [Course guideline](docs/Math_101_Project_Guidelines.pdf) — Project 2 is on pages 3–4
+- [Project plan](docs/Project2_Plan.md) — scope, timeline, requirements checklist
+- [Task assignment](docs/Project2_Task_Assignment.md) — tasks per member, deadlines, dependencies
+- [Caffeine proposal](docs/Project2_Caffeine_Proposal.md) — models, data, assumptions, limitations
 
-## Cấu trúc thư mục (dự kiến)
+## Folder structure (planned)
 ```
-docs/        tài liệu, plan, proposal
-data/        dữ liệu (csv) + ghi chú nguồn và cách thu thập
-notebooks/   Jupyter notebook cài đặt gradient descent
-src/         code Python dùng chung
-figures/     hình xuất cho báo cáo và poster
-demo/        demo tương tác (QR code trên poster)
-report/      báo cáo
+docs/        documents, plan, proposal
+data/        data (CSV) + notes on sources and processing
+notebooks/   Jupyter notebooks implementing gradient descent
+src/         shared Python code
+figures/     exported figures for report and poster
+demo/        interactive demo (QR code on poster)
+report/      written report
 poster/      poster
 ```
 
-## Môi trường
-Python 3 với `numpy`, `matplotlib`, `jupyter`.
+## Environment
+Python 3 with `numpy`, `matplotlib`, `jupyter`.
