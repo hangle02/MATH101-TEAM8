@@ -79,8 +79,10 @@ Full details: [Project2_Caffeine_Proposal.md](Project2_Caffeine_Proposal.md)
 
 | Model | Application | Data | Fallback |
 |---|---|---|---|
-| Linear $C = ax$ | Caffeine (mg) vs cup volume (ml). Through the origin since 0 ml ⇒ 0 mg. $a$ = caffeine concentration (mg/ml). | Caffeine content by cup size published by coffee chains + public databases (USDA FoodData Central) | Combine several brewed-coffee drinks to get enough points |
-| Exponential $y = Ae^{at}$ | Drug concentration in blood during the elimination phase. $A$ = peak concentration, $a<0$, compute the **half-life**. Application: the latest time to drink coffee. | R dataset `Theoph` (theophylline, same family as caffeine); upgrade: digitize caffeine data from a published paper | Simulated data from the literature caffeine half-life, **clearly labeled** |
+| Linear $C = ax$ | Caffeine (mg) vs cup volume (ml). Through the origin since 0 ml ⇒ 0 mg. $a$ = caffeine concentration (mg/ml). | Starbucks UK brewed coffee, 4 sizes (`data/caffeine_by_size.csv`) | Add more verified brands/sizes to get beyond 4 points |
+| Exponential $y = Ae^{at}$ | Caffeine plasma concentration during the elimination phase. $A$ = peak concentration, $a<0$, compute the **half-life**. Application: the latest time to drink coffee. | **Healy et al. 1991**: 200 mg oral caffeine, plasma, 0–48 h (`data/caffeine_pk_healy1991.csv`) | Perera 2011, Kaplan 1997, then R `Theoph` (all in `data/`) |
+
+Sources, verification and caveats: [data_sources.md](data_sources.md) and [../data/README.md](../data/README.md).
 
 Linking the two models: the caffeine amount $D$ from the linear model is the starting value of the elimination curve $De^{at}$ (work with **amount in mg**, not concentration, so the units match).
 
@@ -91,7 +93,8 @@ Linking the two models: the caffeine amount $D$ from the linear model is the sta
 - **Exponential:**
   $L(a) = \frac{1}{m}\sum (A e^{a t_i} - y_i)^2$, $\;L'(a) = \frac{2}{m}\sum (A e^{a t_i} - y_i)\, A t_i e^{a t_i}$.
   → $L'(a) = 0$ **has no closed-form solution** → link to 1.3.
-- **Choosing A:** fit only from the peak onward, shift the time origin to the peak, $A$ = measured peak concentration; discuss the effect of error in the peak value.
+- **Choosing A:** fit only from the peak onward, shift the time origin to the peak, $A$ = measured peak concentration (Healy 1991: $A = 4.13$ mg/L at 0.75 h); discuss the effect of error in the peak value.
+- **Scaling note (linear):** with $x$ in ml, $c = \frac1m\sum x_i^2 \approx 1.9\times10^5$, so GD converges only for $\eta < 5.3\times10^{-6}$. Show this, then rescale $x$ (e.g. units of 100 ml) and show how the threshold changes.
 - Guideline note: use squared errors in the **original y-values**, do NOT take logarithms and fit a line (that minimizes a different loss). A log-fit may be used only *for comparison* or to choose $a_0$.
 
 ### 2.3 Gradient descent implementation
@@ -106,13 +109,13 @@ Linking the two models: the caffeine amount $D$ from the linear model is the sta
 
 ### 2.4 Interpreting results
 - **Meaning & units of $a$:** linear: mg/ml (caffeine concentration of the drink); exponential: 1/hour (elimination rate).
-- **Half-life:** from $Ae^{a t_{1/2}} = \tfrac12 A$ ⇒ $t_{1/2} = \frac{\ln 2}{|a|}$. Compute it and compare with the caffeine half-life reported in the literature (commonly about 3–7 hours).
+- **Half-life:** from $Ae^{a t_{1/2}} = \tfrac12 A$ ⇒ $t_{1/2} = \frac{\ln 2}{|a|}$. Compute it and compare with the value published for the same data (Healy 1991: 4.8 ± 1.1 h) and with the general literature range (about 3–7 h; ~5 h typical).
 - **Latest drinking time:** $De^{at} < N \iff t > \ln(N/D)/a$, with a threshold $N$ chosen by the team; study the sensitivity to $N$ and to the half-life.
 
 ### 2.5 Comparing the two models (discussion)
 - Which model's best parameter can be found **directly** (linear: yes; exponential: no).
 - **Sensitivity** to $\eta$ and $a_0$: the linear model has a clear threshold $1/c$; for the exponential model the curvature changes with $a$ → no single fixed threshold.
-- Limitations: caffeine content varies with brewing; the absorption and distribution phases do not follow a single exponential; `Theoph` is a related compound, not caffeine; half-life varies between individuals; the "can sleep" threshold is an assumption.
+- Limitations: caffeine content varies with brewing; the absorption and distribution phases do not follow a single exponential; Healy 1991 is a mean curve of 16 men after repeated daily doses, digitized from a figure; the linear dataset has only 4 points; half-life varies between individuals; the "can sleep" threshold is an assumption.
 - Note: the application does not need to exhibit the local-minimum limitation.
 
 ---
@@ -139,7 +142,7 @@ Linking the two models: the caffeine amount $D$ from the linear model is the sta
 |---|---|
 | **M1 — Core math** | 1.1, 1.2, 1.3; write the theory sections of the report |
 | **M2 — Advanced math & research** | 1.4 (two-minima function, escaping local minima, citations); pharmacology background for caffeine |
-| **M3 — Data** | Caffeine-by-size data, `Theoph` processing, search for real caffeine data, assumptions & citations; 2.1, 2.4 |
+| **M3 — Data** | Maintain `data/` (Healy 1991 main, backups), resolve the data license, extend the cup-size data, assumptions & citations; 2.1, 2.4 |
 | **M4 — Code** | Shared GD code, all fits and figures, $\eta$/$a_0$ experiments; 2.2–2.3 |
 | **M5 — Presentation** | Interactive demo + QR, poster design, report assembly and editing; 2.5 |
 
@@ -213,3 +216,4 @@ MATH101-TEAM8/
 - Assessment rubric, report length, poster size?
 - Report language (English/Vietnamese)? Format (LaTeX/Word)?
 - Is the caffeine application (different from the guideline examples) acceptable?
+- Is a published, digitized mean curve (Healy 1991) acceptable as "published data"?

@@ -1,0 +1,9 @@
+numpy
+matplotlib
+pandas
+jupyter
+nbformat
+nbconvert
+ipykernel
+scipy      # cross-checks only, never as the main fitting method
+pytest

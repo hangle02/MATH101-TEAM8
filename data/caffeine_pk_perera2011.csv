@@ -1,0 +1,11 @@
+time_h,concentration,unit,matrix,dose_mg,source_id
+0.0,0.0,mg/L (assumed; not stated in source CSV),plasma,100,perera2011_fairdomhub_2989
+0.5,1.436,mg/L (assumed; not stated in source CSV),plasma,100,perera2011_fairdomhub_2989
+1.0,1.459,mg/L (assumed; not stated in source CSV),plasma,100,perera2011_fairdomhub_2989
+1.5,1.433,mg/L (assumed; not stated in source CSV),plasma,100,perera2011_fairdomhub_2989
+2.0,1.3840000000000001,mg/L (assumed; not stated in source CSV),plasma,100,perera2011_fairdomhub_2989
+4.0,1.121,mg/L (assumed; not stated in source CSV),plasma,100,perera2011_fairdomhub_2989
+6.0,0.816,mg/L (assumed; not stated in source CSV),plasma,100,perera2011_fairdomhub_2989
+8.0,0.659,mg/L (assumed; not stated in source CSV),plasma,100,perera2011_fairdomhub_2989
+10.0,0.517,mg/L (assumed; not stated in source CSV),plasma,100,perera2011_fairdomhub_2989
+24.0,0.121,mg/L (assumed; not stated in source CSV),plasma,100,perera2011_fairdomhub_2989

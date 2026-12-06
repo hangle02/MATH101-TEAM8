@@ -73,6 +73,7 @@ $$D e^{a t} < N \;\Longleftrightarrow\; t > \frac{\ln(N/D)}{a}.$$
 **Limitations:**
 - **Absorption phase:** in the first 30–60 minutes the concentration rises and does not follow exponential decay. This part is excluded from the fit.
 - **Two decay phases:** right after the peak, concentration may drop faster while the drug spreads from blood into tissues. We will plot residuals to check this and compare with a fit on the final phase only.
+- **Mean curve:** Healy 1991 gives the average of 16 volunteers, digitized from a figure, after repeated daily dosing — not one person after a single cup.
 - **Individual differences:** the caffeine half-life is commonly reported as about 3–7 hours. It is shorter in smokers and longer during pregnancy or with oral contraceptive use.
 - **No standard "can sleep" threshold:** $N$ is our assumption. We will study how the result changes as $N$ and the half-life vary.
 
@@ -82,10 +83,27 @@ $$D e^{a t} < N \;\Longleftrightarrow\; t > \frac{\ln(N/D)}{a}.$$
 
 | Model | Source | Notes |
 |---|---|---|
-| Linear | Caffeine content by cup size published by coffee chains; supplemented by public databases (e.g. USDA FoodData Central) | Fix one type of drink; record the source of every data point |
-| Exponential (main) | R built-in dataset `Theoph`: 12 subjects given oral theophylline, blood concentration (mg/L) measured at 11 time points over about 25 hours | Theophylline is a methylxanthine, the same family as caffeine. Used for the gradient descent fit; conclusions about caffeine are cross-checked with the literature half-life |
-| Exponential (upgrade) | A caffeine pharmacokinetics paper with a concentration–time table or figure, digitized with WebPlotDigitizer | If a suitable source is found |
-| Exponential (fallback) | Simulated data from the literature caffeine half-life, with added noise | **Clearly labeled as simulated** |
+Full source ranking and verification notes: [data_sources.md](data_sources.md). Per-file provenance: [../data/README.md](../data/README.md).
+
+| Model | Dataset | File | Notes |
+|---|---|---|---|
+| Linear (main) | Starbucks UK, Freshly Brewed Coffee (Pike Place), 4 sizes: 237/354/473/591 ml → 131.7/209.8/254.6/324.2 mg | `data/caffeine_by_size.csv` | Only 4 points; quick check gives $a_* \approx 0.553$ mg/ml. USDA rows in the same file are proportional by construction (0.40 mg/ml) — reference only, not for fitting |
+| **Exponential (main)** | **Healy et al. (1991)**: 200 mg oral caffeine, mean plasma concentration (mg/L), 0–48 h, healthy non-smoking men (placebo arm) | `data/caffeine_pk_healy1991.csv` | **Real caffeine.** Peak 4.13 mg/L at 0.75 h, 12 post-peak points with $y>0$. Published half-life 4.8 ± 1.1 h; quick check ≈ 5.2 h |
+| Exponential (backup 1) | Perera et al. (2011): 100 mg oral, plasma, 0–24 h | `data/caffeine_pk_perera2011.csv` | Unit not stated (mg/L assumed); quick check half-life ≈ 6.3 h |
+| Exponential (backup 2) | Kaplan et al. (1997): 250 mg and 500 mg oral, plasma, 0–8 h | `data/caffeine_pk_kaplan1997.csv` | Unit not stated; short window; quick check half-life ≈ 4 h |
+| Exponential (backup 3) | R built-in `Theoph` (theophylline, 12 subjects) | `data/theoph.csv` | Not caffeine; Subject 1 half-life ≈ 14 h. Useful for practising the code |
+
+**Healy 1991 citation:** Healy, D. P., Schoenle, J. R., Stotka, J., & Polk, R. E. (1991). Lack of interaction between lomefloxacin and caffeine in normal volunteers. *Antimicrobial Agents and Chemotherapy, 35*(4), 660–664. https://doi.org/10.1128/AAC.35.4.660 (free full text: PMC245075). The mean curve was digitized by the PK-DB project (FAIRDOMHub data file 2997); cite both.
+
+**Healy 1991 specifics for our fit:**
+- Fit only $t \ge 0.75$ h; shift time so the peak is $t = 0$; fix $A = 4.13$ mg/L.
+- The profile is after the **third daily** 200 mg dose, so concentration at the time of dosing is 0.15 mg/L (left over). The decay after the peak is still the elimination we model.
+- The last point (48 h) is 0.0 mg/L; keeping it in the MSE is fine since the loss uses original $y$.
+- Link to bedtime: the study dose (200 mg) is close to a Tall brewed coffee (209.8 mg), so the curve can be read directly as "one Tall coffee".
+
+**Sleep-threshold sources (for choosing $N$):** Gardiner et al. (2023, *Sleep Medicine Reviews* 69:101764) recommend drinking a typical coffee (107 mg) at least 8.8 h before bed; Drake et al. (2013, *J Clin Sleep Med* 9(11):1195–1200) found 400 mg taken 6 h before bed still reduced sleep by more than 1 h. Neither gives a threshold in mg, so $N$ is an assumption derived from them (e.g. $107 \cdot 2^{-8.8/5} \approx 32$ mg for a 5 h half-life).
+
+**Note on the data license:** the FAIRDOMHub files are marked "No license" / "License Not Specified". This is acceptable for an internal class project; we always cite both the original paper and the PK-DB digitization.
 
 ---
 
@@ -102,4 +120,4 @@ $$D e^{a t} < N \;\Longleftrightarrow\; t > \frac{\ln(N/D)}{a}.$$
 ## 5. Extensions (if time permits)
 
 - **Two cups a day:** the remaining caffeine is the sum of two time-shifted exponential curves.
-- **Comparing individuals:** fit $a$ for all 12 subjects in `Theoph` to see how much the half-life varies.
+- **Comparing studies:** fit $a$ on Healy 1991, Perera 2011 and Kaplan 1997 and compare the half-lives (≈ 4–6 h); optionally fit all 12 `Theoph` subjects to show individual variation.

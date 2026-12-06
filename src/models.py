@@ -1,0 +1,139 @@
+"""Loss functions L(a) and hand-derived derivatives L'(a) for Project 2.
+
+All losses are mean squared errors on the ORIGINAL y-values (guideline
+requirement), each with exactly one adjustable parameter a.
+
+Linear model       f_a(x) = a x
+    L(a)  = (1/m) sum (a x_i - y_i)^2
+    L'(a) = (2/m) sum x_i (a x_i - y_i)
+    L is the parabola c (a - a*)^2 + d with c = mean(x^2), a* = sum(xy)/sum(x^2).
+
+Exponential model  f_a(t) = A e^{a t},  A > 0 fixed
+    L(a)  = (1/m) sum (A e^{a t_i} - y_i)^2
+    L'(a) = (2/m) sum (A e^{a t_i} - y_i) * A t_i e^{a t_i}
+    L'(a) = 0 has no closed-form solution.
+
+Also: the quadratic test loss of Component 1.2 and a two-minima function
+for Component 1.4.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+# ---------------------------------------------------------------------------
+# Component 1.2: quadratic loss  L(a) = c (a - a_star)^2 + d
+# ---------------------------------------------------------------------------
+
+
+def quadratic_loss(a, c, a_star, d=0.0):
+    return c * (a - a_star) ** 2 + d
+
+
+def quadratic_grad(a, c, a_star):
+    return 2.0 * c * (a - a_star)
+
+
+def quadratic_error_ratio(c, eta):
+    """r = 1 - 2 c eta, so that e_{n+1} = r e_n."""
+    return 1.0 - 2.0 * c * eta
+
+
+# ---------------------------------------------------------------------------
+# Component 1.4: function with two local minima of different heights
+# ---------------------------------------------------------------------------
+
+
+def double_well_loss(a):
+    """L(a) = a^4 - 4 a^2 + a  (global min near a = -1.47, local min near a = 1.35)."""
+    return a ** 4 - 4.0 * a ** 2 + a
+
+
+def double_well_grad(a):
+    return 4.0 * a ** 3 - 8.0 * a + 1.0
+
+
+# ---------------------------------------------------------------------------
+# Linear model  f_a(x) = a x
+# ---------------------------------------------------------------------------
+
+
+def linear_loss(a, x, y):
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    return float(np.mean((a * x - y) ** 2))
+
+
+def linear_grad(a, x, y):
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    return float(2.0 * np.mean(x * (a * x - y)))
+
+
+def linear_closed_form(x, y):
+    """a* = sum(x y) / sum(x^2): the exact minimiser of the linear loss."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    return float(np.sum(x * y) / np.sum(x * x))
+
+
+def linear_curvature(x):
+    """c = mean(x^2) in L(a) = c (a - a*)^2 + d.  GD converges iff 0 < eta < 1/c."""
+    x = np.asarray(x, float)
+    return float(np.mean(x * x))
+
+
+# ---------------------------------------------------------------------------
+# Exponential model  f_a(t) = A e^{a t},  A fixed
+# ---------------------------------------------------------------------------
+
+
+def exp_model(a, t, A):
+    with np.errstate(over="ignore"):
+        return A * np.exp(a * np.asarray(t, float))
+
+
+def exp_loss(a, t, y, A):
+    t, y = np.asarray(t, float), np.asarray(y, float)
+    with np.errstate(over="ignore", invalid="ignore"):
+        r = A * np.exp(a * t) - y
+        val = np.mean(r ** 2)
+    return float(val) if np.isfinite(val) else float("inf")
+
+
+def exp_grad(a, t, y, A):
+    t, y = np.asarray(t, float), np.asarray(y, float)
+    with np.errstate(over="ignore", invalid="ignore"):
+        e = np.exp(a * t)
+        val = 2.0 * np.mean((A * e - y) * A * t * e)
+    return float(val) if np.isfinite(val) else float("inf")
+
+
+def exp_second_derivative(a, t, y, A):
+    """L''(a) = (2/m) sum [ (A t e^{at})^2 + (A e^{at} - y) A t^2 e^{at} ].
+
+    Near the minimum the loss looks like c (a - a*)^2 with c = L''(a*)/2,
+    so the local learning-rate threshold is eta < 1/c = 2 / L''(a*).
+    """
+    t, y = np.asarray(t, float), np.asarray(y, float)
+    e = np.exp(a * t)
+    return float(2.0 * np.mean((A * t * e) ** 2 + (A * e - y) * A * t ** 2 * e))
+
+
+def half_life(a):
+    """t_1/2 = ln 2 / |a| for exponential decay (a < 0)."""
+    return float(np.log(2.0) / abs(a))
+
+
+def time_to_drop_below(D, a, N):
+    """Smallest t with D e^{a t} <= N  (a < 0):  t = ln(N / D) / a."""
+    if N >= D:
+        return 0.0
+    return float(np.log(N / D) / a)
+
+
+# ---------------------------------------------------------------------------
+# Utilities
+# ---------------------------------------------------------------------------
+
+
+def numeric_grad(f, a, h=1e-6):
+    """Central difference (f(a+h) - f(a-h)) / (2h), used to check hand-derived L'."""
+    return (f(a + h) - f(a - h)) / (2.0 * h)

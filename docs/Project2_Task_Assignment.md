@@ -49,21 +49,21 @@ Related documents: [Main plan](Project2_Plan.md) · [Caffeine proposal](Project2
 ### M3 — Data & interpretation
 | ID | Task | Output | Due |
 |---|---|---|---|
-| T3.1 | Collect caffeine content by cup size (chain publications + USDA FoodData Central); fix one drink type | `data/caffeine_by_size.csv` + `data/README.md` (source per row) | Week 1 |
-| T3.2 | Export `Theoph` from R to CSV; pick one subject as the main example; cut from the peak, shift the time origin, determine $A$ | `data/theoph.csv`, `data/theoph_subjectX_elim.csv` | Week 1 |
-| T3.3 | Search for a paper with caffeine concentration–time data; if found, digitize it with WebPlotDigitizer | `data/caffeine_pk.csv` or a "not found" note | Week 2 |
+| T3.1 | ✅ Initial data collected (see `docs/data_sources.md`). Review `data/caffeine_by_size.csv` and try to add more **verified** sizes/brands of brewed coffee beyond the 4 Starbucks points | Updated CSV + `data/README.md` entries | Week 1 |
+| T3.2 | ✅ Done (`data/healy1991_elimination.csv`). Prepare the main exponential data: from `data/caffeine_pk_healy1991.csv` cut from the peak (0.75 h), shift time, set $A = 4.13$ mg/L | `data/healy1991_elimination.csv` | Week 1 |
+| T3.3 | (Optional) Spot-check the PK-DB digitization: compare a few Healy 1991 values with the figure in the free paper (PMC245075) | Short note in `data/README.md` | Week 2 |
 | T3.4 | Describe the application, data, assumptions; justify the line through the origin and the choice of $A$ | Write-up | Week 3 |
 | T3.5 | Interpret results: meaning & units of $a_1$, $a_2$; half-life; latest drinking time $t>\ln(N/D)/a$ for several scenarios (cup size, threshold $N$, half-life) | Scenario table + write-up | Week 4 |
-| T3.6 | (Extension) Fit $a$ for all 12 subjects in `Theoph`, compare half-lives | Figure + paragraph | Week 4 |
+| T3.6 | (Extension) Fit $a$ on the backup caffeine datasets (Perera 2011, Kaplan 1997) and compare half-lives with Healy 1991; optionally all 12 `Theoph` subjects for individual variation | Figure + paragraph | Week 4 |
 
 ### M4 — Code & experiments
 | ID | Task | Output | Due |
 |---|---|---|---|
-| T4.1 | Write shared function `gd(dL, a0, eta, max_iter, tol)` returning the history of $a_n$ and $L(a_n)$; shared plot style | `src/gd.py`, `src/plot_style.py` | **Week 1** (M1, M2 depend on it) |
-| T4.2 | Set up the environment: `requirements.txt`, folder structure | Working repo | Week 1 |
-| T4.3 | Implement $L$, $L'$ for both models; check $L'$ with finite differences | `src/models.py` | Week 2 |
-| T4.4 | Linear model: compare GD with the closed-form $a_*$; predict the threshold $\eta<1/c$ and verify | Notebook `notebooks/03_linear_fit.ipynb` | Week 3 |
-| T4.5 | Exponential model: experiments with several $\eta$ and $a_0$; loss vs iteration; fitted curve vs data; residual plot | Notebook `notebooks/04_exp_fit.ipynb` | Week 3 |
+| T4.1 | ✅ Done. Write shared function `gd(dL, a0, eta, max_iter, tol)` returning the history of $a_n$ and $L(a_n)$; shared plot style | `src/gd.py`, `src/plot_style.py` | **Week 1** (M1, M2 depend on it) |
+| T4.2 | ✅ Done. Set up the environment: `requirements.txt`, folder structure | Working repo | Week 1 |
+| T4.3 | ✅ Done. Implement $L$, $L'$ for both models; check $L'$ with finite differences | `src/models.py` | Week 2 |
+| T4.4 | ✅ First version: `notebooks/03_linear_fit.ipynb`. Linear model: compare GD with the closed-form $a_*$; predict the threshold $\eta<1/c$ and verify | Notebook `notebooks/03_linear_fit.ipynb` | Week 3 |
+| T4.5 | ✅ First version: `notebooks/04_exp_fit.ipynb`. Exponential model: experiments with several $\eta$ and $a_0$; loss vs iteration; fitted curve vs data; residual plot | Notebook `notebooks/04_exp_fit.ipynb` | Week 3 |
 | T4.6 | Export all final figures (same style, axis labels with units) | `figures/*.png` | Week 4 |
 | T4.7 | Write Component 2 sections 2.2–2.3 of the report | Draft | Week 4 |
 
@@ -92,7 +92,7 @@ Week 1:  T4.1 gd.py ──────────────┬──► T1.4 
 
 **The two tasks that block the most people — must be done in week 1:**
 1. `src/gd.py` (M4)
-2. Caffeine-by-size data + pre-cut `Theoph` data (M3)
+2. Caffeine-by-size data + pre-cut Healy 1991 elimination data (M3)
 
 ---
 
@@ -124,6 +124,6 @@ Week 1:  T4.1 gd.py ──────────────┬──► T1.4 
 |---|---|---|
 | T1.1–T1.6 | M1 | ☐ ☐ ☐ ☐ ☐ ☐ |
 | T2.1–T2.6 | M2 | ☐ ☐ ☐ ☐ ☐ ☐ |
-| T3.1–T3.6 | M3 | ☐ ☐ ☐ ☐ ☐ ☐ |
-| T4.1–T4.7 | M4 | ☐ ☐ ☐ ☐ ☐ ☐ ☐ |
+| T3.1–T3.6 | M3 | ☑ ☑ ☐ ☐ ☐ ☐ |
+| T4.1–T4.7 | M4 | ☑ ☑ ☑ ☑ ☑ ☐ ☐ |
 | T5.1–T5.6 | M5 | ☐ ☐ ☐ ☐ ☐ ☐ |

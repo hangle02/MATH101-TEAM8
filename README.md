@@ -8,6 +8,12 @@ Topic: *How long does your coffee stay in your body?*
 - [Project plan](docs/Project2_Plan.md) — scope, timeline, requirements checklist
 - [Task assignment](docs/Project2_Task_Assignment.md) — tasks per member, deadlines, dependencies
 - [Caffeine proposal](docs/Project2_Caffeine_Proposal.md) — models, data, assumptions, limitations
+- [Data sources](docs/data_sources.md) — ranked datasets, verification, literature values; per-file details in [data/README.md](data/README.md)
+
+## Data
+- **Exponential model (main):** Healy et al. (1991), 200 mg oral caffeine, plasma concentration 0–48 h — `data/caffeine_pk_healy1991.csv`
+- **Linear model (main):** Starbucks UK brewed coffee by cup size — `data/caffeine_by_size.csv`
+- Note: the PK CSVs (via FAIRDOMHub/PK-DB) carry no explicit license; fine for this internal class project — always cite the original paper and the PK-DB digitization.
 
 ## Folder structure (planned)
 ```
@@ -21,5 +27,21 @@ report/      written report
 poster/      poster
 ```
 
-## Environment
-Python 3 with `numpy`, `matplotlib`, `jupyter`.
+## Code
+```
+src/gd.py          hand-written gradient descent (full history of a_n, L(a_n), L'(a_n))
+src/models.py      losses L(a) and hand-derived L'(a): quadratic, double-well, linear, exponential
+src/data.py        dataset loaders (main datasets, elimination-phase cut)
+src/plot_style.py  shared figure style; save() writes figures/<name>.png
+tests/             checks of the derivatives and the GD loop
+notebooks/03_linear_fit.ipynb   linear model on Starbucks data
+notebooks/04_exp_fit.ipynb      exponential model on Healy 1991 + bedtime application
+```
+
+## Setup
+```bash
+python3.12 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pytest -q            # run the checks
+.venv/bin/jupyter lab                    # open the notebooks
+```

@@ -1,0 +1,25 @@
+time_h,concentration,unit,matrix,dose_mg,source_id
+0.25,1.73,mg/L (assumed; not stated in source CSV),plasma,250,kaplan1997_fairdomhub_2992
+0.5,6.64,mg/L (assumed; not stated in source CSV),plasma,250,kaplan1997_fairdomhub_2992
+0.75,6.25,mg/L (assumed; not stated in source CSV),plasma,250,kaplan1997_fairdomhub_2992
+1.0,5.85,mg/L (assumed; not stated in source CSV),plasma,250,kaplan1997_fairdomhub_2992
+1.5,5.44,mg/L (assumed; not stated in source CSV),plasma,250,kaplan1997_fairdomhub_2992
+2.0,5.14,mg/L (assumed; not stated in source CSV),plasma,250,kaplan1997_fairdomhub_2992
+2.5,4.63,mg/L (assumed; not stated in source CSV),plasma,250,kaplan1997_fairdomhub_2992
+3.0,4.19,mg/L (assumed; not stated in source CSV),plasma,250,kaplan1997_fairdomhub_2992
+4.0,3.48,mg/L (assumed; not stated in source CSV),plasma,250,kaplan1997_fairdomhub_2992
+5.0,2.96,mg/L (assumed; not stated in source CSV),plasma,250,kaplan1997_fairdomhub_2992
+6.0,2.44,mg/L (assumed; not stated in source CSV),plasma,250,kaplan1997_fairdomhub_2992
+8.0,1.88,mg/L (assumed; not stated in source CSV),plasma,250,kaplan1997_fairdomhub_2992
+0.25,9.12,mg/L (assumed; not stated in source CSV),plasma,500,kaplan1997_fairdomhub_2992
+0.5,16.49,mg/L (assumed; not stated in source CSV),plasma,500,kaplan1997_fairdomhub_2992
+0.75,14.31,mg/L (assumed; not stated in source CSV),plasma,500,kaplan1997_fairdomhub_2992
+1.0,13.81,mg/L (assumed; not stated in source CSV),plasma,500,kaplan1997_fairdomhub_2992
+1.5,12.03,mg/L (assumed; not stated in source CSV),plasma,500,kaplan1997_fairdomhub_2992
+2.0,10.43,mg/L (assumed; not stated in source CSV),plasma,500,kaplan1997_fairdomhub_2992
+2.5,9.81,mg/L (assumed; not stated in source CSV),plasma,500,kaplan1997_fairdomhub_2992
+3.0,9.58,mg/L (assumed; not stated in source CSV),plasma,500,kaplan1997_fairdomhub_2992
+4.0,7.78,mg/L (assumed; not stated in source CSV),plasma,500,kaplan1997_fairdomhub_2992
+5.0,6.48,mg/L (assumed; not stated in source CSV),plasma,500,kaplan1997_fairdomhub_2992
+6.0,5.8,mg/L (assumed; not stated in source CSV),plasma,500,kaplan1997_fairdomhub_2992
+8.0,4.42,mg/L (assumed; not stated in source CSV),plasma,500,kaplan1997_fairdomhub_2992
