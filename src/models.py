@@ -13,8 +13,8 @@ Exponential model  f_a(t) = A e^{a t},  A > 0 fixed
     L'(a) = (2/m) sum (A e^{a t_i} - y_i) * A t_i e^{a t_i}
     L'(a) = 0 has no closed-form solution.
 
-Also: the quadratic test loss of Component 1.2 and a two-minima function
-for Component 1.4.
+Also: the quadratic test loss of Component 1.2, a loss whose L'(a) = 0 has no
+closed-form solution (Component 1.3) and a two-minima function for Component 1.4.
 """
 
 from __future__ import annotations
@@ -37,6 +37,23 @@ def quadratic_grad(a, c, a_star):
 def quadratic_error_ratio(c, eta):
     """r = 1 - 2 c eta, so that e_{n+1} = r e_n."""
     return 1.0 - 2.0 * c * eta
+
+
+# ---------------------------------------------------------------------------
+# Component 1.3: a loss whose L'(a) = 0 cannot be solved with algebra
+# ---------------------------------------------------------------------------
+
+
+def no_formula_loss(a):
+    """L(a) = a^2 + e^a.  Convex (L'' = 2 + e^a > 0), one minimum near a = -0.3517.
+
+    L'(a) = 2a + e^a = 0 has no elementary solution (a* = -W(1/2), Lambert W).
+    """
+    return a ** 2 + np.exp(a)
+
+
+def no_formula_grad(a):
+    return 2.0 * a + np.exp(a)
 
 
 # ---------------------------------------------------------------------------
