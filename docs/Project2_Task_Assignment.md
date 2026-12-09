@@ -32,7 +32,7 @@ Related documents: [Main plan](Project2_Plan.md) · [Caffeine proposal](Project2
 | T1.1 | Explain sign of $L'(a)$ ↔ downhill direction; meaning of $a_{n+1}=a_n-\eta L'(a_n)$ | Write-up + tangent-line figure | Week 2 |
 | T1.2 | Show that a large step can increase the loss (concrete numerical example on a parabola) | Example + small/large step figure | Week 2 |
 | T1.3 | Prove $e_{n+1}=(1-2c\eta)e_n$; table of convergence / oscillation / divergence | Full solution + table | Week 2 |
-| T1.4 | Numerical experiments for T1.3 (using M4's `gd` function): zig-zag path on the parabola, $\lvert e_n\rvert$ vs $n$ (log scale) | Notebook `notebooks/01_quadratic.ipynb` + figures | Week 3 |
+| T1.4 | Numerical experiments for T1.3 (using M4's `gd` function): zig-zag path on the parabola, $\lvert e_n\rvert$ vs $n$ (log scale) | Notebook `notebooks/01_core_math.ipynb` + figures | Week 3 |
 | T1.5 | Compare gradient descent with solving $L'(a)=0$ directly; when iteration helps (link to the exponential model) | Write-up | Week 3 |
 | T1.6 | Write Component 1 (sections 1.1–1.3) of the report | Draft | Week 4 |
 
