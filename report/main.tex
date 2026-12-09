@@ -1,0 +1,61 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------- packages ----------
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+% Figures live in the repo's figures/ folder (one level up).
+% On Overleaf, upload the figures into a folder named figures/ next to main.tex.
+\graphicspath{{../figures/}{figures/}}
+
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title{How does a computer learn? Gradient descent\\[4pt]
+\large Applied to: How long does your coffee stay in your body?}
+\author{MATH101 --- Team 8}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\input{component1}
+% \input{component1_4}   % M2: Section 1.4
+% \input{component2}     % M4: Component 2
+
+\begin{thebibliography}{9}
+
+\bibitem{goodfellow2016}
+I.~Goodfellow, Y.~Bengio, and A.~Courville.
+\newblock \emph{Deep Learning}.
+\newblock MIT Press, 2016. Chapter~4 (numerical computation).
+
+\bibitem{grzegorzewski2021}
+J.~Grzegorzewski et al.
+\newblock PK-DB: pharmacokinetics database for individualized and stratified computational modeling.
+\newblock \emph{Nucleic Acids Research}, 2021. PMID 33151297.
+\newblock (Digitization of the Healy et al.\ curve.)
+
+\bibitem{healy1991}
+D.~P. Healy, J.~R. Schoenle, J.~Stotka, and R.~E. Polk.
+\newblock Lack of interaction between lomefloxacin and caffeine in normal volunteers.
+\newblock \emph{Antimicrobial Agents and Chemotherapy}, 35(4):660--664, 1991.
+\newblock doi:10.1128/AAC.35.4.660.
+
+\bibitem{starbucks2026}
+Starbucks Coffee Company UK.
+\newblock \emph{Nutrition \& Allergen Guide, Autumn Beverages, September--November 2026} (caffeine values);
+Starbucks Coffee Australia, ``Brewed Coffee'' product page (cup volumes).
+\newblock Retrieved 2026-12-05; see \texttt{data/README.md}.
+
+\end{thebibliography}
+
+\end{document}

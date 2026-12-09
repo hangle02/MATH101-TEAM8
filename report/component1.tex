@@ -1,0 +1,269 @@
+% Component 1, Sections 1.1--1.3 (M1, core math, task T1.6)
+% Experiments and figures: notebooks/01_quadratic.ipynb
+
+\section{Mathematical model and analysis}
+
+Throughout this component we use the project's linear model from Component~2 (notebook~03) as the worked example:
+\[
+  C(x) = a\,x,
+\]
+where $x$ is the cup volume, $C$ the caffeine (mg) and $a$ the caffeine concentration. To keep the learning rates readable, $x$ is measured in \textbf{units of 100\,ml}, so $a$ is in mg per 100\,ml. Notebook~03 (Experiment~2) shows that this rescaling changes the learning-rate threshold but not the physical answer.
+
+\paragraph{Data.} Starbucks UK, Freshly Brewed Coffee (Pike Place), $m = 4$ sizes (Short, Tall, Grande, Venti)~\cite{starbucks2026}.
+
+\paragraph{Loss.} Mean squared error on the original $y$-values,
+\[
+  L(a) = \frac1m\sum_{i=1}^m (a x_i - y_i)^2, \qquad
+  L'(a) = \frac2m\sum_{i=1}^m x_i\,(a x_i - y_i).
+\]
+Expanding the square gives a parabola in $a$:
+\[
+  L(a) = c\,(a - a_*)^2 + d, \qquad
+  c = \frac1m\sum x_i^2 = 18.86, \quad
+  a_* = \frac{\sum x_i y_i}{\sum x_i^2} = 55.34, \quad
+  d = L(a_*) = 63.2.
+\]
+Here $a_*$ is the best concentration (55.34\,mg per 100\,ml, i.e.\ 0.553\,mg/ml), $d$ is the smallest possible loss (mg$^2$), the height of the valley floor, and $c$ measures how steep the valley is. So this loss is exactly the function $L(a) = c(a-a_*)^2 + d$ studied in Section~\ref{sec:lr}, with real values of $c$, $a_*$ and $d$.
+
+\paragraph{Notation.} $a_n$ is the value of $a$ after $n$ steps (starting value $a_0$), $\eta > 0$ the learning rate (step-size factor), and $e_n = a_n - a_*$ the error after $n$ steps.
+
+% =====================================================================
+\subsection{The geometric idea}\label{sec:geo}
+
+\subsubsection*{Sign of $L'(a)$ and the downhill direction}
+
+$L'(a)$ is the slope of the tangent line to the loss curve at $a$:
+\begin{itemize}
+  \item $L'(a) > 0$: $L$ is increasing at $a$, so moving \textbf{left} (decreasing $a$) lowers the loss;
+  \item $L'(a) < 0$: $L$ is decreasing at $a$, so moving \textbf{right} (increasing $a$) lowers the loss;
+  \item $L'(a) = 0$: the tangent is flat; for our parabola this happens only at $a = a_*$.
+\end{itemize}
+In every case the downhill direction is the sign of $-L'(a)$. On the coffee loss, $L'(a) = 2c(a - a_*)$ (Table~\ref{tab:slope}).
+
+\begin{table}[h]
+  \centering
+  \caption{Slope of the coffee loss at three values of $a$.}
+  \label{tab:slope}
+  \begin{tabular}{lrl}
+    \toprule
+    $a$ (mg / 100\,ml) & $L'(a)$ & Downhill direction \\
+    \midrule
+    30 (concentration too low)  & $-955.8$ & right (increase $a$) \\
+    55.34 $= a_*$               & $0$      & stay \\
+    80 (concentration too high) & $+930.4$ & left (decrease $a$) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection*{The update rule}
+
+\[
+  a_{n+1} = a_n - \eta\,L'(a_n), \qquad \eta > 0.
+\]
+\begin{itemize}
+  \item \textbf{Direction:} the step $-\eta L'(a_n)$ has the sign of $-L'(a_n)$, so it always points downhill.
+  \item \textbf{Length:} the step is proportional to $|L'(a_n)|$. Far from $a_*$ the slope is steep and the step is long; near $a_*$ the slope tends to 0 and the steps shrink automatically, so the iterates settle instead of overshooting by a fixed amount.
+  \item \textbf{Why it decreases $L$ for small steps:} the tangent-line approximation $L(a+h) \approx L(a) + L'(a)\,h$ with $h = -\eta L'(a)$ gives
+  \[
+    L(a_{n+1}) \approx L(a_n) - \eta\,L'(a_n)^2 < L(a_n) \quad \text{whenever } L'(a_n) \neq 0.
+  \]
+\end{itemize}
+
+\paragraph{Example.} From $a_0 = 30$ with $\eta = 0.01$: $a_1 = 30 - 0.01\cdot(-955.8) = 39.56$, and the loss drops from 12\,172 to 4\,759\,mg$^2$ (Figure~\ref{fig:geo}).
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\linewidth]{quadratic_geometric_idea.png}
+  \caption{Coffee loss $L(a)$ with the tangent line at $a_0 = 30$ and the first gradient-descent steps ($\eta = 0.01$).}
+  \label{fig:geo}
+\end{figure}
+
+\subsubsection*{Why a large step can increase the loss}
+
+The approximation $L(a+h) \approx L(a) + L'(a)h$ only holds for \textbf{small} $h$: $L'(a)$ is local information about the slope at one point. A large step starts in the downhill direction but can jump over the bottom onto the opposite side of the valley, landing higher than where it started.
+
+\paragraph{Numerical example.} From $a_0 = 30$, where $L = 12\,172$ and $L' = -955.8$ (Table~\ref{tab:onestep}, Figure~\ref{fig:smalllarge}):
+
+\begin{table}[h]
+  \centering
+  \caption{One step from $a_0 = 30$ with a small and a large learning rate.}
+  \label{tab:onestep}
+  \begin{tabular}{rrrrrl}
+    \toprule
+    $\eta$ & step $-\eta L'(a_0)$ & $a_1$ & $L(a_1)$ & tangent prediction & loss \\
+    \midrule
+    0.01 & $+9.56$  & 39.56 & 4\,759  & 3\,036     & \textbf{decreases} \\
+    0.06 & $+57.35$ & 87.35 & 19\,393 & $-42\,600$ & \textbf{increases} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+With $\eta = 0.06$ the tangent line predicts a \emph{negative} loss, which is impossible for a sum of squares: the linear approximation has broken down. The step crossed $a_* = 55.34$ and landed at 87.35, farther from $a_*$ (error 32.0) than the start (error 25.3).
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.85\linewidth]{quadratic_small_vs_large_step.png}
+  \caption{One small step ($\eta = 0.01$, loss decreases) and one large step ($\eta = 0.06$, loss increases) from the same starting point.}
+  \label{fig:smalllarge}
+\end{figure}
+
+% =====================================================================
+\subsection{Learning-rate analysis for $L(a) = c(a-a_*)^2 + d$}\label{sec:lr}
+
+\subsubsection*{Derivation}
+
+\begin{enumerate}
+  \item \textbf{Derivative.} $L'(a) = 2c\,(a - a_*)$.
+  \item \textbf{Substitute into the update rule.}
+    \[ a_{n+1} = a_n - \eta\cdot 2c\,(a_n - a_*). \]
+  \item \textbf{Subtract $a_*$ from both sides} and write $e_n = a_n - a_*$:
+    \[ e_{n+1} = e_n - 2c\eta\, e_n = (1 - 2c\eta)\,e_n. \]
+  \item \textbf{Repeat.} With $r = 1 - 2c\eta$, the error is multiplied by the same factor every step:
+    \[ e_n = r^n e_0. \]
+  \item \textbf{Loss.} Since $L(a_n) - d = c\,e_n^2$,
+    \[ L(a_n) - d = r^{2n}\,\bigl(L(a_0) - d\bigr), \]
+    so the excess loss above the floor $d$ shrinks by the factor $r^2$ each step.
+\end{enumerate}
+
+\paragraph{Check on the coffee loss} ($c = 18.86$, $\eta = 0.01$, so $r = 0.6228$). From $a_0 = 30$, $e_0 = -25.34$ and $e_1 = 39.56 - 55.34 = -15.78 = 0.6228\cdot(-25.34)$. For the loss, $L(a_1) - d = 4\,695.9 = 0.6228^2 \cdot 12\,108.4$.
+
+\subsubsection*{Classification}
+
+$e_n = r^n e_0 \to 0$ if and only if $|r| < 1$, i.e.\ $-1 < 1 - 2c\eta < 1$, i.e.
+\[
+  0 < \eta < \frac1c .
+\]
+The sign of $r$ decides whether $a_n$ stays on one side of $a_*$ or alternates sides (Table~\ref{tab:classify}).
+
+\begin{table}[h]
+  \centering
+  \caption{Behaviour of gradient descent on $L(a) = c(a-a_*)^2 + d$, with coffee-loss values ($c = 18.86$, so $1/(2c) = 0.0265$ and $1/c = 0.0530$).}
+  \label{tab:classify}
+  \small
+  \begin{tabular}{>{$}l<{$} >{$}l<{$} p{4.4cm} p{3.4cm}}
+    \toprule
+    \text{Range of } \eta & r = 1-2c\eta & Behaviour & Coffee example \\
+    \midrule
+    0 < \eta < \tfrac{1}{2c}           & 0 < r < 1  & \textbf{monotone} convergence (from one side) & $\eta = 0.01$, $r = 0.623$ \\
+    \eta = \tfrac{1}{2c}               & r = 0      & reaches $a_*$ in \textbf{exactly one step} & $a_1 = 55.34$ \\
+    \tfrac{1}{2c} < \eta < \tfrac{1}{c} & -1 < r < 0 & converges but \textbf{oscillates} around $a_*$ & $\eta = 0.04$, $r = -0.509$ \\
+    \eta = \tfrac{1}{c}                & r = -1     & \textbf{oscillates forever} between $a_* \pm e_0$ & jumps between 30 and 80.7 \\
+    \eta > \tfrac{1}{c}                & r < -1     & \textbf{diverges} (oscillation with growing amplitude) & $\eta = 0.06$, $r = -1.26$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection*{Numerical experiments}
+
+We run \texttt{gradient\_descent} (\texttt{src/gd.py}) on the coffee loss from $a_0 = 30$ and record the error $e_n$ (Figures~\ref{fig:zigzag} and~\ref{fig:error}).
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{quadratic_zigzag.png}
+  \caption{Path of $a_n$ on the loss curve for six learning rates. Blue: settles at $a_*$; red: never settles.}
+  \label{fig:zigzag}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{quadratic_error_vs_step.png}
+  \caption{$|e_n|$ against $n$, ordinary and logarithmic scale. Dots: gradient descent; dashed: the prediction $|r|^n|e_0|$.}
+  \label{fig:error}
+\end{figure}
+
+\paragraph{Observation.}
+\begin{itemize}
+  \item The observed ratio $e_{n+1}/e_n$ equals $1 - 2c\eta$ at every step, and the run with $\eta = 0.01$ matches $r^n e_0$ to 8 decimal places after 54 steps. On the log scale, $|e_n|$ is a straight line with slope $\log|r|$: convergence is geometric.
+  \item All five regimes of Table~\ref{tab:classify} appear at exactly the predicted learning rates.
+  \item The fastest learning rate is not the largest one (Table~\ref{tab:steps}). Speed depends on $|r|$: it is best near $\eta = 1/(2c)$ and gets worse on both sides, through slow crawling (small $\eta$) or slowly damped oscillation (close to $1/c$).
+\end{itemize}
+
+\begin{table}[h]
+  \centering
+  \caption{Number of steps from $a_0 = 30$ until $|e_n| < 0.01$.}
+  \label{tab:steps}
+  \small
+  \begin{tabular}{l*{10}{r}}
+    \toprule
+    $\eta$ & 0.001 & 0.005 & 0.01 & 0.02 & 0.0265 & 0.03 & 0.04 & 0.05 & 0.053 & 0.06 \\
+    \midrule
+    steps  & 204 & 38 & 17 & 6 & 1 & 4 & 12 & 65 & never & never \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\subsection{Comparison with solving $L'(a) = 0$ directly}\label{sec:compare}
+
+\subsubsection*{When a closed form exists: the linear model}
+
+For the coffee loss, $L'(a) = 0 \iff a = a_* = \sum x_iy_i / \sum x_i^2 = 4\,175.10 / 75.45 = 55.34$: a single calculation. Gradient descent needs 17 steps ($\eta = 0.01$) to get within 0.01 of this value. For a quadratic loss, gradient descent is therefore unnecessary for the answer; we use it to \textbf{verify} the formula and to test the theory of Section~\ref{sec:lr}.
+
+\subsubsection*{When no closed form exists: the exponential model}
+
+The elimination model of Component~2 (notebook~04) is $y(t) = A\,e^{at}$, with $A = 4.13$\,mg/L fixed and 14 concentration measurements from Healy et al.~\cite{healy1991}, digitized by PK-DB~\cite{grzegorzewski2021}. Setting
+\[
+  L'(a) = \frac2m\sum_{i=1}^m \bigl(A e^{a t_i} - y_i\bigr)\,A\,t_i\,e^{a t_i} = 0
+\]
+gives an equation that mixes 14 different exponentials $e^{a t_i}$ and $e^{2a t_i}$ ($t_i$ from 0.25\,h to 47.25\,h). It cannot be solved for $a$ in closed form.
+
+Gradient descent does not need to solve this equation; it only needs to \textbf{evaluate} $L'$ at the current point. From $a_0 = -0.05$ with $\eta = 0.01$ it converges in 22 steps to
+\[
+  a = -0.1434\,\mathrm{h^{-1}}, \qquad t_{1/2} = \frac{\ln 2}{|a|} = 4.83\,\mathrm{h},
+\]
+consistent with the published $4.8 \pm 1.1$\,h for the same study~\cite{healy1991}. (Taking logarithms of the data would give a linear problem with a formula, but it minimises a different loss and gives 5.19\,h; the guideline requires squared errors on the original $y$.)
+
+\subsubsection*{What iteration costs: the exponential loss is not a parabola}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{exp_loss_shape_and_gd.png}
+  \caption{Exponential loss $L(a)$: a steep wall for $a > 0$, a flat plateau for $a \ll 0$, and the gradient-descent path to $a_*$.}
+  \label{fig:exp}
+\end{figure}
+
+Near the minimum, $L(a) \approx c_{\mathrm{loc}}(a-a_*)^2 + d$ with $c_{\mathrm{loc}} = L''(a_*)/2 = 37.46$, so Section~\ref{sec:lr} gives only a \textbf{local} threshold, $\eta < 1/c_{\mathrm{loc}} = 0.0267$. Away from the minimum the slope ranges from about 0 (plateau) to $L'(0.05) = 15\,564$ (wall), so the learning rate and the starting value matter (Figure~\ref{fig:exp}, Table~\ref{tab:exp}).
+
+\begin{table}[h]
+  \centering
+  \caption{Gradient descent on the exponential loss from different starting values $a_0$.}
+  \label{tab:exp}
+  \small
+  \begin{tabular}{rr p{10cm}}
+    \toprule
+    $a_0$ & $\eta$ & Result \\
+    \midrule
+    $-0.05$ & 0.01 & converges in 22 steps, $t_{1/2} = 4.83$\,h \\
+    $-0.30$ & 0.01 & converges in 19 steps, $t_{1/2} = 4.83$\,h \\
+    $-0.05$ & 0.03 & above the local threshold: bounces between about $-0.18$ and $-0.12$, never settles \\
+    $0$     & 0.01 & first step lands on the plateau ($a_1 = -3.23$); converges only after 412 steps \\
+    $+0.05$ & 0.01 & first step lands at $-155.6$, where $L'$ is below the tolerance: \textbf{false convergence}, $t_{1/2} = 0.004$\,h (wrong) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Observation.} A small gradient does not prove that we are at the minimum. Without a closed form, the answer must be checked (loss value, fitted curve, comparison with the literature).
+
+\subsubsection*{Summary}
+
+\begin{table}[h]
+  \centering
+  \caption{Solving $L'(a) = 0$ directly versus gradient descent.}
+  \label{tab:summary}
+  \small
+  \begin{tabular}{p{2.8cm} p{5.2cm} p{6.2cm}}
+    \toprule
+    & Solve $L'(a) = 0$ directly & Gradient descent \\
+    \midrule
+    Linear model      & $a_* = \sum xy/\sum x^2$, one calculation & 17 steps; used as a check \\
+    Exponential model & no closed form & $t_{1/2} = 4.83$\,h in 22 steps \\
+    What it needs     & an algebraic solution of $L'(a)=0$ & only the value of $L'$ at a point \\
+    Cost per step     & --- & one evaluation of $L'$ (cheap) \\
+    Drawbacks         & rarely available & choice of $\eta$, number of steps, stopping rule, starting value; can stop at a local minimum (Section~1.4) or on a plateau \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Why iteration matters in practice.} Machine-learning models have thousands to millions of parameters and losses for which $\nabla L = 0$ has no closed form. Each gradient-descent step only needs the derivative at the current point, so the same method scales from our one-parameter models to large models~\cite{goodfellow2016}. Newton's method, $a_{n+1} = a_n - L'(a_n)/L''(a_n)$, is another iterative method: on a parabola it reaches $a_*$ in one step, but it needs the second derivative, which is expensive with many parameters.
+
+\paragraph{Limitations.} The analysis of Section~\ref{sec:lr} is exact only for quadratic losses; for the exponential model it holds only near $a_*$. The linear fit uses only 4 data points (see notebook~03).
