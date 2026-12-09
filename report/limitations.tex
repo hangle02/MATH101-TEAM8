@@ -1,0 +1,163 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\section*{4. Limitations}
+
+Gradient descent updates a parameter $a$ in the direction opposite to the derivative of the loss function $L(a)$:
+\[
+    a_{n+1}=a_n-\eta L'(a_n), \qquad \eta>0.
+\]
+Although the derivative indicates a locally downhill direction, it does not necessarily point toward the global minimum. For a non-convex loss function, gradient descent may converge to a local minimum whose loss is greater than the smallest attainable loss, depending on its initialization and learning rate \cite{goodfellow2016}. To investigate this limitation, we construct a differentiable, one-dimensional loss function with two local minima of different heights.
+
+\subsection*{1.4.1. Construction of the Loss Function}
+\label{sec:loss-construction}
+
+We construct a polynomial $L:\mathbb{R}\to\mathbb{R}$ with three prescribed critical points: two local minima at $a=-2$ and $a=1$, separated by a local maximum at $a=0$. The unequal distances between these points introduce asymmetry into the loss landscape. The classification and heights of the extrema will be verified in Section~1.4.2.
+
+Since the derivative must vanish at each prescribed critical point, we define
+\[
+    L'(a)=k(a+2)a(a-1), \qquad k>0.
+\]
+Expanding and integrating with respect to $a$ gives
+\begin{align*}
+    L'(a)&=k(a^3+a^2-2a),\\
+    L(a)&=k\left(\frac{a^4}{4}+\frac{a^3}{3}-a^2\right)+C,
+    \qquad C\in\mathbb{R}.
+\end{align*}
+We choose $k=12$ to obtain integer polynomial coefficients. Hence,
+\[
+    L(a)=3a^4+4a^3-12a^2+C.
+\]
+To normalize the loss at the intended lower minimum to zero, we impose $L(-2)=0$. Substituting $a=-2$, we obtain
+\begin{align*}
+    L(-2)&=3(-2)^4+4(-2)^3-12(-2)^2+C\\
+         &=48-32-48+C\\
+         &=C-32.
+\end{align*}
+Therefore, $C=32$, and the constructed loss function is
+\begin{equation}
+    \boxed{L(a)=3a^4+4a^3-12a^2+32.}
+    \label{eq:constructed-loss}
+\end{equation}
+The choice of $k$ scales the loss differences and gradients, while $C$ shifts all loss values by the same amount without changing the derivative. The quartic construction permits two distinct local minima while retaining analytically solvable critical points.
+
+\subsection*{1.4.2. Mathematical Analysis}
+\label{sec:math-analysis}
+
+\noindent\textbf{Critical points.}
+Since $L$ is a polynomial, it is differentiable on $\mathbb{R}$. Differentiating Equation~\eqref{eq:constructed-loss},
+\begin{align*}
+    L'(a)&=12a^3+12a^2-24a\\
+         &=12a(a+2)(a-1).
+\end{align*}
+Solving $L'(a)=0$ yields
+\[
+    12a(a+2)(a-1)=0
+    \quad\Longrightarrow\quad a\in\{-2,0,1\}.
+\]
+These are the only critical points of $L$.
+
+\medskip
+\noindent\textbf{Classification of critical points.}
+The second derivative is
+\[
+    L''(a)=36a^2+24a-24.
+\]
+By the second derivative test \cite{strang2016}, a critical point is a strict local minimum if $L''(a)>0$ and a strict local maximum if $L''(a)<0$. Evaluating both $L''(a)$ and $L(a)$ at the three critical points gives
+\begin{align*}
+    L''(-2)&=36(4)+24(-2)-24=72>0,\\
+    L''(0)&=-24<0,\\
+    L''(1)&=36+24-24=36>0;
+\end{align*}
+\begin{align*}
+    L(-2)&=48-32-48+32=0,\\
+    L(0)&=32,\\
+    L(1)&=3+4-12+32=27.
+\end{align*}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Classification of the critical points of the constructed loss function.}
+    \label{tab:critical-points}
+    \begin{tabular}{crrl}
+        \toprule
+        $a$ & $L''(a)$ & $L(a)$ & Classification\\
+        \midrule
+        $-2$ & $72$ & $0$  & Strict local minimum\\
+        $0$  & $-24$ & $32$ & Strict local maximum\\
+        $1$  & $36$ & $27$ & Strict local minimum\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\noindent\textbf{Identification of the global minimum.}
+The leading term $3a^4$ implies that
+\[
+    \lim_{a\to-\infty}L(a)=\lim_{a\to+\infty}L(a)=+\infty.
+\]
+Since $L$ is continuous and tends to $+\infty$ in both directions, it attains an absolute minimum at a finite point. By Fermat's theorem, this point must be among the critical points. Comparing their loss values, we obtain
+\[
+    L(-2)=0<L(1)=27<L(0)=32.
+\]
+Thus, the unique global minimum and the suboptimal local minimum are
+\begin{align*}
+    a_{\mathrm{global}}&=-2, & L(a_{\mathrm{global}})&=0,\\
+    a_{\mathrm{local}}&=1, & L(a_{\mathrm{local}})&=27.
+\end{align*}
+In particular, $L(a)\geq0$ for every $a\in\mathbb{R}$, so the normalization in Section~1.4.1 is valid. The optimality gap is
+\[
+    \boxed{\Delta L=L(a_{\mathrm{local}})-L(a_{\mathrm{global}})=27.}
+\]
+
+\medskip
+\noindent\textbf{Monotonicity and gradient descent direction.}
+Using the factored form $L'(a)=12a(a+2)(a-1)$, we determine the sign of the derivative on each interval separated by the critical points. A negative derivative produces a positive gradient descent update, whereas a positive derivative produces a negative update.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Derivative signs and corresponding gradient descent directions.}
+    \label{tab:derivative-signs}
+    \begin{tabular}{cclc}
+        \toprule
+        Interval & $L'(a)$ & Behaviour of $L$ & Update direction\\
+        \midrule
+        $(-\infty,-2)$ & $-$ & Decreasing & $\rightarrow$\\
+        $(-2,0)$       & $+$ & Increasing & $\leftarrow$\\
+        $(0,1)$        & $-$ & Decreasing & $\rightarrow$\\
+        $(1,+\infty)$ & $+$ & Increasing & $\leftarrow$\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The signs show that the local downhill directions on either side of each minimum point toward that minimum. In particular, when $0<a<1$, gradient descent initially moves toward $a=1$, even though the global minimum lies at $a=-2$. This suggests that the starting point may determine which minimum is reached. However, the sign analysis alone does not guarantee convergence for arbitrary learning rates, since a finite update may overshoot a critical point. We investigate this dependence in the subsequent sections.
+
+% Remaining outline (to be developed):
+% \subsection*{1.4.3. Sensitivity to Initialization}
+% \subsection*{1.4.4. Fixed-Point and Convergence Analysis}
+% \subsection*{1.4.5. Random Restart Gradient Descent}
+% \subsection*{1.4.6. Experimental Evaluation}
+% End 1.4.6 with a brief interpretation and limitations paragraph,
+% rather than adding a separate discussion subsection.
+
+\begin{thebibliography}{9}
+
+\bibitem{goodfellow2016}
+I. Goodfellow, Y. Bengio, and A. Courville,
+\textit{Deep Learning}.
+MIT Press, 2016, Chapter 4, Section 4.3, ``Gradient-Based Optimization.''
+\url{https://www.deeplearningbook.org/contents/numerical.html}.
+
+\bibitem{strang2016}
+G. Strang and E. J. Herman,
+\textit{Calculus Volume 1}.
+OpenStax, 2016, Sections 4.3 and 4.5.
+\url{https://openstax.org/books/calculus-volume-1/pages/4-5-derivatives-and-the-shape-of-a-graph}.
+
+\end{thebibliography}
+
+\end{document}
