@@ -8,6 +8,7 @@ Topic: *How long does your coffee stay in your body?*
 - [Project plan](docs/Project2_Plan.md) — scope, timeline, requirements checklist
 - [Task assignment](docs/Project2_Task_Assignment.md) — tasks per member, deadlines, dependencies
 - [Caffeine proposal](docs/Project2_Caffeine_Proposal.md) — models, data, assumptions, limitations
+- [Report draft](report/report.md) — built from the notebooks; sections not done yet are marked PENDING
 - [Data sources](docs/data_sources.md) — ranked datasets, verification, literature values; per-file details in [data/README.md](data/README.md)
 
 ## Data
@@ -36,6 +37,7 @@ src/plot_style.py  shared figure style; save() writes figures/<name>.png
 tests/             checks of the derivatives and the GD loop
 notebooks/03_linear_fit.ipynb   linear model on Starbucks data
 notebooks/04_exp_fit.ipynb      exponential model on Healy 1991 + bedtime application
+demo/index.html                 interactive demo (T5.3): drag cups onto a timeline, evening scene, step-by-step GD lab; open in any browser, no install
 ```
 
 ## Setup
