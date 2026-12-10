@@ -1,0 +1,177 @@
+% Math 101 Team 8, Project 2 poster. 80 cm x 120 cm, portrait.
+% Build: cd poster && tectonic poster.tex
+\documentclass[25pt, a0paper, portrait, margin=0mm, innermargin=28mm, blockverticalspace=13mm, colspace=22mm, subcolspace=0mm, titletotopverticalspace=24mm, titletoblockverticalspace=20mm]{tikzposter}
+\geometry{paperwidth=80cm, paperheight=120cm}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+% Times for text and maths
+\usepackage{newtxtext,newtxmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\graphicspath{{../figures/}}
+\setlist{leftmargin=1.1em, itemsep=6pt, topsep=6pt}
+\setlength{\tabcolsep}{16pt}
+
+% colours: espresso brown background, white cards, crema and one red accent
+\definecolor{coffee}{HTML}{4A2B1B}
+\definecolor{crema}{HTML}{E7BF8B}
+\definecolor{ink}{HTML}{24150E}
+\definecolor{muted}{HTML}{6A5A4E}
+\definecolor{stone}{HTML}{F3EEE8}
+\definecolor{accent}{HTML}{B3322A}
+
+\definecolorstyle{coffeestyle}{
+  \colorlet{colorOne}{coffee}\colorlet{colorTwo}{white}\colorlet{colorThree}{accent}
+}{
+  \colorlet{backgroundcolor}{coffee}
+  \colorlet{framecolor}{coffee}
+  \colorlet{titlefgcolor}{white}
+  \colorlet{titlebgcolor}{coffee}
+  \colorlet{blocktitlebgcolor}{white}
+  \colorlet{blocktitlefgcolor}{coffee}
+  \colorlet{blockbodybgcolor}{white}
+  \colorlet{blockbodyfgcolor}{ink}
+  \colorlet{innerblocktitlebgcolor}{stone}
+  \colorlet{innerblocktitlefgcolor}{ink}
+  \colorlet{innerblockbodybgcolor}{stone}
+  \colorlet{innerblockbodyfgcolor}{ink}
+  \colorlet{notefgcolor}{ink}
+  \colorlet{notebgcolor}{stone}
+  \colorlet{notefrcolor}{stone}
+}
+\usecolorstyle{coffeestyle}
+\usebackgroundstyle{Default}
+\usetitlestyle[roundedcorners=0, linewidth=0pt]{Empty}
+\useblockstyle[roundedcorners=0, linewidth=0pt, titleleft, titleinnersep=10mm, bodyinnersep=12mm, bodyverticalshift=-14mm]{Default}
+\usenotestyle{Default}
+\tikzposterlatexaffectionproofoff
+\settitle{%
+  \centering\color{white}
+  {\fontsize{104}{114}\selectfont\bfseries HOW LONG DOES YOUR COFFEE STAY IN YOUR BODY?\par}
+  \vspace{1.2cm}
+  {\fontsize{66}{76}\selectfont A 15:00 coffee, a sleepless night, and a computer that learns why\par}
+  \vspace{1.2cm}
+  {\LARGE MATH101: CALCULUS \quad$|$\quad Project 2: Gradient descent \quad$|$\quad Team 8: \textcolor{crema}{[member names]}\par}
+}
+
+\newcommand{\sub}[1]{\par\medskip{\Large\bfseries\color{coffee}#1}\par\smallskip}
+\newcommand{\key}[1]{\textcolor{accent}{\textbf{#1}}}
+\newcommand{\figcap}[1]{\par\smallskip{\centering\normalsize\color{muted}#1\par}\medskip}
+\newcommand{\takeaway}[1]{\par\medskip\noindent\colorbox{stone}{\parbox{\dimexpr\linewidth-2\fboxsep}{\vspace{8pt}\textbf{#1}\vspace{8pt}}}\par}
+\newcommand{\btitle}[1]{\fontsize{56}{64}\selectfont #1}
+\newcommand{\pfig}[2][0.8\linewidth]{\par\medskip{\centering\includegraphics[width=#1]{#2}\par}}
+\begin{document}
+% body text one step larger than the class default (fewer figures, more room)
+\makeatletter\renewcommand\normalsize{\@setfontsize\normalsize{30}{37}}\renewcommand\large{\@setfontsize\large{33}{41}}\makeatother\normalsize
+\maketitle
+
+\begin{columns}
+
+% =========================== left column ===========================
+\column{0.5}
+
+\block{\btitle{1\quad It is 15:00. One more coffee?}}{
+  Office workers after lunch, drivers before a night shift, parents after a short night, students before an exam: coffee gets many of us through the afternoon, and keeps some of us awake at night.
+  \takeaway{\LARGE You order a Tall brewed coffee at 15:00 and want to sleep at 23:00. Will the coffee still be in your way?}
+  To answer, we need two numbers that nobody prints on the cup.
+}
+
+\block{\btitle{2\quad Two things we do not know}}{
+  \sub{How much caffeine is in my cup?}
+  $C = a_{\mathrm{lin}}\,x$, with $x$ the volume (ml); a line through the origin, since no coffee means no caffeine. Data: 4 sizes of Starbucks UK brewed coffee.
+  \sub{How fast does my body remove it?}
+  After the peak, the level falls by the same fraction every hour: $y = A\,e^{a_{\mathrm{exp}} t}$, $t$ in hours after the peak. Data: blood levels of 16 healthy men after 200\,mg of caffeine (Healy et al.\ 1991, digitised in PK-DB, Grzegorzewski et al.\ 2021); $A = 4.13$\,mg/L is the measured peak.
+  \par\medskip
+  Each model has \textbf{one} unknown number; together they give the answer:
+  \[
+    \text{cup } x \;\longrightarrow\; D = a_{\mathrm{lin}}\,x \;\longrightarrow\; \text{caffeine left at bedtime} \overset{?}{<} N
+  \]
+}
+
+\block{\btitle{3\quad Let the computer learn $a$}}{
+  For either model $f_a$, a guess $a$ is scored by how far the model misses the data:
+  \[
+    L(a) = \frac1m\sum_{i=1}^{m}\bigl(f_a(x_i) - y_i\bigr)^2 .
+  \]
+  The derivative $L'(a)$, derived by hand, points uphill, so the computer repeats one step down:
+  \[
+    a_{n+1} = a_n - \eta\, L'(a_n).
+  \]
+  If the loss is a parabola $L(a) = c\,(a-a_*)^2 + d$, each step multiplies the error by $1-2c\eta$, so the method \key{converges if and only if $0 < \eta < 1/c$}. The cup loss is exactly such a parabola, with $c = \frac1m\sum x_i^2$.
+}
+
+\block{\btitle{4\quad What the computer learned}}{
+  {\centering
+  \begin{tabular}{lll}
+    \toprule
+    & \textbf{Cup} & \textbf{Body} \\
+    \midrule
+    Learned & $a_{\mathrm{lin}} = 0.553$\,mg/ml & $a_{\mathrm{exp}} = -0.1434$\,h$^{-1}$ \\
+    In words & 55\,mg per 100\,ml & 13\,\% leaves each hour \\
+    \bottomrule
+  \end{tabular}\par}
+  \medskip
+  Half of the caffeine is gone after
+  $T = \ln 2/|a_{\mathrm{exp}}| = \key{4.83 h}$, close to the published $4.8 \pm 1.1$\,h.
+  \par\medskip
+  \noindent\includegraphics[width=0.49\linewidth]{poster_cup_fit.png}\hfill
+  \includegraphics[width=0.49\linewidth]{poster_body_fit.png}
+  \figcap{Left: the cup line. Right: the body curve against the blood data.}
+}
+
+\block{\btitle{References}}{
+  \large
+  Healy, D.~P., et al.\ (1991). \emph{Antimicrob.\ Agents Chemother.}, 35(4), 660--664.
+  Grzegorzewski, J., et al.\ (2021). PK-DB. \emph{Nucleic Acids Res.}, 49(D1), D1358--D1364.
+  Starbucks UK (2026). \emph{Nutrition \& Allergen Guide, Autumn Beverages}.
+  Gardiner, C., et al.\ (2023). \emph{Sleep Med.\ Rev.}, 69, 101764.
+  Blanchard, J., \& Sawers, S.~J.\ (1983). \emph{Eur.\ J.\ Clin.\ Pharmacol.}, 24(1), 93--98.
+  All figures made by Team 8.
+}
+
+% =========================== right column ===========================
+\column{0.5}
+
+\block{\btitle{5\quad Back to your 15:00 coffee}}{
+  A Tall holds $D = 0.553 \times 354 \approx 196$\,mg. Counting $t$ from the moment you drink, caffeine peaks after $t_p = 0.75$\,h (as in the Healy data) and then decays:
+  \[
+    \text{left}(t) = D\,e^{a_{\mathrm{exp}}(t - t_p)}, \qquad \text{left}(t) = N \iff t = t_p + \frac{\ln(D/N)}{|a_{\mathrm{exp}}|}.
+  \]
+  Sleep threshold: $N \approx 34$\,mg (our assumption, based on Gardiner et al.\ 2023).
+  \takeaway{\Large At 23:00 ($t = 8$\,h) the Tall still leaves $196\,e^{-0.1434 \times 7.25} \approx 69$\,mg: twice the threshold.}
+  \pfig[\linewidth]{poster_bedtime.png}
+  \figcap{Caffeine left in the body after one cup of each size. Dashed: threshold $N$.}
+  {\centering\Large
+  \begin{tabular}{lrrr}
+    \toprule
+    Cup & Caffeine & Wait $t$ & Latest coffee for 23:00 \\
+    \midrule
+    Short (237 ml) & 131\,mg & 10.2\,h & 12:47 \\
+    Tall (354 ml) & 196\,mg & 13.0\,h & \key{09:59} \\
+    Grande (473 ml) & 262\,mg & 15.0\,h & 07:58 \\
+    Venti (591 ml) & 327\,mg & 16.6\,h & 06:24 \\
+    \bottomrule
+  \end{tabular}\par}
+  \takeaway{\Large The 15:00 Tall keeps working until about 04:00. To sleep at 23:00, drink it before 10:00, or take a Short before 12:47.}
+}
+
+\block{\btitle{6\quad When the computer gets it wrong}}{
+  The body loss is not a parabola: a steep wall for $a > 0$, almost flat for $a \ll 0$. Started at $a_0 = 0.05$, one step jumps to $a \approx -208$, where $L' \approx 0$, and the computer stops there: a \key{false convergence}. Checking the final loss catches it.
+  \pfig[\linewidth]{poster_loss.png}
+  \figcap{The body loss (left) and gradient descent from a good start, $a_0 = -0.05$ (right).}
+  \takeaway{\Large Why it matters: $a \approx -208$ means a half-life of about 12 seconds. Trusting it, you would think a coffee at 22:59 is fine.}
+}
+
+\block{\btitle{7\quad What to take home}}{
+  \begin{itemize}
+    \item A derivative is enough to let a computer learn from data: each step goes downhill on $L$.
+    \item Coffee stays far longer than it feels: plan the last cup in the morning.
+    \item \textbf{Limits:} an average of 16 men; half-lives range from 2.7 to 9.9\,h between people (Blanchard \& Sawers 1983); $N$ is an assumption. Not medical advice.
+  \end{itemize}
+}
+
+\end{columns}
+\end{document}

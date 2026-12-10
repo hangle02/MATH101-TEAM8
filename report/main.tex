@@ -721,7 +721,7 @@ This is a mathematics exercise, not medical advice.
 % =====================================================================
 \section*{Interactive demo}
 
-A browser demo (\path{demo/index.html}, no installation needed) lets the reader drag drinks onto a day timeline, set bedtime, half-life and threshold, and step through gradient descent on the Healy 1991 data with adjustable $a_0$ and $\eta$. The demo writes the decay as $y' = -k\,y$ with $k = -a = \ln2/T_{1/2}$; its defaults are the fitted values of this report.
+A browser demo (\path{demo/index.html}, no installation needed) lets the reader run gradient descent on both models of Section~2 with their own $a_0$ and $\eta$ (set as a multiple of $1/c$). Each step shows the tangent of slope $L'(a_n)$ on the loss, the step taken, the fitted curve over the data and the loss per iteration, and names the outcome: convergence, zigzag, bouncing, divergence, or getting stuck on the flat part of the exponential loss (start $a_0 = 0.05$). A second part uses the fitted values ($a = 0.553$\,mg/ml and $a = -0.1434$\,/h) to turn a cup size, drinking time and bedtime into the caffeine curve, the time it falls below $N$, and the latest coffee for that bedtime.
 
 \section*{Statement on tools and contributions}
 

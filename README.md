@@ -40,7 +40,7 @@ notebooks/01_core_math.ipynb    Component 1.1-1.3 theory + its check on the coff
 notebooks/02_local_minima.ipynb Component 1.4: two local minima, basins, random restarts
 notebooks/03_linear_fit.ipynb   linear model on Starbucks data
 notebooks/04_exp_fit.ipynb      exponential model on Healy 1991 + bedtime application
-demo/index.html                 interactive demo (T5.3): drag cups onto a timeline, evening scene, step-by-step GD lab; open in any browser, no install
+demo/index.html                 interactive demo (T5.3): step-by-step GD on both models (a0, eta, tangent, loss per step), then cup size + bedtime -> latest coffee; open in any browser, no install
 ```
 
 ## Setup

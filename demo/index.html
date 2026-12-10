@@ -1,487 +1,352 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Caffeine Evening Simulator</title>
-<meta name="claude:search" content="An interactive caffeine simulator: pick drinks from a chalkboard cafe menu (brewed coffee, cold brew, espresso drinks, matcha and chai lattes, hot chocolate) in four cup sizes and drag them onto a day timeline and watch the caffeine left in the body decay exponentially, with the bedtime and a sleep threshold marked. An illustrated bedroom scene shows the evening hour by hour, and a gradient descent lab fits the elimination rate to real plasma data step by step. Bilingual Vietnamese and English.">
+<title>How long does your coffee stay in your body? Gradient descent demo</title>
+<meta name="description" content="Math 101 Team 8, Project 2. Step through gradient descent as it fits caffeine data with a linear and an exponential model, then use the learned half-life to find the latest coffee before bed.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday learning, warm and playful but exact: a math class demo for a poster QR code
-   IDEA a chalkboard cafe menu meeting a bedroom window at night: drinks by size on the board, a day on a timeline
-   PICTURE an illustrated bedroom whose sky, lamp and sleeper follow the scrubbed hour, above the live caffeine curve
-   COLOUR espresso brown fields, crema, one cherry-red accent for the sleep threshold; night blues only inside the scene
-   TYPE Be Vietnam Pro 800 display + Be Vietnam Pro text (full Vietnamese diacritics)
-   LAYOUT laptop: cup counter + settings left, scene over chart right; phone: title, scene, chart, counter */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140d09);--ink:light-dark(#24150e,#f3e6d6);--muted:light-dark(#6f5848,#bba590);--panel:light-dark(#f6eee5,#21160f);--line:light-dark(#e4d5c4,#3b2a1f);--coffee:#4a2b1b;--crema:#e7bf8b;--acc:#d9443a;--fill:light-dark(#c98a52,#b97a45);--night:light-dark(#efe8f4,#1b1630)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+/* One question drives the page: how do derivatives improve a prediction, and when does the process fail?
+   Built to be demonstrated: each part fits one laptop or projector screen (1280x720 and up).
+   Main part: the gradient descent lab. Second part: what the learned a means tonight. */
+:root{--bg:#ffffff;--ink:#24150e;--muted:#6a5a4e;--panel:#f0eeeb;--chart:#f5f5f4;--coffee:#4a2b1b;--acc:#c2372d;--acc-text:#a8291f;--fill:#c98a52;--ok:#2d6e48;--pad:max(2.5vw,16px)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.top{background:var(--coffee);color:#f6e7d2;padding-block:22px 26px}
-.top .wrap{display:flex;gap:16px;align-items:end;justify-content:space-between;flex-wrap:wrap}
-h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800;text-wrap:balance;max-width:20ch}
-.top p{margin:8px 0 0;max-width:62ch;color:#e9d3b6}
-h2{font-size:clamp(24px,3vw,34px);line-height:1.1;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
-h3{font-size:17px;margin:0 0 8px}
-button,.chip{font:inherit;font-size:15px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px;cursor:pointer}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+p{margin:0}
+var{font-style:italic}
+header{background:var(--coffee);color:#f3f2f0;padding:12px var(--pad);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px}
+h1{font-size:clamp(20px,2.2vw,28px);line-height:1.15;letter-spacing:-.02em;margin:0;font-weight:800}
+header p{color:#e3d9ce;font-size:15px}
+h2{font-size:20px;line-height:1.15;letter-spacing:-.015em;margin:0}
+h3{font-size:15px;margin:0 0 6px}
+button{font:inherit;font-size:14px;min-height:40px;border-radius:10px;border:1px solid #cfc6bd;background:var(--bg);color:var(--ink);padding:6px 12px;cursor:pointer;transition:background-color .15s,border-color .15s,transform .1s}
 button:hover{border-color:var(--fill)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.lang{background:transparent;color:#f6e7d2;border-color:#8a6650}
-.stage{display:grid;grid-template-columns:290px minmax(0,1fr);gap:24px;max-width:1240px;margin:0 auto}
-.side{display:grid;gap:16px;align-content:start}
-.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
-.board{background:#24201c;color:#f1e9dc;border-radius:14px;padding:14px 16px;border:6px solid #6b4a33}
-.board h3{font-size:22px;color:#fff;margin:0}
-.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
-.tab{min-height:36px;padding:4px 10px;font-size:13px;background:transparent;color:#e8dccb;border:1px solid #5a5048}
-.tab[aria-selected=true]{background:#e7bf8b;color:#24150e;border-color:#e7bf8b;font-weight:700}
-.item{display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px 10px;align-items:center;padding:10px 0 4px;border-top:1px dashed #4a423b}
-.item:first-child{border-top:0}
-.item>svg{width:40px;height:48px}
-.item b{display:block;font-size:15px;line-height:1.2;color:#fff}
-.item small{font-size:13px;color:#c9bba8}
-.szs{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.sz{min-height:44px;padding:2px 4px;font-size:13px;line-height:1.15;background:#332d27;color:#f1e9dc;border:1px solid #5a5048;border-radius:8px;touch-action:none;user-select:none;display:grid;place-items:center}
-.sz span{font-size:12px;color:#c9bba8;white-space:nowrap}
-.sz:hover{border-color:#e7bf8b}
-.sz:disabled{opacity:.3;cursor:default;border-color:#5a5048}
-.board .hint{color:#c9bba8}
-.hint{font-size:13px;color:var(--muted);margin:8px 0 0}
-label.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:15px;margin-top:12px}
+button.pri{background:var(--coffee);border-color:var(--coffee);color:#f3f2f0}
+button[aria-pressed=true]{background:var(--coffee);border-color:var(--coffee);color:#f3f2f0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto}
+input[type=range]{width:100%;accent-color:var(--fill);height:24px;margin:0}
+label.row{display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:14px}
 label.row output{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 label.row input{grid-column:1/-1}
-input[type=range]{width:100%;accent-color:var(--fill);height:28px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{min-height:36px;padding:4px 10px;font-size:13px}
-.view{display:grid;gap:14px;align-content:start}
-.scene{position:relative;height:clamp(220px,28vw,320px);border-radius:16px;overflow:hidden;background:#20182a}
-.scene svg{position:absolute;inset:0;width:100%;height:100%}
-.cap{position:absolute;left:12px;bottom:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;color:#fff;font-size:15px;pointer-events:none}
-.cap b{font-size:clamp(26px,3.4vw,40px);line-height:1;font-variant-numeric:tabular-nums}
-.cap span{background:rgba(20,12,30,.62);padding:3px 9px;border-radius:8px}
-.fig{position:relative;height:330px;border:1px solid var(--line);border-radius:16px;background:var(--bg);touch-action:none}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.fig.drop{outline:3px dashed var(--fill);outline-offset:-3px}
-svg text{font:13px "Be Vietnam Pro",system-ui,sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
-.lane{position:absolute;left:0;right:0;bottom:0;height:46px}
-.pc{position:absolute;bottom:4px;width:36px;height:40px;padding:0;border-radius:8px;min-height:0;background:var(--panel);display:grid;place-items:center;touch-action:none}
-.pc svg{width:26px;height:34px;pointer-events:none}
-.pc.on{border:2px solid var(--acc)}
-.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5em),1fr));gap:10px}
-.res div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.res small{display:block;color:var(--muted);font-size:13px}
-.res b{display:block;font-size:clamp(24px,3vw,32px);line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
-.res em{font-style:normal;font-size:14px}
-.bad{color:var(--acc)}
-.ok{color:light-dark(#2d7a4f,#7fd1a0)}
-.scrub{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
-.scrub output{font-weight:700;white-space:nowrap}
-.ghost{position:fixed;pointer-events:none;z-index:9;width:44px;height:52px;transform:translate(-50%,-60%)}
-.math{background:var(--coffee);color:#f6e7d2}
-.math .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
-.step{border-top:3px solid var(--crema);padding-top:10px}
-.step p{margin:6px 0;color:#ead6bd}
-.eq{font-size:18px;color:#fff;margin:6px 0;overflow-wrap:anywhere}
-.eq var{font-style:italic}
-.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;max-width:1240px;margin:0 auto}
-.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.plots .fig{height:280px}
-.tbl{grid-column:1/-1}
-.tbl .scroll{margin-top:0;max-height:260px}
-.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 20px;align-items:start}
-.sets h3,.sets .hint,.sets .btns{grid-column:1/-1}
-.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.btns .pri{background:var(--coffee);color:#f6e7d2;border-color:var(--coffee)}
-table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
-td,th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th{color:var(--muted);font-weight:500}
-.scroll{overflow-x:auto;max-height:220px;overflow-y:auto;margin-top:12px}
-.src{font-size:14px;color:var(--muted);max-width:1240px;margin:0 auto}
-.src ul{padding-left:18px}
-.src li{margin:4px 0}
-@media(max-width:860px){.stage,.lab{grid-template-columns:minmax(0,1fr)}.stage{gap:14px}.view{display:contents}.view>*{order:-1}.view>.sets{order:1}.plots{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.fig{height:290px}}
+.hint{font-size:13px;color:var(--muted)}
+.btns{display:flex;gap:6px}
+.btns button{flex:1 1 auto}
+
+/* each part is one screen: a control column and a chart area */
+.screen{display:grid;grid-template-columns:350px minmax(0,1fr);gap:18px;padding:16px var(--pad);min-height:calc(100vh - 52px);align-content:start}
+.ctl{background:var(--panel);border-radius:14px;padding:14px 16px;display:grid;gap:10px;align-content:start;align-self:start}
+.out{background:var(--bg);border-radius:12px;padding:12px 14px}
+.big{font-size:26px;font-weight:800;line-height:1.1;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+.big small{font-size:14px;font-weight:500;letter-spacing:0}
+.eq{font-size:13.5px;margin-top:6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.status{margin-top:8px;font-weight:700;font-size:14px}
+.status.good{color:var(--ok)}
+.status.bad{color:var(--acc-text)}
+
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;align-content:start}
+.charts .wide{grid-column:1/-1}
+.figcap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin:0 0 4px;font-size:14px}
+.figcap span{color:var(--muted)}
+.fig{position:relative;border-radius:12px;background:var(--chart);height:clamp(200px,calc((100vh - 150px)*.66),560px)}
+.fig.short{height:clamp(110px,calc((100vh - 150px)*.34),300px)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:12px "Be Vietnam Pro",system-ui,sans-serif;fill:var(--muted)}
+
+/* tonight */
+.use{background:var(--panel)}
+.use .ctl{background:var(--bg)}
+.use .fig{background:var(--bg);height:clamp(240px,calc(100vh - 222px),640px)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.facts div{background:var(--bg);border-radius:12px;padding:10px 14px}
+.facts small{display:block;color:var(--muted);font-size:13px}
+.facts b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}
+.facts em{font-style:normal;font-size:13px}
+
+footer{padding:20px var(--pad) 32px;font-size:13px;color:var(--muted)}
+footer ul{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px 24px}
+footer li{margin:0}
+footer li b{display:block;color:var(--ink);font-weight:700}
+
+@media(max-width:900px){
+  .screen{grid-template-columns:minmax(0,1fr);min-height:0}
+  .charts{grid-template-columns:minmax(0,1fr)}
+  .fig{height:260px}.fig.short{height:160px}.use .fig{height:280px}
+  .facts{grid-template-columns:minmax(0,1fr)}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="band top"><div class="wrap">
-  <div><h1 data-t="h1">Ly cà phê của bạn ở lại trong người bao lâu?</h1>
-  <p data-t="lead">Chọn đồ uống trên menu và kéo vào dòng thời gian trong ngày. Đường cong là lượng caffeine còn lại trong người, tính từ hai mô hình nhóm đã học bằng gradient descent.</p></div>
-  <button class="lang" id="lang" type="button">English</button>
-</div></header>
+<header>
+  <h1>How long does your coffee stay in your body?</h1>
+  <p>Gradient descent learns it from real data.</p>
+</header>
 
 <main>
-<section class="band"><div class="stage">
-  <div class="side">
-    <div class="board">
-      <h3 data-t="boardH">Menu đồ uống</h3>
-      <div class="tabs" id="tabs" role="tablist"></div>
-      <div id="menu"></div>
-      <p class="hint" data-t="boardHint"></p>
+<section class="screen" id="lab" aria-labelledby="labH">
+  <div class="ctl">
+    <div>
+      <h2 id="labH">Watch gradient descent learn</h2>
+      <p class="hint" style="margin-top:4px">Each step moves <var>a</var> downhill along the slope of the loss: <var>a</var><sub><var>n</var>+1</sub> = <var>a</var><sub><var>n</var></sub> − <var>η</var>·<var>L′</var>(<var>a</var><sub><var>n</var></sub>).</p>
     </div>
-    <div class="box" id="editor"></div>
-  </div>
-
-  <div class="view">
-    <div class="scene" id="scene"><svg id="room" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
-      <div class="cap"><b id="capT"></b><span id="capMg"></span><span id="capS"></span></div></div>
-    <div class="fig" id="fig"><svg id="chart" role="img" aria-label="caffeine curve"></svg><div class="lane" id="lane"></div></div>
-    <div class="scrub"><span data-t="look">Xem lúc</span><input type="range" id="play" min="6" max="34" step="0.25" aria-label="time"><output id="playO"></output></div>
-    <div class="res" id="res"></div>
-    <div class="box sets">
-      <h3 data-t="setH">Cơ thể và giấc ngủ</h3>
-      <label class="row"><span data-t="bed">Giờ đi ngủ</span><output id="bedO"></output><input type="range" id="bed" min="20" max="26" step="0.25"></label>
-      <div><label class="row"><span data-t="half">Thời gian bán thải T½</span><output id="halfO"></output><input type="range" id="half" min="2" max="10" step="0.05"></label>
-      <div class="chips" id="halfChips"></div></div>
-      <label class="row"><span data-t="thr">Ngưỡng ngủ được N</span><output id="thrO"></output><input type="range" id="thr" min="5" max="100" step="0.5"></label>
-      <p class="hint" data-t="thrHint">N ≈ 34 mg là lượng còn lại 8,8 h sau ly 107 mg (Gardiner 2023), quy theo T½ của nhóm. Đây là giả định, không phải số đo.</p>
-      <div class="btns"><button type="button" id="reset" data-t="reset">Về ví dụ ban đầu</button></div>
+    <div class="seg" role="group" aria-label="Model">
+      <button type="button" data-m="lin" aria-pressed="false">Caffeine in a cup</button>
+      <button type="button" data-m="exp" aria-pressed="true">Leaving the body</button>
+    </div>
+    <p class="hint" id="modelTxt"></p>
+    <label class="row"><span>Starting value <var>a</var>₀</span><output id="a0O"></output><input type="range" id="a0"></label>
+    <label class="row"><span>Learning rate <var>η</var></span><output id="etaO"></output><input type="range" id="eta" min="0.05" max="1.2" step="0.05" value="0.4"></label>
+    <p class="hint" id="etaHint"></p>
+    <div class="btns">
+      <button type="button" class="pri" id="step">Step</button>
+      <button type="button" id="run">Run 20</button>
+      <button type="button" id="reset">Reset</button>
+    </div>
+    <div class="out" aria-live="polite">
+      <div class="big" id="aBig"></div>
+      <p class="eq" id="upd"></p>
+      <p class="status" id="status"></p>
     </div>
   </div>
-</div></section>
+  <div class="charts">
+    <div><p class="figcap"><b>Model against the data</b><span id="fitLeg"></span></p><div class="fig"><svg id="fitC" role="img" aria-label="data and current fitted curve"></svg></div></div>
+    <div><p class="figcap"><b>Loss <var>L</var>(<var>a</var>) and the steps taken</b><span id="lossLeg"></span></p><div class="fig"><svg id="lossC" role="img" aria-label="loss function with tangent and gradient descent steps"></svg></div></div>
+    <div class="wide"><p class="figcap"><b>Loss after each step</b><span>log scale</span></p><div class="fig short"><svg id="iterC" role="img" aria-label="loss versus iteration"></svg></div></div>
+  </div>
+</section>
 
-<section class="band math"><div class="wrap" id="math"></div></section>
-
-<section class="band"><div class="lab">
+<section class="screen use" id="tonight" aria-labelledby="useH">
+  <div class="ctl">
+    <div>
+      <h2 id="useH">What the learned numbers mean tonight</h2>
+      <p class="hint" id="useTxt" style="margin-top:4px"></p>
+    </div>
+    <div><h3>Your coffee</h3><div class="seg" id="sizes" role="group" aria-label="Cup size"></div><p class="hint" id="doseTxt" style="margin-top:6px"></p></div>
+    <label class="row"><span>Drunk at</span><output id="drinkO"></output><input type="range" id="drink" min="6" max="23" step="0.25" value="16"></label>
+    <label class="row"><span>Bedtime</span><output id="bedO"></output><input type="range" id="bed" min="20" max="26" step="0.25" value="23"></label>
+    <p class="hint">Sleep threshold <var>N</var> = 33.7 mg: what a 107 mg coffee leaves after 8.8 h (Gardiner et al. 2023), using our half-life.<br>An assumption, not a measurement.</p>
+  </div>
   <div>
-    <h2 data-t="labH">Máy học T½ thế nào?</h2>
-    <p data-t="labP">Dữ liệu Healy (1991): nồng độ caffeine trong máu sau liều 200 mg, từ lúc đạt đỉnh. Mô hình <i>y</i> = 4,13·e<sup><i>at</i></sup>. Bấm từng bước để xem gradient descent đi xuống đáy hàm mất mát.</p>
-    <div class="box">
-      <label class="row"><span data-t="a0">Điểm xuất phát a₀</span><output id="a0O"></output><input type="range" id="a0" min="-0.8" max="0.1" step="0.01"></label>
-      <label class="row"><span data-t="eta">Tốc độ học η</span><output id="etaO"></output><input type="range" id="eta" min="0.1" max="1.6" step="0.05"></label>
-      <p class="hint" id="etaHint"></p>
-      <div class="btns">
-        <button type="button" class="pri" id="gStep" data-t="gStep">Bước tiếp</button>
-        <button type="button" id="gRun" data-t="gRun">Chạy 20 bước</button>
-        <button type="button" id="gReset" data-t="gReset">Đặt lại</button>
-        <button type="button" id="gUse" data-t="gUse">Dùng a này cho mô phỏng</button>
-      </div>
+    <div class="fig"><svg id="dayC" role="img" aria-label="caffeine in the body over the day"></svg></div>
+    <div class="facts" aria-live="polite">
+      <div><small>Left at bedtime</small><b id="fBed"></b><em id="fBedS"></em></div>
+      <div><small>Below <var>N</var> from</small><b id="fBelow"></b><em id="fBelowS"></em></div>
+      <div><small>Latest coffee for this bedtime</small><b id="fLatest"></b><em id="fLatestS"></em></div>
     </div>
   </div>
-  <div class="plots">
-    <div><h3 data-t="fitH">Đường fit so với dữ liệu</h3><div class="fig"><svg id="fitC"></svg></div></div>
-    <div><h3 data-t="lossH">Hàm mất mát L(a), thang log</h3><div class="fig"><svg id="lossC"></svg></div></div>
-    <div class="box tbl"><div class="scroll"><table><thead><tr><th>n</th><th>a<sub>n</sub></th><th>L(a<sub>n</sub>)</th><th>L′(a<sub>n</sub>)</th><th>T½</th></tr></thead><tbody id="gTab"></tbody></table></div></div>
-  </div>
-</div></section>
-
-<section class="band" style="padding-top:0"><div class="src">
-  <h3 data-t="srcH">Nguồn và giới hạn</h3>
-  <ul id="src"></ul>
-</div></section>
+</section>
 </main>
+
+<footer><div class="wrap">
+  <h3>Sources and limits</h3>
+  <ul>
+    <li><b>Cup data</b>Starbucks UK Nutrition &amp; Allergen Guide, Autumn 2026 (v17/08/26), Freshly Brewed Coffee, four sizes; volumes from the Starbucks Australia brewed-coffee page.</li>
+    <li><b>Body data</b>Healy et al. (1991), Antimicrob. Agents Chemother. 35(4):660–664, mean plasma caffeine of 16 men after 200 mg, digitised by PK-DB (Grzegorzewski et al. 2021).<br>We fit from the peak (4.13 mg/L at 0.75 h), so <var>A</var> = 4.13.<br>Published half-life 4.8 ± 1.1 h.</li>
+    <li><b>Sleep threshold</b>Gardiner et al. (2023), 107 mg should be taken at least 8.8 h before bed.</li>
+    <li><b>Limits</b>An average curve, not one person; half-life varies a lot between people (smoking, pregnancy, oral contraceptives).<br>The rise before the peak is drawn as a straight ramp.<br>A maths exercise, not medical advice.</li>
+    <li><b>Project</b>Math 101 Calculus, Team 8, Project 2.<br>Code, data and report in the team repository.</li>
+  </ul>
+</div></footer>
 
 <script>
 {
-const TP=0.75, ALIN=0.553364, AFIT=-0.14337, X0=6, X1=34, USDA=0.40;
-const N0=+(107*Math.exp(AFIT*(8.8-TP))).toFixed(1);
-const HALF0=+(Math.LN2/-AFIT).toFixed(2);
-const SZ=["Short","Tall","Grande","Venti"],SC=[.68,.8,.9,1],ML=[237,354,473,591];
-/* caffeine (mg) per size, Starbucks UK Nutrition & Allergen Guide, Autumn 2026, Version 17/08/26 (skimmed-milk rows where milk applies); null = size not offered */
-const MENU={
- brewed:{n:"Freshly Brewed Coffee",cat:"coffee",k:"hot",c:"#3b2215",mg:[131.7,209.8,254.6,324.2]},
- cold:{n:"Cold Brew",cat:"coffee",k:"iced",c:"#3b2215",mg:[null,193.3,264.7,285.1]},
- amer:{n:"Americano",cat:"esp",k:"hot",c:"#2e1a10",mg:[44.6,89.1,133.7,178.2]},
- latte:{n:"Caffè Latte",cat:"esp",k:"hot",c:"#c99a6b",mg:[44.6,89.1,89.1,133.7]},
- capp:{n:"Cappuccino",cat:"esp",k:"hot",c:"#d8b48c",mg:[44.6,89.1,89.1,133.7]},
- flat:{n:"Flat White",cat:"esp",k:"hot",c:"#b9875a",mg:[89.1,null,null,null]},
- mocha:{n:"Mocha",cat:"esp",k:"hot",c:"#6b3a26",mg:[56.7,107.3,113.4,164]},
- matcha:{n:"Matcha Green Tea Latte",cat:"tea",k:"hot",c:"#7fae4e",mg:[27.9,57.2,83,111.5]},
- chai:{n:"Chai Tea Latte",cat:"tea",k:"hot",c:"#c48a4f",mg:[26.2,39.3,52.4,65.5]},
- choc:{n:"Classic Hot Chocolate",cat:"other",k:"hot",c:"#5b3324",mg:[13.4,20,26.1,32.2]}};
-const CATS=["coffee","esp","tea","other"];
-const COLS=["#d9443a","#c98a3d","#7a4a2e","#3d8a7a","#8a5ab0","#4a6fb0"];
-const HD=[0,0.25,0.75,1.25,1.75,2.25,3.25,5.25,7.25,11.25,15.25,23.25,31.25,47.25];
-const YD=[4.13,3.95,3.54,3.37,3.07,2.88,2.67,2.01,1.47,0.88,0.51,0.18,0.07,0];
-const A=4.13;
-const DEF=()=>({lang:"vi",tab:"coffee",cups:[{id:1,d:"brewed",z:1,t:8},{id:2,d:"matcha",z:2,t:14}],sel:2,bed:23,half:HALF0,N:N0,play:23});
-
-const TX={
-vi:{h1:"Ly cà phê của bạn ở lại trong người bao lâu?",lead:"Chọn đồ uống trên menu và kéo vào dòng thời gian trong ngày. Đường cong là lượng caffeine còn lại trong người, tính từ hai mô hình nhóm đã học bằng gradient descent.",boardH:"Menu đồ uống",boardHint:"Kéo một cỡ ly thả vào biểu đồ, hoặc chạm để thêm ở giờ đang xem. Kéo ly ra khỏi biểu đồ để xoá. Số mg: Starbucks UK, menu thu 2026, bản sữa tách béo.",cats:{coffee:"Cà phê pha",esp:"Espresso",tea:"Trà & matcha",other:"Khác"},customName:"Ly tự pha",customDesc:"tự chỉnh thể tích và độ đậm",lin:"Mô hình tuyến tính",pub:"công bố",notLin:"Đồ uống espresso và trà: caffeine tính theo số shot hoặc lượng bột, không theo thể tích (Tall và Grande của latte cùng 89,1 mg), nên lấy đúng số công bố thay vì C = a·x.",setH:"Cơ thể và giấc ngủ",bed:"Giờ đi ngủ",half:"Thời gian bán thải T½",thr:"Ngưỡng ngủ được N",thrHint:"N ≈ 34 mg là lượng còn lại 8,8 h sau ly 107 mg (Gardiner 2023), quy theo T½ của nhóm. Đây là giả định, không phải số đo.",reset:"Về ví dụ ban đầu",look:"Xem lúc",labH:"Máy học T½ thế nào?",labP:"Dữ liệu Healy (1991): nồng độ caffeine trong máu sau liều 200 mg, từ lúc đạt đỉnh. Mô hình <i>y</i> = 4,13·e<sup><i>at</i></sup>. Bấm từng bước để xem gradient descent đi xuống đáy hàm mất mát.",a0:"Điểm xuất phát a₀",eta:"Tốc độ học η",gStep:"Bước tiếp",gRun:"Chạy 20 bước",gReset:"Đặt lại",gUse:"Dùng a này cho mô phỏng",fitH:"Đường fit so với dữ liệu",lossH:"Hàm mất mát L(a), thang log",srcH:"Nguồn và giới hạn",
-edH:"Ly đang chọn",edNone:"Chọn một ly trên biểu đồ để đổi cỡ và giờ uống.",vol:"Thể tích",str:"Độ đậm",at:"Giờ uống",del:"Xoá ly này",weak:"loãng",strong:"đậm",caf:"caffeine",
-rBed:"Còn lại lúc đi ngủ",rSleep:"Ngủ được từ",rGone:"Gần như hết (< 1 mg)",onTime:"đúng giờ",late:"trễ",total:"Tổng đã uống",cups:"ly",none:"chưa có ly nào",next:"hôm sau",next2:"ngày kia",after:"sau ly cuối",
-awake:"Vẫn tỉnh như sáo",asleep:"Đã ngủ say",working:"Còn đang làm bài",morning:"Buổi sáng",left:"còn",
-thrL:"ngưỡng N",bedL:"đi ngủ",h:"h",min:"ph",hint:(e,c)=>`η = ${e} · ngưỡng cục bộ 1/c ≈ ${c}`,div:"phân kỳ",
-hc:[["Người hút thuốc 3,5 h",3.5],["Nhóm fit 4,83 h",HALF0],["Thuốc tránh thai 9 h",9]],
-m1:"1 · Ly chứa bao nhiêu caffeine",m1p:"Cà phê pha theo mô hình tuyến tính học từ 4 cỡ ly: a = 0,553 mg/ml. Đồ uống khác dùng đúng số mg trên menu.",
-m2:"2 · Caffeine giảm theo hàm mũ",m2p:"Sau khi hấp thụ xong (đỉnh ở 0,75 h), lượng giảm tỉ lệ với lượng còn lại: y′ = −k·y, với k = −a = ln 2 / T½ (a là tham số mô hình mũ trong báo cáo, a < 0).",
-m3:"3 · Uống muộn nhất lúc mấy giờ",m3p:"Giải D·e<sup>−kΔ</sup> = N để tìm thời gian chờ, rồi trừ ngược từ giờ ngủ.",
-m4:"4 · Nhiều ly thì cộng lại",m4p:"Phương trình tuyến tính nên lượng từ các ly cộng dồn (chồng chập).",
-mWait:"chờ",mLatest:"uống muộn nhất",mSel:"ly đang chọn",
-src:["Caffeine của mọi đồ uống: Starbucks UK, Nutrition & Allergen Guide, Autumn Beverages 2026 (Version 17/08/26), bản sữa tách béo; thể tích cà phê pha từ trang Starbucks Australia. Hình ly là hình vẽ minh hoạ, không phải hình sản phẩm. Hệ số 0,40 mg/ml: USDA FoodData Central.","Đường thải trừ: Healy và cs. (1991), Antimicrob. Agents Chemother. 35(4):660–664; số liệu số hoá bởi PK-DB (Grzegorzewski và cs., 2021). T½ công bố 4,8 ± 1,1 h; nhóm fit được 4,83 h.","Ngưỡng ngủ N suy ra từ Gardiner và cs. (2023): 107 mg cần uống trước giờ ngủ ít nhất 8,8 h.","Nút T½ mẫu: người hút thuốc 3,5 h so với 6,0 h ở người không hút (Parsons & Neims, 1978); sau một chu kỳ thuốc tránh thai 9,0 h, trước đó 4,0 h (Meyer và cs., 1988).","Giới hạn: đường trung bình của 16 nam giới, không phải một người cụ thể; trước đỉnh chỉ là đoạn tăng tuyến tính để vẽ; T½ thay đổi mạnh giữa người với người. Đây là bài tập toán, không phải lời khuyên y tế."]},
-en:{h1:"How long does your coffee stay in your body?",lead:"Pick drinks from the menu and drag them onto the day. The curve is the caffeine left in the body, from the two models our team fitted with gradient descent.",boardH:"Drinks menu",boardHint:"Drag a cup size onto the chart, or tap it to add it at the time you are viewing. Drag a cup off the chart to remove it. Caffeine: Starbucks UK autumn 2026 menu, skimmed-milk versions.",cats:{coffee:"Brewed coffee",esp:"Espresso",tea:"Tea & matcha",other:"Other"},customName:"Make your own",customDesc:"set volume and strength",lin:"Linear model",pub:"published",notLin:"Espresso and tea drinks get caffeine by shots or scoops, not by volume (a Tall and a Grande latte both have 89.1 mg), so we use the published value instead of C = a·x.",setH:"Body and sleep",bed:"Bedtime",half:"Half-life T½",thr:"Sleep threshold N",thrHint:"N ≈ 34 mg is what a 107 mg coffee leaves after 8.8 h (Gardiner 2023), using our half-life. It is an assumption, not a measurement.",reset:"Back to the example",look:"Viewing",labH:"How does the computer learn T½?",labP:"Healy (1991) data: plasma caffeine after a 200 mg dose, from the peak on. Model <i>y</i> = 4.13·e<sup><i>at</i></sup>. Step through gradient descent as it walks down the loss.",a0:"Starting value a₀",eta:"Learning rate η",gStep:"Next step",gRun:"Run 20 steps",gReset:"Reset",gUse:"Use this a in the simulator",fitH:"Fitted curve against the data",lossH:"Loss L(a), log scale",srcH:"Sources and limits",
-edH:"Selected cup",edNone:"Pick a cup on the chart to change its size and time.",vol:"Volume",str:"Strength",at:"Drunk at",del:"Remove this cup",weak:"weak",strong:"strong",caf:"caffeine",
-rBed:"Left at bedtime",rSleep:"Can fall asleep at",rGone:"Nearly gone (< 1 mg)",onTime:"on time",late:"late by",total:"Total drunk",cups:"cups",none:"no cups yet",next:"next day",next2:"in 2 days",after:"after the last cup",
-awake:"Wide awake",asleep:"Fast asleep",working:"Still studying",morning:"Morning",left:"left",
-thrL:"threshold N",bedL:"bedtime",h:"h",min:"min",hint:(e,c)=>`η = ${e} · local limit 1/c ≈ ${c}`,div:"diverged",
-hc:[["Smokers 3.5 h",3.5],["Team fit 4.83 h",HALF0],["Oral contraceptive 9 h",9]],
-m1:"1 · Caffeine in the cup",m1p:"Brewed coffee follows the linear model fitted to 4 sizes: a = 0.553 mg/ml. Other drinks use the menu value.",
-m2:"2 · Caffeine decays exponentially",m2p:"After absorption (peak at 0.75 h), the amount falls in proportion to what is left: y′ = −k·y, where k = −a = ln 2 / T½ (a < 0 is the exponential-model parameter in the report).",
-m3:"3 · Latest coffee for your bedtime",m3p:"Solve D·e<sup>−kΔ</sup> = N for the wait, then count back from bedtime.",
-m4:"4 · Several cups add up",m4p:"The equation is linear, so the amounts from each cup simply add (superposition).",
-mWait:"wait",mLatest:"latest coffee",mSel:"selected cup",
-src:["Caffeine for every drink: Starbucks UK Nutrition & Allergen Guide, Autumn Beverages 2026 (Version 17/08/26), skimmed-milk versions; brewed-coffee volumes from Starbucks Australia. Cup pictures are our own drawings, not product photos. 0.40 mg/ml: USDA FoodData Central.","Elimination curve: Healy et al. (1991), Antimicrob. Agents Chemother. 35(4):660–664, digitised by PK-DB (Grzegorzewski et al., 2021). Published T½ 4.8 ± 1.1 h; our fit 4.83 h.","Sleep threshold N derived from Gardiner et al. (2023): 107 mg should be taken at least 8.8 h before bed.","Half-life presets: smokers 3.5 h vs 6.0 h in non-smokers (Parsons & Neims, 1978); 9.0 h after one cycle of an oral contraceptive, from 4.0 h before (Meyer et al., 1988).","Limits: mean curve of 16 men, not one person; the rise before the peak is a straight ramp for the picture; T½ varies a lot between people. This is a maths exercise, not medical advice."]}};
-
-let S;
-try{S=Object.assign(DEF(),JSON.parse(localStorage.getItem("caf-demo-v1")||"{}"))}catch(e){S=DEF()}
-const save=()=>{try{localStorage.setItem("caf-demo-v1",JSON.stringify(S))}catch(e){}};
-S.cups=(S.cups||[]).map(c=>c.d?c:{id:c.id,d:"custom",v:c.v,s:c.s,t:c.t}).filter(c=>c.d==="custom"||(MENU[c.d]&&MENU[c.d].mg[c.z]!=null));
-if(!CATS.includes(S.tab))S.tab="coffee";
-window.claude?.hot?.snapshot?.(()=>S);
 const $=q=>document.querySelector(q);
-const L=k=>TX[S.lang][k];
-const nf=(x,d=0)=>x.toLocaleString(S.lang==="vi"?"vi-VN":"en-GB",{minimumFractionDigits:d,maximumFractionDigits:d});
-const pad=n=>String(n).padStart(2,"0");
-const clock=h=>{let m=Math.round(h*60);m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+":"+pad(m%60)};
-const dayL=h=>h>=48?L("next2"):h>=24?L("next"):"";
-const fmt=h=>clock(h)+(h>=24?` (${dayL(h)})`:"");
-const dur=h=>{const m=Math.round(h*60);return Math.floor(m/60)+" "+L("h")+" "+pad(m%60)+" "+L("min")};
-const kk=()=>Math.LN2/S.half;
-const dose=c=>c.d==="custom"?c.v*c.s:MENU[c.d].mg[c.z];
-const cname=c=>c.d==="custom"?`${L("customName")} ${c.v} ml`:`${MENU[c.d].n} ${SZ[c.z]}`;
-const amt=(c,t)=>{const d=t-c.t;if(d<=0)return 0;const D=dose(c);return d<TP?D*d/TP:D*Math.exp(-kk()*(d-TP))};
-const tot=t=>S.cups.reduce((s,c)=>s+amt(c,t),0);
-const lastPeak=()=>S.cups.length?Math.max(...S.cups.map(c=>c.t))+TP:X0;
-const below=(thr,from)=>{if(!S.cups.length)return null;const st=Math.max(from,lastPeak());for(let t=st;t<st+96;t+=1/60)if(tot(t)<thr)return t;return null};
-const sleepAt=()=>{if(!S.cups.length)return S.bed;if(tot(S.bed)<S.N&&lastPeak()<=S.bed)return S.bed;return below(S.N,S.bed)};
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const f2=(x,d)=>x.toLocaleString("en-GB",{minimumFractionDigits:d,maximumFractionDigits:d});
+const SUP=n=>String(n).replace(/[-0-9]/g,c=>"⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]);
+const sci=x=>{if(!isFinite(x))return "∞";const a=Math.abs(x);if(a!==0&&(a>=1e5||a<1e-3)){const [m,e]=x.toExponential(2).split("e");return `${m}×10${SUP(+e)}`}return f2(x,a>=100?1:a>=1?3:4)};
+const aFmt=x=>Math.abs(x)<1e5?f2(Math.abs(x)<5e-5?0:x,4):sci(x);
 
-function icon(k,col,sc){
-  const top=48-38*sc,w=8+10*sc,cx=22,b=w*.72,hw=f=>w-(w-b)*f,y=f=>top+4+(44-top)*f;
-  const sh=`<ellipse cx="22" cy="49.5" rx="${w}" ry="2" fill="#000" opacity=".18"/>`;
-  if(k==="iced")return `<svg viewBox="0 0 44 52">${sh}<line x1="${cx+4}" y1="${top-9}" x2="${cx-1}" y2="${top+16}" stroke="#2d7a4f" stroke-width="2.5" stroke-linecap="round"/><path d="M${cx-w} ${top+3} L${cx-b} 48 L${cx+b} 48 L${cx+w} ${top+3}Z" fill="${col}" stroke="#f4efe6" stroke-width="1.5"/><rect x="${cx-w*.55}" y="${top+8}" width="6" height="6" rx="1" fill="#fff" opacity=".55"/><rect x="${cx+1}" y="${top+14}" width="6" height="6" rx="1" fill="#fff" opacity=".4"/><rect x="${cx-w-1.5}" y="${top}" width="${2*w+3}" height="4" rx="2" fill="#f4efe6"/></svg>`;
-  return `<svg viewBox="0 0 44 52">${sh}<path d="M${cx-w} ${top+4} L${cx-b} 48 L${cx+b} 48 L${cx+w} ${top+4}Z" fill="#fffaf3" stroke="#4a2b1b" stroke-width="1.5"/><path d="M${cx-hw(.3)+.8} ${y(.3)} L${cx-hw(.62)+.8} ${y(.62)} L${cx+hw(.62)-.8} ${y(.62)} L${cx+hw(.3)-.8} ${y(.3)}Z" fill="${col}"/><rect x="${cx-w-2}" y="${top}" width="${2*w+4}" height="5" rx="2" fill="#4a2b1b"/></svg>`;
-}
-const cupSVG=c=>c.d==="custom"?icon("hot","#e7bf8b",Math.min(1,Math.max(.55,c.v/600))):icon(MENU[c.d].k,MENU[c.d].c,SC[c.z]);
+/* ---------- data ---------- */
+const SIZES=["Short","Tall","Grande","Venti"], VOL=[237,354,473,591], MG=[131.7,209.8,254.6,324.2];
+const TH=[0,0.25,0.75,1.25,1.75,2.25,3.25,5.25,7.25,11.25,15.25,23.25,31.25,47.25];
+const YH=[4.13,3.95,3.54,3.37,3.07,2.88,2.67,2.01,1.47,0.88,0.51,0.18,0.07,0];
+const A=4.13, TP=0.75;
 
-/* ---------- static text ---------- */
-function texts(){
-  document.documentElement.lang=S.lang;
-  document.querySelectorAll("[data-t]").forEach(e=>{const v=L(e.dataset.t);if(typeof v==="string")e.innerHTML=v});
-  $("#lang").textContent=S.lang==="vi"?"English":"Tiếng Việt";
-  $("#src").innerHTML=L("src").map(s=>`<li>${s}</li>`).join("");
-  $("#halfChips").innerHTML=L("hc").map(([n,v])=>`<button type="button" class="chip" data-h="${v}">${n}</button>`).join("");
-  drawMenu();
+const mean=v=>v.reduce((s,x)=>s+x,0)/v.length;
+const M={
+  lin:{x:VOL,y:MG,f:(a,x)=>a*x,
+    L:a=>mean(VOL.map((x,i)=>(a*x-MG[i])**2)),
+    dL:a=>mean(VOL.map((x,i)=>2*x*(a*x-MG[i]))),
+    unit:"mg/ml", a0:{min:0,max:1.2,step:0.01,def:0}, aRange:[-0.05,1.15], log:false,
+    xd:[0,650], yd:[0,400], xl:"volume (ml)", yl:"caffeine (mg)",
+    text:`<var>C</var> = <var>a</var>·<var>V</var>, a line through the origin (no coffee, no caffeine).<br>Data: 4 sizes of Starbucks brewed coffee.`},
+  exp:{x:TH,y:YH,f:(a,t)=>A*Math.exp(a*t),
+    L:a=>mean(TH.map((t,i)=>(A*Math.exp(a*t)-YH[i])**2)),
+    dL:a=>mean(TH.map((t,i)=>{const e=Math.exp(a*t);return 2*(A*e-YH[i])*A*t*e})),
+    unit:"/h", a0:{min:-0.8,max:0.1,step:0.01,def:-0.05}, aRange:[-0.8,0.12], log:true,
+    xd:[0,48], yd:[0,4.6], xl:"hours after the peak", yl:"plasma caffeine (mg/L)",
+    text:`<var>y</var> = 4.13·e<sup><var>a</var><var>t</var></sup>: a fixed fraction leaves per hour.<br><var>A</var> = 4.13 mg/L is the measured peak.<br>Data: Healy et al. (1991), 200 mg.`}
+};
+// optimum and curvature c = L''(a*)/2, found once
+for(const k in M){
+  const m=M[k];let lo=k==="lin"?0:-1,hi=k==="lin"?2:-0.01;
+  for(let i=0;i<80;i++){const mid=(lo+hi)/2;(m.dL(mid)>0?hi=mid:lo=mid)}
+  m.star=(lo+hi)/2;const h=1e-6;m.c=(m.dL(m.star+h)-m.dL(m.star-h))/(4*h);
 }
-function drawMenu(){
-  $("#tabs").innerHTML=CATS.map(k=>`<button type="button" class="tab" role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${L("cats")[k]}</button>`).join("");
-  let o=Object.entries(MENU).filter(([,m])=>m.cat===S.tab).map(([d,m])=>`<div class="item">${icon(m.k,m.c,.9)}<div><b>${m.n}</b></div><div class="szs">${m.mg.map((v,z)=>v==null?`<button type="button" class="sz" disabled aria-label="${SZ[z]}">—</button>`:`<button type="button" class="sz" data-d="${d}" data-z="${z}" aria-label="${m.n} ${SZ[z]} ${v} mg">${SZ[z]}<span>${nf(v,1)} mg</span></button>`).join("")}</div></div>`).join("");
-  if(S.tab==="other")o+=`<div class="item">${icon("hot","#e7bf8b",.9)}<div><b>${L("customName")}</b><small>${L("customDesc")}</small></div><div class="szs"><button type="button" class="sz" style="grid-column:1/-1" data-d="custom" data-z="0">240 ml<span>${nf(USDA,2)} mg/ml · ${nf(240*USDA)} mg</span></button></div></div>`;
-  $("#menu").innerHTML=o;
-}
+const ALIN=M.lin.star, KEXP=-M.exp.star, HALF=Math.LN2/KEXP;
+const N=107*Math.exp(-KEXP*(8.8-TP));
 
-/* ---------- chart ---------- */
-let geo={ml:46,pw:1};
-function drawChart(){
-  const s=$("#chart"),W=s.clientWidth,H=s.clientHeight;if(!W)return;
-  const ml=46,mr=16,mt=28,mb=68,pw=W-ml-mr,ph=H-mt-mb;geo={ml,pw};
-  const X=t=>ml+(t-X0)/(X1-X0)*pw;
-  const n=Math.min(500,Math.round(pw));const ts=[...Array(n+1)].map((_,i)=>X0+(X1-X0)*i/n);
-  const ys=ts.map(tot);const mx=Math.max(...ys,S.N*1.4,60);const step=mx>400?100:mx>160?50:mx>80?25:10;const ym=Math.ceil(mx*1.08/step)*step;
-  const Y=v=>mt+ph-v/ym*ph;
-  let o=`<rect x="${X(19)}" y="${mt}" width="${X(30)-X(19)}" height="${ph}" fill="var(--night)"/>`;
-  for(let v=0;v<=ym;v+=step)o+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
-  o+=`<text x="${ml-6}" y="${mt-10}" text-anchor="end">mg</text>`;
-  const every=W<520?6:3;
-  for(let t=X0;t<=X1;t+=every)o+=`<line x1="${X(t)}" x2="${X(t)}" y1="${mt+ph}" y2="${mt+ph+5}" stroke="var(--muted)"/><text x="${X(t)}" y="${mt+ph+19}" text-anchor="middle">${clock(t)}</text>`;
-  S.cups.forEach((c,i)=>{const p=ts.map(t=>`${X(t).toFixed(1)},${Y(amt(c,t)).toFixed(1)}`).join(" ");o+=`<polyline points="${p}" fill="none" stroke="${COLS[(c.id-1)%6]}" stroke-width="1.5" stroke-dasharray="4 3" opacity=".85"/>`});
-  const pl=ts.map((t,i)=>`${X(t).toFixed(1)},${Y(ys[i]).toFixed(1)}`).join(" ");
-  o+=`<polygon points="${X(X0)},${Y(0)} ${pl} ${X(X1)},${Y(0)}" fill="var(--fill)" opacity=".28"/><polyline points="${pl}" fill="none" stroke="var(--fill)" stroke-width="3" stroke-linejoin="round"/>`;
-  o+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(S.N)}" y2="${Y(S.N)}" stroke="var(--acc)" stroke-width="2" stroke-dasharray="7 5"/><text x="${W-mr-4}" y="${Y(S.N)-7}" text-anchor="end" style="fill:var(--acc)">${L("thrL")} ${nf(S.N,1)} mg</text>`;
-  o+=`<line x1="${X(S.bed)}" x2="${X(S.bed)}" y1="${mt}" y2="${mt+ph}" stroke="var(--ink)" stroke-width="1.5"/><text x="${X(S.bed)+5}" y="${mt+12}">${L("bedL")} ${clock(S.bed)}</text>`;
-  const sa=sleepAt();if(sa!=null&&sa<=X1)o+=`<circle cx="${X(sa)}" cy="${Y(Math.min(tot(sa),S.N))}" r="6" fill="var(--bg)" stroke="var(--acc)" stroke-width="3"/>`;
-  const pv=tot(S.play),px=X(S.play),right=px>W-150;
-  o+=`<line x1="${px}" x2="${px}" y1="${mt}" y2="${mt+ph}" stroke="var(--acc)" stroke-width="1"/><circle cx="${px}" cy="${Y(pv)}" r="5" fill="var(--acc)"/><text x="${px+(right?-8:8)}" y="${Math.max(mt+30,Y(pv)-10)}" text-anchor="${right?"end":"start"}" style="fill:var(--ink);font-weight:700">${clock(S.play)} · ${nf(pv)} mg</text>`;
-  s.innerHTML=o;
-  $("#lane").innerHTML=S.cups.map(c=>`<button type="button" class="pc${c.id===S.sel?" on":""}" data-id="${c.id}" style="left:${X(c.t)-18}px" aria-label="${cname(c)} ${clock(c.t)}">${cupSVG(c)}</button>`).join("");
+/* ---------- small svg plotting ---------- */
+function plot(svg,o){
+  const W=svg.clientWidth||600,H=svg.clientHeight||300;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const m={l:48,r:12,t:12,b:36};
+  const X=v=>m.l+(v-o.xd[0])/(o.xd[1]-o.xd[0])*(W-m.l-m.r);
+  const Y=v=>H-m.b-(v-o.yd[0])/(o.yd[1]-o.yd[0])*(H-m.t-m.b);
+  let g="";
+  for(const v of o.yt){g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ece7e1"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${o.fy?o.fy(v):v}</text>`}
+  for(const v of o.xt){g+=`<text x="${X(v)}" y="${H-m.b+18}" text-anchor="middle">${o.fx?o.fx(v):v}</text>`}
+  g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}" stroke="#b9aea3"/>`;
+  if(o.xl)g+=`<text x="${W-m.r}" y="${H-4}" text-anchor="end">${o.xl}</text>`;
+  return {W,H,m,X,Y,g,clipX:v=>Math.max(o.xd[0],Math.min(o.xd[1],v)),clipY:v=>Math.max(o.yd[0],Math.min(o.yd[1],v))};
 }
+const ticks=(a,b,n)=>{const s=(b-a)/n,p=10**Math.floor(Math.log10(s)),u=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=s);const o=[];for(let v=Math.ceil(a/u)*u;v<=b+1e-9;v+=u)o.push(+v.toFixed(10)||0);return o};
+const path=pts=>pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join("");
 
-/* ---------- scene ---------- */
-const SKY=[[0,"#0b1030"],[5,"#1a1d48"],[6.3,"#f2a27a"],[8,"#8cc6ef"],[16.5,"#8cc6ef"],[18,"#f08a5d"],[19.2,"#3a2b5c"],[20.5,"#101538"],[24,"#0b1030"]];
-const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
-const mix=(a,b,f)=>"#"+hex(a).map((v,i)=>pad(Math.round(v+(hex(b)[i]-v)*f).toString(16))).join("");
-const sky=h=>{for(let i=1;i<SKY.length;i++)if(h<=SKY[i][0]){const[a,c]=SKY[i-1],[b,d]=SKY[i];return mix(c,d,(h-a)/(b-a))}return SKY[0][1]};
-const STARS=(()=>{let s=7,r=[];const R=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<26;i++)r.push([480+R()*200,45+R()*120,R()*1.4+.5]);return r})();
-function drawScene(){
-  const t=S.play,h=((t%24)+24)%24,v=tot(t),awake=v>=S.N;
-  const night=(h>=19.5||h<6)?1:(h>=18?(h-18)/1.5:(h<7?(7-h):0));
-  const inBed=t>=S.bed&&t<S.bed+9.5,lamp=night>.3&&!inBed,dark=inBed?.55*night:.25*night;
-  const sun=h>=6&&h<=19,ang=(h-6)/13*Math.PI,sx=480+((h-6)/13)*200,sy=170-Math.sin(ang)*110;
-  const fill=Math.min(1,v/Math.max(60,...S.cups.map(dose),1));
-  let o=`<defs><clipPath id="win"><rect x="470" y="40" width="220" height="150" rx="4"/></clipPath><radialGradient id="glow"><stop offset="0" stop-color="#ffd59a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd59a" stop-opacity="0"/></radialGradient></defs>`;
-  o+=`<rect width="800" height="300" fill="#e8d6c0"/><rect y="250" width="800" height="50" fill="#8a5e43"/><rect y="248" width="800" height="5" fill="#6d4632"/>`;
-  o+=`<g clip-path="url(#win)"><rect x="470" y="40" width="220" height="150" fill="${sky(h)}"/>`;
-  if(night>.5)o+=STARS.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${night*.9}"/>`).join("")+`<circle cx="640" cy="80" r="16" fill="#f4f1de"/><circle cx="648" cy="74" r="14" fill="${sky(h)}"/>`;
-  if(sun)o+=`<circle cx="${sx}" cy="${sy}" r="16" fill="#ffd25e"/>`;
-  o+=`<path d="M470 190 L520 160 L560 172 L610 150 L690 176 L690 190Z" fill="#2e3a4f" opacity=".55"/></g>`;
-  o+=`<rect x="466" y="36" width="228" height="158" rx="6" fill="none" stroke="#f7efe4" stroke-width="8"/><line x1="580" y1="40" x2="580" y2="190" stroke="#f7efe4" stroke-width="5"/><path d="M450 26 Q470 120 456 200 L440 200 L440 26Z M710 26 Q690 120 704 200 L720 200 L720 26Z" fill="#c9503f"/><rect x="430" y="22" width="300" height="6" rx="3" fill="#6d4632"/>`;
-  const ha=((h%12)/12)*360,ma=(t%1)*360;
-  o+=`<circle cx="300" cy="80" r="28" fill="#fffaf3" stroke="#4a2b1b" stroke-width="4"/><line x1="300" y1="80" x2="${300+14*Math.sin(ha*Math.PI/180)}" y2="${80-14*Math.cos(ha*Math.PI/180)}" stroke="#4a2b1b" stroke-width="4" stroke-linecap="round"/><line x1="300" y1="80" x2="${300+21*Math.sin(ma*Math.PI/180)}" y2="${80-21*Math.cos(ma*Math.PI/180)}" stroke="#d9443a" stroke-width="2.5" stroke-linecap="round"/>`;
-  o+=`<rect x="48" y="130" width="22" height="122" rx="6" fill="#5a3826"/><rect x="58" y="198" width="340" height="52" rx="8" fill="#6d4632"/><rect x="68" y="184" width="324" height="24" rx="8" fill="#f4eee6"/><ellipse cx="112" cy="182" rx="36" ry="13" fill="#fff"/>`;
-  if(inBed){
-    o+=`<circle cx="112" cy="168" r="17" fill="#e6b08b"/><path d="M95 166 Q100 146 120 150 Q131 154 129 166 Q120 156 104 160Z" fill="#2b1d16"/>`;
-    o+=awake?`<circle cx="106" cy="170" r="3" fill="#fff"/><circle cx="119" cy="170" r="3" fill="#fff"/><circle cx="106" cy="170" r="1.6" fill="#111"/><circle cx="119" cy="170" r="1.6" fill="#111"/><path d="M88 140 l-6 -6 M100 134 l-2 -9 M140 140 l7 -5" stroke="#d9443a" stroke-width="3" stroke-linecap="round"/>`
-      :`<path d="M102 171 q4 3 8 0 M115 171 q4 3 8 0" stroke="#4a2b1b" stroke-width="2" fill="none"/><text x="150" y="146" style="font:700 22px 'Be Vietnam Pro';fill:#6a7fd1;stroke:none">z</text><text x="166" y="128" style="font:700 28px 'Be Vietnam Pro';fill:#6a7fd1;stroke:none">Z</text>`;
-    o+=`<path d="M135 176 Q260 160 392 180 L392 212 L135 212Z" fill="#3d6f8f"/><path d="M135 176 Q260 160 392 180" stroke="#5c8fb0" stroke-width="5" fill="none"/>`;
-  }else{
-    o+=`<path d="M135 182 Q260 172 392 186 L392 212 L135 212Z" fill="#3d6f8f"/>`;
-    o+=`<rect x="520" y="212" width="200" height="9" rx="3" fill="#6d4632"/><rect x="530" y="221" width="8" height="30" fill="#5a3826"/><rect x="702" y="221" width="8" height="30" fill="#5a3826"/>`;
-    o+=`<rect x="600" y="186" width="44" height="28" rx="3" fill="#cfd6df" transform="skewX(-12)"/><rect x="584" y="210" width="62" height="4" rx="2" fill="#9aa4b0"/>`;
-    o+=`<rect x="548" y="218" width="40" height="8" rx="3" fill="#4a2b1b"/><rect x="556" y="226" width="6" height="25" fill="#4a2b1b"/><path d="M555 170 Q560 150 575 150 L580 150 Q592 152 590 172 L588 216 L556 216Z" fill="#d9443a"/><circle cx="574" cy="136" r="15" fill="#e6b08b"/><path d="M559 134 Q563 116 580 120 Q592 124 588 136 Q578 126 566 132Z" fill="#2b1d16"/><path d="M586 178 L606 196" stroke="#e6b08b" stroke-width="7" stroke-linecap="round"/>`;
-    o+=awake||!S.cups.length?`<circle cx="582" cy="137" r="2" fill="#111"/>`:`<path d="M579 138 q3 2 6 0" stroke="#111" stroke-width="2" fill="none"/>`;
+/* ---------- lab state ---------- */
+const G={m:"exp",r:0.4,path:[]};
+const mod=()=>M[G.m];
+const eta=()=>G.r/mod().c;
+const bad=a=>!isFinite(a)||Math.abs(a)>1e6||!isFinite(mod().L(a));
+function setModel(k){
+  G.m=k;const m=mod(),s=$("#a0");
+  s.min=m.a0.min;s.max=m.a0.max;s.step=m.a0.step;s.value=m.a0.def;
+  document.querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===k));
+  $("#modelTxt").innerHTML=m.text;reset();
+}
+function reset(){G.path=[+$("#a0").value];drawLab()}
+function step(){const a=G.path.at(-1);if(bad(a)||G.path.length>200)return false;const n=a-eta()*mod().dL(a);G.path.push(bad(n)?NaN:n);return !bad(n)}
+
+function status(){
+  const m=mod(),p=G.path,a=p.at(-1),n=p.length-1,pl=k=>k===1?"":"s";
+  if(bad(a))return ["bad",`Diverged after ${n} step${pl(n)}: each step overshoots the minimum by more than it gains.<br>Lower η.`];
+  const g=m.dL(a),tol=Math.abs(m.star)*1e-3+1e-6,first=p.findIndex(x=>Math.abs(x-m.star)<tol);
+  if(first>=0&&Math.abs(a-m.star)<tol)return ["good",`Converged: a reached the minimum at step ${first}, where L′(a) ≈ 0.`];
+  if(G.m==="exp"&&a<-1.2&&Math.abs(g)<1)return ["bad",`Stuck: on this flat part of the loss L′(a) ≈ ${sci(g)}, so the steps are tiny although the minimum is far away.<br>Start closer, or lower η.`];
+  if(n===0)return ["",`Press Step.<br>Slope L′(a₀) = ${sci(g)} ${g>0?"> 0, so a moves left":"< 0, so a moves right"}.`];
+  const e1=p[n]-m.star,e0=p[n-1]-m.star,eb=n>=2?p[n-2]-m.star:e0,osc=e1*e0<0,closer=Math.abs(e1)<Math.abs(eb)*0.98;
+  if(osc&&closer)return ["",`Zigzag: each step jumps over the minimum but lands closer, so it still converges.`];
+  if(osc)return ["bad",`Bouncing: each step jumps over the minimum and does not settle.<br>η is too large; try η < 1/c.`];
+  if(closer)return ["",`Moving downhill; the steps shrink as the slope flattens.`];
+  return ["bad",`Moving away from the minimum.<br>Lower η or start elsewhere.`];
+}
+function drawLab(){
+  const m=mod(),p=G.path,a=p.at(-1),ok=!bad(a);
+  $("#a0O").textContent=f2(+$("#a0").value,2)+" "+m.unit;
+  $("#etaO").textContent=`${f2(G.r,2)} / c`;
+  const q=1-2*G.r;
+  $("#etaHint").innerHTML=`<var>η</var> = ${sci(eta())} (<var>c</var> = ${sci(m.c)}).<br>Near <var>a</var>*, error × (1 − 2<var>cη</var>) = ${f2(q,2)} per step: ${Math.abs(q)<1?(q>0?"it shrinks smoothly.":q===0?"one step lands on the minimum.":"it flips sign and shrinks (zigzag)."):q===-1?"it bounces for ever.":"it grows (divergence)."}`;
+
+  /* fit chart */
+  const F=plot($("#fitC"),{xd:m.xd,yd:m.yd,xt:ticks(...m.xd,6),yt:ticks(...m.yd,4),xl:m.xl,fy:v=>v});
+  let g=F.g+`<text x="${F.m.l+4}" y="${F.m.t+4}" dominant-baseline="hanging">${m.yl}</text>`;
+  const xs=[...Array(121)].map((_,i)=>m.xd[0]+(m.xd[1]-m.xd[0])*i/120);
+  g+=`<path d="${path(xs.map(x=>[F.X(x),F.Y(m.f(m.star,x))]))}" fill="none" stroke="${"#e3c9ad"}" stroke-width="6" stroke-linecap="round"/>`;
+  if(ok)g+=`<path d="${path(xs.map(x=>[F.X(x),F.Y(F.clipY(m.f(a,x)))]))}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
+  g+=m.x.map((x,i)=>`<circle cx="${F.X(x)}" cy="${F.Y(m.y[i])}" r="4.5" fill="var(--ink)"/>`).join("");
+  $("#fitC").innerHTML=g;
+  $("#fitLeg").innerHTML=`<span style="color:var(--acc)">current a</span> · <span style="color:#8a6440">best fit</span>`;
+
+  /* loss chart with tangent and steps */
+  const tr=v=>m.log?Math.log10(Math.max(v,1e-12)):v;
+  const as=[...Array(241)].map((_,i)=>m.aRange[0]+(m.aRange[1]-m.aRange[0])*i/240);
+  const Ls=as.map(x=>tr(m.L(x)));
+  const yd=m.log?[-3,4]:[0,Math.max(...Ls)];
+  const P=plot($("#lossC"),{xd:m.aRange,yd,xt:ticks(...m.aRange,6),yt:m.log?[-2,0,2,4]:ticks(...yd,4),fy:v=>m.log?`10${SUP(v)}`:sci(v),fx:v=>f2(v===0?0:v,m.log?1:2),xl:`a (${m.unit})`});
+  g=P.g+`<path d="${path(as.map((x,i)=>[P.X(x),P.Y(P.clipY(Ls[i]))]))}" fill="none" stroke="var(--fill)" stroke-width="2.5"/>`;
+  g+=`<line x1="${P.X(m.star)}" x2="${P.X(m.star)}" y1="${P.m.t}" y2="${P.H-P.m.b}" stroke="#b9aea3" stroke-dasharray="4 4"/><text x="${P.X(m.star)+5}" y="${P.m.t+4}" dominant-baseline="hanging">a* = ${f2(m.star,4)}</text>`;
+  const vis=p.filter(x=>!bad(x));
+  const pts=vis.map(x=>[P.X(Math.max(m.aRange[0],Math.min(m.aRange[1],x))),P.Y(P.clipY(tr(m.L(x))))]);
+  if(pts.length>1)g+=`<path d="${path(pts)}" fill="none" stroke="var(--ink)" stroke-width="1.5" opacity=".55"/>`;
+  g+=pts.slice(0,-1).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="var(--ink)" opacity=".45"/>`).join("");
+  if(ok){
+    const inR=a>=m.aRange[0]&&a<=m.aRange[1];
+    if(inR){
+      const L0=m.L(a),s=m.log?m.dL(a)/(L0*Math.LN10):m.dL(a),y0=tr(L0),w=(m.aRange[1]-m.aRange[0])*0.09;
+      g+=`<line x1="${P.X(a-w)}" y1="${P.Y(y0-s*w)}" x2="${P.X(a+w)}" y2="${P.Y(y0+s*w)}" stroke="var(--acc)" stroke-width="2"/>`;
+      const nx=a-eta()*m.dL(a),dir=Math.sign(nx-a),len=Math.min(Math.abs(P.X(nx)-P.X(a)),60);
+      if(len>4){const yb=P.H-P.m.b-12,x0=P.X(a);g+=`<line x1="${x0}" y1="${yb}" x2="${x0+dir*len}" y2="${yb}" stroke="var(--acc)" stroke-width="2"/><path d="M${x0+dir*len} ${yb} l${-dir*7} -5 v10z" fill="var(--acc)"/><text x="${x0+dir*(len+6)}" y="${yb+4}" text-anchor="${dir>0?"start":"end"}" style="fill:var(--acc-text)">next step</text>`}
+      g+=`<circle cx="${P.X(a)}" cy="${P.Y(P.clipY(y0))}" r="6" fill="var(--acc)"/>`;
+    }else g+=`<text x="${a<m.aRange[0]?P.m.l+6:P.W-P.m.r-6}" y="${P.H/2}" text-anchor="${a<m.aRange[0]?"start":"end"}" style="fill:var(--acc-text);font-weight:700">${a<m.aRange[0]?"← a = "+aFmt(a)+" is off the chart":"off the chart: a = "+aFmt(a)+" →"}</text>`;
   }
-  const mxp=inBed?430:676,myp=inBed?186:192;
-  o+=`<rect x="405" y="208" width="52" height="42" rx="4" fill="#5a3826"/><rect x="420" y="150" width="4" height="58" fill="#4a2b1b"/><path d="M406 150 L438 150 L430 126 L414 126Z" fill="#f2d7a6"/>`;
-  o+=`<g transform="translate(${mxp} ${myp})"><rect x="0" y="0" width="22" height="22" rx="4" fill="#fffaf3" stroke="#4a2b1b" stroke-width="2"/><rect x="2" y="${2+18*(1-fill)}" width="18" height="${18*fill}" fill="#7a4a2e"/><path d="M22 6 q8 0 8 6 q0 6 -8 6" stroke="#4a2b1b" stroke-width="2.5" fill="none"/></g>`;
-  o+=`<rect width="800" height="300" fill="#0a0820" opacity="${dark}"/>`;
-  if(lamp)o+=`<circle cx="422" cy="140" r="130" fill="url(#glow)" opacity="${night}"/>`;
-  const rm=$("#room");rm.setAttribute("preserveAspectRatio",(inBed?"xMin":"xMax")+"YMax slice");rm.innerHTML=o;
-  $("#capT").textContent=fmt(t);
-  $("#capMg").textContent=`${L("left")} ${nf(v)} mg ${L("caf")}`;
-  $("#capS").textContent=inBed?(awake?L("awake"):L("asleep")):(t>=S.bed+9.5?L("morning"):L("working"));
+  $("#lossC").innerHTML=g;
+  $("#lossLeg").textContent=m.log?"log scale":"";
+
+  /* loss per step */
+  const n=p.length-1,Lv=vis.map(x=>Math.log10(Math.max(m.L(x),1e-12)));
+  const lo=Math.floor(Math.min(...Lv)),hi=Math.max(lo+1,Math.ceil(Math.max(...Lv)+.01)),ny=[lo,hi];
+  const I=plot($("#iterC"),{xd:[0,Math.max(10,n)],yd:ny,xt:ticks(0,Math.max(10,n),5),yt:ticks(lo,hi,4).filter(Number.isInteger),fy:v=>`10${SUP(v)}`,xl:"step n"});
+  g=I.g+(Lv.length>1?`<path d="${path(Lv.map((v,i)=>[I.X(i),I.Y(v)]))}" fill="none" stroke="var(--fill)" stroke-width="2.5"/>`:"")+Lv.map((v,i)=>`<circle cx="${I.X(i)}" cy="${I.Y(v)}" r="3.5" fill="${i===Lv.length-1?"var(--acc)":"var(--fill)"}"/>`).join("");
+  $("#iterC").innerHTML=g;
+
+  /* readout */
+  $("#aBig").innerHTML=ok?`a<sub>${n}</sub> = ${aFmt(a)} <small>${m.unit}</small>`:`a<sub>${n}</sub> = ∞`;
+  if(n>0&&!bad(p[n-1])){const b=p[n-1];$("#upd").innerHTML=`a<sub>${n}</sub> = a<sub>${n-1}</sub> − η·L′(a<sub>${n-1}</sub>) = ${aFmt(b)} − ${sci(eta())} × ${sci(m.dL(b))} = ${ok?aFmt(a):"∞"}`}
+  else $("#upd").innerHTML=ok?`L(a<sub>0</sub>) = ${sci(m.L(a))}, L′(a<sub>0</sub>) = ${sci(m.dL(a))}`:"";
+  if(ok&&G.m==="exp"&&a<0)$("#upd").innerHTML+=`<br>Half-life ln 2 / |a| = ${f2(Math.LN2/-a,2)} h`;
+  if(ok&&G.m==="lin")$("#upd").innerHTML+=`<br>A Tall (354 ml) would hold ${f2(a*354,1)} mg`;
+  const [cls,msg]=status();const st=$("#status");st.className="status "+cls;st.innerHTML=msg;
+  $("#step").disabled=!ok;$("#run").disabled=!ok;
 }
 
-/* ---------- side panels ---------- */
-function drawEditor(){
-  const c=S.cups.find(c=>c.id===S.sel),e=$("#editor");
-  if(!c){e.innerHTML=`<h3>${L("edH")}</h3><p class="hint">${L("edNone")}</p>`;return}
-  const tl=`<label class="row"><span>${L("at")}</span><output>${fmt(c.t)}</output><input type="range" id="eT" min="${X0}" max="${X1-.25}" step="0.25" value="${c.t}"></label>
-  <div class="btns"><button type="button" id="eDel">${L("del")}</button></div>`;
-  if(c.d!=="custom"){const m=MENU[c.d];
-    e.innerHTML=`<h3>${L("edH")}: ${cname(c)} · ${nf(dose(c),1)} mg</h3>
-    <div class="chips">${m.mg.map((v,z)=>v==null?"":`<button type="button" class="chip" data-z="${z}" aria-pressed="${z===c.z}" style="${z===c.z?"border:2px solid var(--acc)":""}">${SZ[z]} · ${nf(v,1)} mg</button>`).join("")}</div>
-    <p class="hint">${c.d==="brewed"?`${L("lin")}: ${nf(ALIN,3)} × ${ML[c.z]} ml = ${nf(ALIN*ML[c.z],1)} mg (${L("pub")}: ${nf(dose(c),1)} mg)`:m.cat==="coffee"?"":L("notLin")}</p>${tl}`;return}
-  e.innerHTML=`<h3>${L("edH")}: ${cname(c)} · ${nf(dose(c))} mg</h3>
-  <label class="row"><span>${L("vol")}</span><output>${c.v} ml</output><input type="range" id="eV" min="30" max="700" step="1" value="${c.v}"></label>
-  <label class="row"><span>${L("str")} <small>(${L("weak")} ↔ ${L("strong")})</small></span><output>${nf(c.s,3)} mg/ml</output><input type="range" id="eS" min="0.2" max="2.5" step="0.01" value="${c.s}"></label>
-  <div class="chips"><button type="button" class="chip" data-s="${USDA}">USDA ${nf(USDA,2)}</button><button type="button" class="chip" data-s="${ALIN}">Starbucks fit ${nf(ALIN,3)}</button><button type="button" class="chip" data-s="${+(ALIN*2).toFixed(3)}">×2</button></div>
-  ${tl}`;
-}
-function drawRes(){
-  const vb=tot(S.bed),sa=sleepAt(),g=below(1,X0),D=S.cups.reduce((s,c)=>s+dose(c),0);
-  const lt=sa==null?"":sa<=S.bed+1/60?`<em class="ok">${L("onTime")}</em>`:`<em class="bad">${L("late")} ${dur(sa-S.bed)}</em>`;
-  $("#res").innerHTML=`<div><small>${L("rBed")} (${clock(S.bed)})</small><b class="${vb>=S.N?"bad":"ok"}">${nf(vb)} mg</b><em>N = ${nf(S.N,1)} mg</em></div>
-  <div><small>${L("rSleep")}</small><b>${sa==null?"—":clock(sa)}</b>${lt}</div>
-  <div><small>${L("rGone")}</small><b>${g==null?"—":clock(g)}</b><em>${g==null?"":[dayL(g),dur(g-lastPeak()+TP)+" "+L("after")].filter(Boolean).join(" · ")}</em></div>
-  <div><small>${L("total")}</small><b>${nf(D)} mg</b><em>${S.cups.length?S.cups.length+" "+L("cups"):L("none")}</em></div>`;
-}
-function drawMath(){
-  const c=S.cups.find(c=>c.id===S.sel)||S.cups[0],k=kk();
-  const D=c?dose(c):ALIN*354,wait=TP+Math.max(0,Math.log(D/S.N)/k);
-  const sum=S.cups.length?S.cups.map(c=>`${nf(dose(c),1)}·e<sup>−k(t−${clock(c.t+TP)})</sup>`).join(" + "):"0";
-  $("#math").innerHTML=`<div class="step"><h3>${L("m1")}</h3><p>${L("m1p")}</p>${!c||c.d==="custom"?`<p class="eq"><var>D</var> = <var>s</var>·<var>V</var> = ${nf(c?c.s:ALIN,3)} × ${c?c.v:354} = <b>${nf(D)} mg</b></p>`:c.d==="brewed"?`<p class="eq"><var>D</var> = <var>a</var>·<var>V</var> = ${nf(ALIN,3)} × ${ML[c.z]} = ${nf(ALIN*ML[c.z],1)} mg</p><p>${L("pub")}: <b>${nf(D,1)} mg</b></p>`:`<p class="eq"><var>D</var> = <b>${nf(D,1)} mg</b> (${L("pub")})</p><p>${MENU[c.d].cat==="coffee"?"":L("notLin")}</p>`}<p>${L("mSel")}: ${c?cname(c):"Tall"}</p></div>
-  <div class="step"><h3>${L("m2")}</h3><p>${L("m2p")}</p><p class="eq"><var>m</var>(<var>t</var>) = <var>D</var>·e<sup>−<var>k</var>(<var>t</var>−${nf(TP,2)})</sup></p><p class="eq"><var>k</var> = ln 2 / T½ = ${nf(k,4)} /h</p></div>
-  <div class="step"><h3>${L("m3")}</h3><p>${L("m3p")}</p><p class="eq">Δ = ln(<var>D</var>/<var>N</var>)/<var>k</var> = ln(${nf(D)}/${nf(S.N,1)})/${nf(k,3)}</p><p class="eq">${L("mWait")} = ${nf(TP,2)} + Δ = <b>${dur(wait)}</b> → ${L("mLatest")} <b>${clock(S.bed-wait)}</b></p></div>
-  <div class="step"><h3>${L("m4")}</h3><p>${L("m4p")}</p><p class="eq"><var>m</var>(<var>t</var>) = ${sum}</p></div>`;
-}
-function sync(){
-  $("#bed").value=S.bed;$("#bedO").textContent=clock(S.bed);
-  $("#half").value=S.half;$("#halfO").textContent=nf(S.half,2)+" h";
-  $("#thr").value=S.N;$("#thrO").textContent=nf(S.N,1)+" mg";
-  $("#play").value=S.play;$("#playO").textContent=fmt(S.play);
-}
-function all(){sync();drawChart();drawScene();drawEditor();drawRes();drawMath();save()}
-const light=()=>{sync();drawChart();drawScene();drawRes();drawMath();save()};
-
-/* ---------- interaction ---------- */
-const tAt=x=>{const r=$("#chart").getBoundingClientRect();return X0+(x-r.left-geo.ml)/geo.pw*(X1-X0)};
-const snap=t=>Math.min(X1-.25,Math.max(X0,Math.round(t*4)/4));
-const inFig=(x,y,m=0)=>{const r=$("#fig").getBoundingClientRect();return x>=r.left-m&&x<=r.right+m&&y>=r.top-m&&y<=r.bottom+m};
-const addCup=(d,z,t)=>{const id=Math.max(0,...S.cups.map(c=>c.id))+1;S.cups.push(d==="custom"?{id,d,v:240,s:USDA,t:snap(t)}:{id,d,z,t:snap(t)});S.sel=id;all()};
-
-$("#tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b){S.tab=b.dataset.tab;drawMenu();save()}});
-$("#menu").addEventListener("pointerdown",e=>{
-  const b=e.target.closest(".sz:not(:disabled)");if(!b)return;e.preventDefault();
-  const d=b.dataset.d,z=+b.dataset.z,x0=e.clientX,y0=e.clientY;let g=null;
-  const mv=ev=>{if(!g&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>6){g=document.createElement("div");g.className="ghost";g.innerHTML=cupSVG(d==="custom"?{d,v:240}:{d,z});document.body.appendChild(g)}
-    if(g){g.style.left=ev.clientX+"px";g.style.top=ev.clientY+"px";$("#fig").classList.toggle("drop",inFig(ev.clientX,ev.clientY))}};
-  const up=ev=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);$("#fig").classList.remove("drop");
-    if(g){g.remove();if(inFig(ev.clientX,ev.clientY))addCup(d,z,tAt(ev.clientX))}else addCup(d,z,S.play)};
-  addEventListener("pointermove",mv);addEventListener("pointerup",up);
-});
-$("#menu").addEventListener("click",e=>{const b=e.target.closest(".sz:not(:disabled)");if(b&&e.detail===0)addCup(b.dataset.d,+b.dataset.z,S.play)});
-$("#lane").addEventListener("pointerdown",e=>{
-  const b=e.target.closest(".pc");if(!b)return;e.preventDefault();e.stopPropagation();
-  const c=S.cups.find(c=>c.id===+b.dataset.id);S.sel=c.id;all();
-  const mv=ev=>{c.t=snap(tAt(ev.clientX));const out=!inFig(ev.clientX,ev.clientY,30);$("#fig").style.opacity=out?.55:1;light();drawEditor()};
-  const up=ev=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);$("#fig").style.opacity=1;
-    if(!inFig(ev.clientX,ev.clientY,30)){S.cups=S.cups.filter(x=>x!==c);S.sel=null}all()};
-  addEventListener("pointermove",mv);addEventListener("pointerup",up);
-});
-$("#lane").addEventListener("keydown",e=>{
-  const b=e.target.closest(".pc");if(!b)return;const c=S.cups.find(c=>c.id===+b.dataset.id);
-  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){c.t=snap(c.t+(e.key==="ArrowLeft"?-.25:.25));S.sel=c.id;all();$(`.pc[data-id="${c.id}"]`)?.focus()}
-  if(e.key==="Delete"||e.key==="Backspace"){S.cups=S.cups.filter(x=>x!==c);S.sel=null;all()}
-});
-$("#chart").addEventListener("pointerdown",e=>{
-  const set=ev=>{S.play=Math.min(X1,Math.max(X0,Math.round(tAt(ev.clientX)*12)/12));light()};set(e);
-  const up=()=>{removeEventListener("pointermove",set);removeEventListener("pointerup",up)};
-  addEventListener("pointermove",set);addEventListener("pointerup",up);
-});
-$("#editor").addEventListener("input",e=>{const c=S.cups.find(c=>c.id===S.sel);if(!c)return;
-  if(e.target.id==="eV")c.v=+e.target.value;if(e.target.id==="eS")c.s=+e.target.value;if(e.target.id==="eT")c.t=+e.target.value;
-  const o=e.target.previousElementSibling;o.textContent=e.target.id==="eV"?c.v+" ml":e.target.id==="eS"?nf(c.s,3)+" mg/ml":fmt(c.t);
-  e.target.closest(".box").querySelector("h3").textContent=`${L("edH")}: ${cname(c)} · ${nf(dose(c))} mg`;light()});
-$("#editor").addEventListener("click",e=>{const c=S.cups.find(c=>c.id===S.sel);if(!c)return;
-  if(e.target.dataset.s){c.s=+e.target.dataset.s;all()}
-  if(e.target.dataset.z&&c.d!=="custom"){c.z=+e.target.dataset.z;all()}
-  if(e.target.id==="eDel"){S.cups=S.cups.filter(x=>x!==c);S.sel=null;all()}});
-$("#halfChips").addEventListener("click",e=>{if(e.target.dataset.h){S.half=+e.target.dataset.h;light()}});
-["bed","half","thr","play"].forEach(id=>$("#"+id).addEventListener("input",e=>{S[id==="thr"?"N":id]=+e.target.value;light()}));
-$("#reset").addEventListener("click",()=>{const l=S.lang;S=DEF();S.lang=l;all()});
-$("#lang").addEventListener("click",()=>{S.lang=S.lang==="vi"?"en":"vi";texts();all();gDraw()});
-
-/* ---------- gradient descent lab ---------- */
-const m=HD.length;
-const Lf=a=>HD.reduce((s,t,i)=>s+(A*Math.exp(a*t)-YD[i])**2,0)/m;
-const dLf=a=>HD.reduce((s,t,i)=>{const e=Math.exp(a*t);return s+2*(A*e-YD[i])*A*t*e},0)/m;
-let aS=-0.13;for(let i=0;i<3000;i++)aS-=0.01*dLf(aS);
-const hh=1e-4,cLoc=(Lf(aS+hh)-2*Lf(aS)+Lf(aS-hh))/hh/hh/2,etaLoc=1/cLoc;
-const G={a0:-0.05,f:0.5,path:[-0.05]};
-const gOk=a=>isFinite(a)&&Math.abs(a)<50;
-const gStep=()=>{const a=G.path.at(-1);if(!gOk(a))return;G.path.push(a-G.f*etaLoc*dLf(a))};
-function gDraw(){
-  $("#a0").value=G.a0;$("#a0O").textContent=nf(G.a0,2);
-  $("#eta").value=G.f;$("#etaO").textContent=`${nf(G.f,2)}/c`;
-  $("#etaHint").textContent=L("hint")(nf(G.f*etaLoc,4),nf(etaLoc,4));
-  const a=G.path.at(-1),ok=gOk(a);
-  $("#gTab").innerHTML=G.path.map((a,i)=>gOk(a)?`<tr><td>${i}</td><td>${nf(a,5)}</td><td>${nf(Lf(a),4)}</td><td>${Math.abs(dLf(a))>1e4?dLf(a).toExponential(1):nf(dLf(a),3)}</td><td>${a<0?nf(Math.LN2/-a,2)+" h":"—"}</td></tr>`:`<tr><td>${i}</td><td colspan="4" class="bad">${L("div")}</td></tr>`).reverse().join("");
-  {const s=$("#fitC"),W=s.clientWidth,H=s.clientHeight;if(W){const ml=40,mr=12,mt=14,mb=30,pw=W-ml-mr,ph=H-mt-mb,X=t=>ml+t/48*pw,Y=v=>mt+ph-v/4.6*ph;
-    let o="";for(let v=0;v<=4;v++)o+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
-    for(let t=0;t<=48;t+=W<420?24:12)o+=`<text x="${X(t)}" y="${H-10}" text-anchor="middle">${t} h</text>`;
-    const cur=f=>[...Array(121)].map((_,i)=>{const t=i*0.4;return `${X(t).toFixed(1)},${Y(Math.min(6,A*Math.exp(f*t))).toFixed(1)}`}).join(" ");
-    o+=`<polyline points="${cur(aS)}" fill="none" stroke="var(--line)" stroke-width="5"/>`;
-    if(ok)o+=`<polyline points="${cur(a)}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
-    o+=HD.map((t,i)=>`<circle cx="${X(t)}" cy="${Y(YD[i])}" r="4" fill="var(--coffee)" stroke="var(--bg)" stroke-width="1.5"/>`).join("");
-    o+=`<text x="${W-mr}" y="${mt+12}" text-anchor="end" style="fill:var(--acc);font-weight:700">a = ${ok?nf(a,4):"—"}</text><text x="${ml+4}" y="${mt+4}">mg/L</text>`;s.innerHTML=o}}
-  {const s=$("#lossC"),W=s.clientWidth,H=s.clientHeight;if(W){const ml=44,mr=12,mt=14,mb=30,pw=W-ml-mr,ph=H-mt-mb,a1=-0.8,a2=0.1,lo=-3,hi=3;
-    const X=a=>ml+(Math.min(a2,Math.max(a1,a))-a1)/(a2-a1)*pw,Y=v=>mt+ph-(Math.min(hi,Math.max(lo,Math.log10(v)))-lo)/(hi-lo)*ph;
-    let o="";for(let e=lo;e<=hi;e+=W<420?2:1)o+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(10**e)}" y2="${Y(10**e)}" stroke="var(--line)"/><text x="${ml-6}" y="${Y(10**e)+4}" text-anchor="end">10${e<0?"⁻":""}${"⁰¹²³"[Math.abs(e)]}</text>`;
-    for(let j=-8;j<=0;j+=W<420?4:2)o+=`<text x="${X(j/10)}" y="${H-10}" text-anchor="middle">${nf(j/10,1)}</text>`;
-    o+=`<polyline points="${[...Array(201)].map((_,i)=>{const v=a1+(a2-a1)*i/200;return `${X(v).toFixed(1)},${Y(Lf(v)).toFixed(1)}`}).join(" ")}" fill="none" stroke="var(--fill)" stroke-width="3"/>`;
-    o+=`<line x1="${X(aS)}" x2="${X(aS)}" y1="${mt}" y2="${mt+ph}" stroke="var(--muted)" stroke-dasharray="3 4"/><text x="${X(aS)+5}" y="${mt+12}">a* = ${nf(aS,3)}</text>`;
-    const P=G.path.filter(gOk);o+=`<polyline points="${P.map(a=>`${X(a)},${Y(Lf(a))}`).join(" ")}" fill="none" stroke="var(--acc)" stroke-width="1.5"/>`;
-    o+=P.map((a,i)=>`<circle cx="${X(a)}" cy="${Y(Lf(a))}" r="${i===P.length-1?6:3.5}" fill="${i===P.length-1?"var(--acc)":"var(--bg)"}" stroke="var(--acc)" stroke-width="2"/>`).join("");
-    o+=`<text x="${W-mr}" y="${H-10}" text-anchor="end">a</text>`;s.innerHTML=o}}
-}
 let timer=null;
-const gReset=()=>{clearInterval(timer);G.path=[G.a0];gDraw()};
-$("#a0").addEventListener("input",e=>{G.a0=+e.target.value;gReset()});
-$("#eta").addEventListener("input",e=>{G.f=+e.target.value;gReset()});
-$("#gStep").addEventListener("click",()=>{gStep();gDraw()});
-$("#gReset").addEventListener("click",gReset);
-$("#gRun").addEventListener("click",()=>{clearInterval(timer);let n=0;const red=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(red){for(;n<20;n++)gStep();gDraw();return}timer=setInterval(()=>{gStep();gDraw();if(++n>=20)clearInterval(timer)},110)});
-$("#gUse").addEventListener("click",()=>{const a=G.path.at(-1);if(gOk(a)&&a<0){S.half=Math.min(10,Math.max(2,+(Math.LN2/-a).toFixed(2)));light();$("#scene").scrollIntoView({behavior:"smooth",block:"center"})}});
+$("#step").addEventListener("click",()=>{step();drawLab()});
+$("#run").addEventListener("click",()=>{
+  clearInterval(timer);let k=0;
+  if(RM){while(k++<20&&step());drawLab();return}
+  timer=setInterval(()=>{const go=step();drawLab();if(++k>=20||!go)clearInterval(timer)},120);
+});
+$("#reset").addEventListener("click",()=>{clearInterval(timer);reset()});
+$("#a0").addEventListener("input",()=>{clearInterval(timer);reset()});
+$("#eta").addEventListener("input",e=>{G.r=+e.target.value;clearInterval(timer);reset()});
+document.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>{clearInterval(timer);setModel(b.dataset.m)}));
 
-const ro=new ResizeObserver(()=>{drawChart();gDraw()});
-ro.observe($("#chart"));ro.observe($("#fitC"));
-texts();all();gDraw();
+/* ---------- tonight ---------- */
+const U={z:1};
+const pad=n=>String(n).padStart(2,"0");
+const clock=h=>{let mm=Math.round(h*60);mm=((mm%1440)+1440)%1440;return pad(Math.floor(mm/60))+":"+pad(mm%60)};
+const dur=h=>{const mm=Math.round(h*60);return `${Math.floor(mm/60)} h ${pad(mm%60)} min`};
+const dose=()=>ALIN*VOL[U.z];
+const amt=(t,td)=>{const d=t-td;if(d<=0)return 0;const D=dose();return d<TP?D*d/TP:D*Math.exp(-KEXP*(d-TP))};
+$("#sizes").innerHTML=SIZES.map((s,i)=>`<button type="button" data-z="${i}" aria-pressed="${i===U.z}">${s}</button>`).join("");
+$("#useTxt").innerHTML=`Cup: <var>D</var> = ${f2(ALIN,3)}·<var>V</var> mg.<br>Body: caffeine halves every ln 2 / |<var>a</var>| = <b>${f2(HALF,2)} h</b> (published 4.8 ± 1.1 h).<br>The latest coffee solves <var>D</var>·e<sup>−|<var>a</var>|Δ</sup> = <var>N</var>.`;
+
+function drawUse(){
+  const td=+$("#drink").value,bed=+$("#bed").value,D=dose();
+  document.querySelectorAll("[data-z]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.z===U.z));
+  $("#doseTxt").innerHTML=`${SIZES[U.z]}, ${VOL[U.z]} ml → ${f2(D,1)} mg by the model<br>Starbucks menu: ${f2(MG[U.z],1)} mg`;
+  $("#drinkO").textContent=clock(td);$("#bedO").textContent=clock(bed)+(bed>=24?" (next day)":"");
+  const x0=6,x1=34,P=plot($("#dayC"),{xd:[x0,x1],yd:[0,360],xt:($("#dayC").clientWidth<560?[6,12,18,24,30]:[6,9,12,15,18,21,24,27,30,33]),yt:[0,100,200,300],fx:v=>clock(v),xl:"",fy:v=>v});
+  let g=P.g+`<text x="${P.m.l+4}" y="${P.m.t+4}" dominant-baseline="hanging">caffeine in the body (mg)</text>`;
+  g+=`<rect x="${P.X(bed)}" y="${P.m.t}" width="${P.X(x1)-P.X(bed)}" height="${P.H-P.m.b-P.m.t}" fill="#efe9f3"/>`;
+  const ts=[...Array(337)].map((_,i)=>x0+(x1-x0)*i/336);
+  const pts=ts.map(t=>[P.X(t),P.Y(amt(t,td))]);
+  g+=`<path d="${path(pts)} L${P.X(x1)} ${P.Y(0)} L${P.X(x0)} ${P.Y(0)}Z" fill="var(--fill)" opacity=".22"/><path d="${path(pts)}" fill="none" stroke="var(--fill)" stroke-width="2.5"/>`;
+  g+=`<line x1="${P.m.l}" x2="${P.W-P.m.r}" y1="${P.Y(N)}" y2="${P.Y(N)}" stroke="var(--acc)" stroke-width="2" stroke-dasharray="6 5"/><text x="${P.W-P.m.r-4}" y="${P.Y(N)-7}" text-anchor="end" style="fill:var(--acc-text)">sleep threshold N = ${f2(N,1)} mg</text>`;
+  g+=`<line x1="${P.X(bed)}" x2="${P.X(bed)}" y1="${P.m.t}" y2="${P.H-P.m.b}" stroke="var(--ink)" stroke-width="1.5"/><text x="${P.X(bed)+6}" y="${P.m.t+22}">bedtime</text>`;
+  const ab=amt(bed,td);g+=`<circle cx="${P.X(bed)}" cy="${P.Y(ab)}" r="5.5" fill="${ab<N?"var(--ok)":"var(--acc)"}"/>`;
+  $("#dayC").innerHTML=g;
+  const wait=TP+Math.log(D/N)/KEXP, below=td+wait;
+  $("#fBed").textContent=`${f2(ab,1)} mg`;
+  const okb=ab<N;$("#fBed").style.color=okb?"var(--ok)":"var(--acc-text)";
+  $("#fBedS").textContent=okb?"below N, you can fall asleep":"above N, too much to fall asleep";
+  $("#fBelow").textContent=clock(below);
+  $("#fBelowS").textContent=`${dur(wait)} after the coffee${below>=24?", the next day":""}`;
+  $("#fLatest").textContent=clock(bed-wait);
+  $("#fLatestS").textContent=`bedtime minus ${dur(wait)}`;
+}
+$("#sizes").addEventListener("click",e=>{const b=e.target.closest("[data-z]");if(b){U.z=+b.dataset.z;drawUse()}});
+$("#drink").addEventListener("input",drawUse);$("#bed").addEventListener("input",drawUse);
+
+setModel("exp");drawUse();
+let rs;addEventListener("resize",()=>{clearTimeout(rs);rs=setTimeout(()=>{drawLab();drawUse()},120)});
 }
 </script>
 </body>
