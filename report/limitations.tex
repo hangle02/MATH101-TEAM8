@@ -867,7 +867,510 @@ independent initializations, which is investigated
 in the following subsection through Random Restart
 Gradient Descent.
 
-% \subsection*{1.4.5. Random Restart Gradient Descent}
+
+\subsection*{1.4.5. Random Restart Gradient Descent}
+\label{sec:random-restart}
+
+As established in Section~1.4.4, gradient descent
+cannot transition between the two basins of attraction
+under the selected learning rate. Consequently, the
+optimization outcome is determined by the initial
+parameter, and increasing the number of iterations
+cannot overcome convergence to a suboptimal local
+minimum.
+
+To address this limitation, we introduce Random
+Restart Gradient Descent (RRGD), a multi-start
+optimization approach that explores different regions
+of the loss landscape through multiple independent
+initializations.\footnote{Poole, D. L., and Mackworth,
+A. K. (2023). \textit{Artificial Intelligence:
+Foundations of Computational Agents}, 3rd ed.,
+Cambridge University Press, Section 4.6.5:
+Random Restart.}
+
+\medskip
+\noindent\textbf{A. Methodology.}
+
+Rather than executing gradient descent from a single
+starting point, Random Restart Gradient Descent
+performs $K$ independent optimization runs, each
+initialized at a randomly sampled parameter.
+
+For consistency with the previous experiments,
+the initial parameters are sampled independently
+from a continuous uniform distribution over the
+interval $[-3,3]$:
+\begin{equation}
+    a_0^{(k)}\overset{\mathrm{i.i.d.}}{\sim}
+    \mathcal{U}(-3,3),
+    \qquad k=1,2,\ldots,K.
+    \label{eq:random-initialization}
+\end{equation}
+
+For each initialization, conventional gradient
+descent is executed according to
+\[
+    a_{n+1}^{(k)}
+    =a_n^{(k)}-\eta L'(a_n^{(k)}),
+\]
+or, equivalently,
+\[
+    a_{n+1}^{(k)}
+    =a_n^{(k)}
+    -12\eta a_n^{(k)}
+    (a_n^{(k)}+2)(a_n^{(k)}-1).
+\]
+
+All runs use the same learning rate $\eta=0.002$,
+convergence tolerance $\varepsilon=10^{-8}$, and
+maximum number of iterations $N_{\max}=10{,}000$.
+
+Let $\hat{a}^{(k)}$ denote the final parameter
+obtained from the $k$-th run. Among the runs satisfying
+the convergence criterion, we select the solution
+that yields the lowest loss:
+\begin{equation}
+    k^*=
+    \underset{
+        k:\,|L'(\hat{a}^{(k)})|<\varepsilon
+    }{\arg\min}
+    L(\hat{a}^{(k)}).
+    \label{eq:best-run}
+\end{equation}
+
+The final solution returned by Random Restart
+Gradient Descent is therefore
+\begin{equation}
+    \boxed{
+        a_{\mathrm{best}}=\hat{a}^{(k^*)}
+    }
+    \label{eq:random-restart-best}
+\end{equation}
+with the corresponding loss
+\[
+    L_{\mathrm{best}}=L(a_{\mathrm{best}}).
+\]
+
+If none of the runs satisfies the stopping
+criterion, the algorithm reports a convergence
+failure rather than returning an unverified solution.
+
+The overall methodology is illustrated in
+Figure~\ref{fig:random-restart-methodology}.
+
+\begin{figure}[htbp]
+    \centering
+    \begingroup
+    \setlength{\fboxsep}{8pt}
+    \renewcommand{\arraystretch}{1.3}
+
+    \begin{tabular}{@{}c@{}}
+
+        \fbox{
+            \parbox{0.85\linewidth}{
+                \centering
+                Randomly generate $K$ starting points\\[4pt]
+                $a_0^{(k)}\sim\mathcal{U}(-3,3)$
+            }
+        }
+        \\[4pt]
+
+        $\downarrow$
+        \\[4pt]
+
+        \begin{tabular}{@{}ccccc@{}}
+
+            \fbox{
+                \parbox{0.20\linewidth}{
+                    \centering
+                    \textbf{GD run 1}\\[4pt]
+                    $a_0^{(1)}$\\[4pt]
+                    $\downarrow$\\[4pt]
+                    $\hat{a}^{(1)}$
+                }
+            }
+
+            &
+
+            \fbox{
+                \parbox{0.20\linewidth}{
+                    \centering
+                    \textbf{GD run 2}\\[4pt]
+                    $a_0^{(2)}$\\[4pt]
+                    $\downarrow$\\[4pt]
+                    $\hat{a}^{(2)}$
+                }
+            }
+
+            & $\cdots$ &
+
+            \fbox{
+                \parbox{0.20\linewidth}{
+                    \centering
+                    \textbf{GD run $K$}\\[4pt]
+                    $a_0^{(K)}$\\[4pt]
+                    $\downarrow$\\[4pt]
+                    $\hat{a}^{(K)}$
+                }
+            }
+
+            &
+
+            \\
+
+        \end{tabular}
+        \\[4pt]
+
+        $\downarrow$
+        \\[4pt]
+
+        \fbox{
+            \parbox{0.85\linewidth}{
+                \centering
+                Compare all converged loss values\\[4pt]
+                $L(\hat{a}^{(1)}),
+                 L(\hat{a}^{(2)}),
+                 \ldots,
+                 L(\hat{a}^{(K)})$
+            }
+        }
+        \\[4pt]
+
+        $\downarrow$
+        \\[4pt]
+
+        \fbox{
+            \parbox{0.85\linewidth}{
+                \centering
+                \textbf{Return the solution with the
+                lowest loss}\\[8pt]
+                $\displaystyle
+                    a_{\mathrm{best}}
+                    =\hat{a}^{(k^*)}
+                $
+            }
+        }
+
+    \end{tabular}
+    \endgroup
+
+    \caption{Methodology of Random Restart Gradient
+    Descent with $K$ independent initializations.}
+    \label{fig:random-restart-methodology}
+\end{figure}
+
+Unlike conventional gradient descent, which explores
+a single trajectory on the loss landscape, random
+restarts allow the algorithm to explore multiple
+basins of attraction. The individual gradient descent
+runs remain unchanged; the improvement arises from
+diversifying the initial parameters and retaining
+the best solution.
+
+In this formulation, $K$ represents the total number
+of independent gradient descent runs. Thus, $K=1$
+corresponds to conventional single-start gradient
+descent.
+
+\medskip
+\noindent\textbf{B. Theoretical Success Probability.}
+
+Using the mathematical characterization of the basins
+of attraction established in Section~1.4.4, we have
+\begin{align*}
+    \mathcal{B}(a_{\mathrm{global}})&=[-3,0),\\
+    \mathcal{B}(a_{\mathrm{local}})&=(0,3].
+\end{align*}
+
+We define a successful optimization run as one that
+converges to the global minimum at $a=-2$.
+
+Since the initial parameter is uniformly distributed
+over $[-3,3]$, its probability density function is
+\[
+    f(a_0)=
+    \begin{cases}
+        \dfrac{1}{6}, & -3\leq a_0\leq3,\\[6pt]
+        0, & \text{otherwise}.
+    \end{cases}
+\]
+
+The probability of a single gradient descent run
+converging to the global minimum is therefore
+\begin{align*}
+    p
+    &=P\left(a_0\in
+        \mathcal{B}(a_{\mathrm{global}})\right)\\
+    &=P(-3\leq a_0<0)\\
+    &=\int_{-3}^{0}\frac{1}{6}\,da_0\\
+    &=\left[\frac{a_0}{6}\right]_{-3}^{0}\\
+    &=\frac{1}{2}.
+\end{align*}
+
+Similarly, the probability of convergence to the
+suboptimal local minimum is
+\begin{align*}
+    P(0<a_0\leq3)
+    &=\int_0^3\frac{1}{6}\,da_0\\
+    &=\frac{1}{2}.
+\end{align*}
+
+Although $a_0=0$ is also a possible stationary
+initialization, its probability under a continuous
+uniform distribution is zero:
+\[
+    P(a_0=0)=0.
+\]
+
+Consequently, for a single randomly initialized
+gradient descent run,
+\[
+    P(\text{success})=\frac{1}{2},
+    \qquad
+    P(\text{failure})=\frac{1}{2}.
+\]
+
+For $K$ independent gradient descent runs, Random
+Restart Gradient Descent succeeds if at least one
+run converges to the global minimum.
+
+Let $S_k$ denote the event that the $k$-th run
+converges to the global minimum. The probability
+of success is
+\[
+    P_K=P\left(\bigcup_{k=1}^{K}S_k\right).
+\]
+
+Using the complementary event,
+\begin{align*}
+    P_K
+    &=1-P\left(\bigcap_{k=1}^{K}S_k^c\right)\\
+    &=1-\prod_{k=1}^{K}P(S_k^c)\\
+    &=1-(1-p)^K.
+\end{align*}
+
+Substituting $p=\frac{1}{2}$ yields
+\begin{equation}
+    \boxed{
+        P_K=1-\left(\frac{1}{2}\right)^K
+        =1-2^{-K}
+    }
+    \label{eq:random-restart-success}
+\end{equation}
+
+The corresponding failure probability is
+\[
+    P(\text{all runs fail})=2^{-K}.
+\]
+
+As the number of independent runs increases,
+\begin{align*}
+    \lim_{K\to\infty}P_K
+    &=\lim_{K\to\infty}(1-2^{-K})\\
+    &=1.
+\end{align*}
+
+Thus, the theoretical probability of finding the
+global minimum approaches one exponentially as
+the number of independent initializations increases.
+However, for every finite $K$, the failure
+probability remains strictly positive.
+
+\medskip
+\noindent\textit{Determining the required number of runs.}
+
+Suppose that a minimum success probability of $q$,
+where $0<q<1$, is required. From
+Equation~\eqref{eq:random-restart-success},
+\begin{align*}
+    1-2^{-K}&\geq q,\\
+    2^{-K}&\leq1-q,\\
+    -K\ln2&\leq\ln(1-q),\\
+    K&\geq\frac{-\ln(1-q)}{\ln2}.
+\end{align*}
+
+Since $K$ must be a positive integer, the minimum
+required number of independent runs is
+\begin{equation}
+    \boxed{
+        K_{\min}
+        =\left\lceil
+            \frac{-\ln(1-q)}{\ln2}
+        \right\rceil
+    }
+    \label{eq:minimum-restarts}
+\end{equation}
+
+For example, to achieve a theoretical success
+probability of at least $99\%$,
+\begin{align*}
+    K_{\min}
+    &=\left\lceil
+        \frac{-\ln(1-0.99)}{\ln2}
+    \right\rceil\\
+    &=\left\lceil6.6439\right\rceil\\
+    &=7.
+\end{align*}
+
+The corresponding success probability is
+\[
+    P_7=1-2^{-7}=0.9921875.
+\]
+
+Therefore, under the selected initialization
+distribution and learning rate, seven independent
+gradient descent runs are sufficient to achieve
+a theoretical success probability exceeding $99\%$.
+
+\medskip
+\noindent\textbf{C. Expected Final Loss.}
+
+While the success probability measures the reliability
+of Random Restart Gradient Descent in finding the
+global minimum, it does not directly quantify the
+quality of the returned solution. We therefore
+investigate the expected best final loss.
+
+Recall that the two local minima of the constructed
+loss function have values
+\[
+    L(a_{\mathrm{global}})=L(-2)=0
+\]
+and
+\[
+    L(a_{\mathrm{local}})=L(1)=27.
+\]
+
+Under ideal convergence, excluding the zero-probability
+event of initialization exactly at the local maximum,
+the final loss returned by a single randomly
+initialized gradient descent run is a discrete
+random variable satisfying
+\[
+    L_{\mathrm{final}}=
+    \begin{cases}
+        0, & \text{with probability }\dfrac{1}{2},\\[6pt]
+        27, & \text{with probability }\dfrac{1}{2}.
+    \end{cases}
+\]
+
+Its expected value is
+\begin{align*}
+    \mathbb{E}[L_{\mathrm{final}}]
+    &=0\cdot\frac{1}{2}
+      +27\cdot\frac{1}{2}\\
+    &=13.5.
+\end{align*}
+
+For Random Restart Gradient Descent with $K$
+independent runs, the best final loss is defined as
+\[
+    L_{\mathrm{best}}
+    =\min\left\{
+        L(\hat{a}^{(1)}),
+        L(\hat{a}^{(2)}),
+        \ldots,
+        L(\hat{a}^{(K)})
+    \right\}.
+\]
+
+If at least one run converges to the global minimum,
+the returned loss is zero. Otherwise, all runs
+converge to the suboptimal local minimum, resulting
+in a returned loss of $27$.
+
+Using the success probability derived in
+Equation~\eqref{eq:random-restart-success}, the
+probability distribution of the ideal best final
+loss is
+\[
+    L_{\mathrm{best}}=
+    \begin{cases}
+        0, & \text{with probability }1-2^{-K},\\
+        27, & \text{with probability }2^{-K}.
+    \end{cases}
+\]
+
+Therefore,
+\begin{align*}
+    \mathbb{E}[L_{\mathrm{best}}]
+    &=0\cdot P(L_{\mathrm{best}}=0)
+      +27\cdot P(L_{\mathrm{best}}=27)\\
+    &=0\cdot(1-2^{-K})+27\cdot2^{-K}\\
+    &=27\cdot2^{-K}.
+\end{align*}
+
+Hence,
+\begin{equation}
+    \boxed{
+        \mathbb{E}[L_{\mathrm{best}}]
+        =\frac{27}{2^K}
+    }
+    \label{eq:random-restart-expected-loss}
+\end{equation}
+
+Furthermore, the relationship between the expected
+best losses for $K$ and $K+1$ independent runs is
+\begin{align*}
+    \mathbb{E}[L_{\mathrm{best}}(K+1)]
+    &=\frac{27}{2^{K+1}}\\
+    &=\frac{1}{2}
+      \mathbb{E}[L_{\mathrm{best}}(K)].
+\end{align*}
+
+Thus, each additional independent initialization
+reduces the theoretical expected best loss by half.
+Moreover,
+\[
+    \lim_{K\to\infty}
+    \mathbb{E}[L_{\mathrm{best}}]=0.
+\]
+
+\begin{table}[htbp]
+    \centering
+    \caption{Theoretical success probabilities and
+    expected best losses for different numbers of
+    independent gradient descent runs.}
+    \label{tab:random-restart-theoretical}
+    \begin{tabular}{crrr}
+        \toprule
+        $K$ & Success (\%) & Failure (\%)
+        & $\mathbb{E}[L_{\mathrm{best}}]$\\
+        \midrule
+        1  & 50.0000 & 50.0000 & 13.5000\\
+        2  & 75.0000 & 25.0000 & 6.7500\\
+        3  & 87.5000 & 12.5000 & 3.3750\\
+        5  & 96.8750 & 3.1250  & 0.8438\\
+        7  & 99.2188 & 0.7813  & 0.2109\\
+        10 & 99.9023 & 0.0977  & 0.0264\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The theoretical results in
+Table~\ref{tab:random-restart-theoretical}
+demonstrate that increasing the number of independent
+initializations improves both optimization reliability
+and expected solution quality. However, the marginal
+improvement diminishes as $K$ increases, while
+additional gradient descent runs require additional
+computation.
+
+These theoretical results assume independent uniform
+initializations and convergence to the stationary
+points established in Section~1.4.4. In practice,
+finite stopping tolerances and iteration limits may
+produce small deviations from the theoretical values.
+
+Equations~\eqref{eq:random-restart-success}
+and~\eqref{eq:random-restart-expected-loss} provide
+the theoretical benchmarks for the comparative
+experimental evaluation in Section~1.4.6, where
+the empirical success rate, average best final loss,
+and computational cost of Random Restart Gradient
+Descent are investigated.
+
 % \subsection*{1.4.6. Experimental Evaluation}
 % End 1.4.6 with a brief interpretation and limitations paragraph,
 % rather than adding a separate discussion subsection.
