@@ -1371,9 +1371,544 @@ the empirical success rate, average best final loss,
 and computational cost of Random Restart Gradient
 Descent are investigated.
 
-% \subsection*{1.4.6. Experimental Evaluation}
-% End 1.4.6 with a brief interpretation and limitations paragraph,
-% rather than adding a separate discussion subsection.
+
+\subsection*{1.4.6. Experimental Evaluation}
+\label{sec:random-restart-evaluation}
+
+Following the theoretical analysis in Section~1.4.5,
+we conduct a comparative numerical experiment to
+evaluate the effectiveness of Random Restart Gradient
+Descent (RRGD). The objective is to determine whether
+multiple independent initializations improve optimization
+reliability and solution quality, while quantifying the
+additional computational cost.
+
+\medskip
+\noindent\textbf{A. Experimental Setup.}
+
+Conventional Gradient Descent (GD), corresponding to
+$K=1$, is used as the baseline. Random Restart Gradient
+Descent is evaluated with different numbers of
+independent optimization runs:
+\[
+    K\in\{1,2,3,5,7,10\}.
+\]
+
+For each configuration, we conduct $1{,}000$ Monte
+Carlo trials. Within each trial, the initial parameters
+are independently sampled from a continuous uniform
+distribution:
+\[
+    a_0^{(k)}\overset{\mathrm{i.i.d.}}{\sim}
+    \mathcal{U}(-3,3),
+    \qquad k=1,\ldots,K.
+\]
+
+The experimental configurations are summarized in
+Table~\ref{tab:random-restart-config}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Experimental configurations for the
+    comparative evaluation of GD and RRGD.}
+    \label{tab:random-restart-config}
+    \begin{tabular}{lc}
+        \toprule
+        Configuration & Value\\
+        \midrule
+        Baseline & Conventional GD\\
+        Proposed method & Random Restart GD\\
+        Number of independent runs $K$
+            & $1,2,3,5,7,10$\\
+        Trials per configuration & $1{,}000$\\
+        Initialization distribution
+            & $\mathcal{U}(-3,3)$\\
+        Learning rate $\eta$ & $0.002$\\
+        Convergence tolerance $\varepsilon$ & $10^{-8}$\\
+        Maximum iterations per run & $10{,}000$\\
+        Classification tolerance & $10^{-6}$\\
+        Random seed & $42$\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The learning rate and stopping criteria remain
+consistent with the previous experiments. Therefore,
+the number of independent initializations is the
+primary experimental variable.
+
+To reduce redundant computation and establish a
+paired comparison, each Monte Carlo trial consists
+of ten independent gradient descent runs. For a
+configuration with $K$ runs, only the first $K$
+results are considered, and the solution with the
+lowest final loss is retained.
+
+For example, the configurations $K=1$, $K=5$, and
+$K=10$ use the first one, five, and ten runs,
+respectively, from the same trial.
+
+Executing all configurations separately would require
+\[
+    1{,}000(1+2+3+5+7+10)
+    =28{,}000
+\]
+gradient descent runs. By sharing the initializations
+within each trial, the experiment requires only
+\[
+    1{,}000\times10=10{,}000
+\]
+runs.
+
+This experimental design preserves the independence
+of initializations within each configuration, although
+the outcomes across different values of $K$ are
+correlated. It also allows the configurations to be
+compared under consistent initialization conditions.
+
+\medskip
+\noindent\textbf{B. Evaluation Metrics.}
+
+Three evaluation metrics are considered to assess
+the performance of the optimization methods:
+global minimum success rate, average best final loss,
+and computational cost.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Evaluation metrics and their purposes.}
+    \label{tab:random-restart-metrics}
+    \begin{tabular}{ll}
+        \toprule
+        Metric & Purpose\\
+        \midrule
+        Global minimum success rate
+            & Optimization reliability\\
+        Average best final loss
+            & Optimization quality\\
+        Total gradient evaluations
+            & Computational cost\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\medskip
+\noindent\textit{Global minimum success rate.}
+
+A trial is considered successful if the returned
+parameter is sufficiently close to the known global
+minimum at $a=-2$. Specifically, let
+$a_{\mathrm{best},i}(K)$ denote the best parameter
+returned by configuration $K$ in trial $i$.
+
+We define the success indicator as
+\[
+    S_i(K)=
+    \begin{cases}
+        1, &
+        |a_{\mathrm{best},i}(K)+2|<10^{-6},\\
+        0, & \text{otherwise}.
+    \end{cases}
+\]
+
+For $N=1{,}000$ trials, the empirical success rate
+is calculated as
+\begin{equation}
+    \widehat{P}_K
+    =\frac{1}{N}\sum_{i=1}^{N}S_i(K).
+    \label{eq:empirical-success-rate}
+\end{equation}
+
+This metric measures the reliability of each
+configuration in locating the global minimum.
+The empirical results are compared with the
+theoretical success probability derived in
+Section~1.4.5:
+\[
+    P_K=1-2^{-K}.
+\]
+
+\medskip
+\noindent\textit{Average best final loss.}
+
+While the success rate measures the frequency of
+successful optimization, the average best final
+loss quantifies the quality of the returned solutions.
+
+For trial $i$, the best final loss among $K$
+converged runs is
+\[
+    L_{\mathrm{best},i}(K)
+    =\min_{1\leq k\leq K}
+    L(\hat{a}_i^{(k)}),
+\]
+where $\hat{a}_i^{(k)}$ is the final parameter obtained
+from the $k$-th gradient descent run in trial $i$.
+
+The average best final loss is then calculated as
+\begin{equation}
+    \overline{L}_{\mathrm{best}}(K)
+    =\frac{1}{N}
+    \sum_{i=1}^{N}L_{\mathrm{best},i}(K).
+    \label{eq:empirical-expected-loss}
+\end{equation}
+
+A smaller average best final loss indicates better
+optimization quality. The empirical results are
+compared with the theoretical expectation
+\[
+    \mathbb{E}[L_{\mathrm{best}}]
+    =\frac{27}{2^K}.
+\]
+
+\medskip
+\noindent\textit{Computational cost.}
+
+Let $T_{i,k}$ denote the number of gradient descent
+updates required for the $k$-th optimization run
+in trial $i$.
+
+The total number of gradient descent updates
+required by configuration $K$ is
+\[
+    T_i(K)=\sum_{k=1}^{K}T_{i,k}.
+\]
+
+The average computational cost across all trials
+is therefore measured by
+\begin{equation}
+    \overline{T}(K)
+    =\frac{1}{N}
+    \sum_{i=1}^{N}\sum_{k=1}^{K}T_{i,k}.
+    \label{eq:average-computational-cost}
+\end{equation}
+
+Each gradient descent update requires one derivative
+evaluation. In addition, the implementation evaluates
+the derivative once more to verify the stopping
+criterion at the final parameter. For converged runs,
+the average total number of gradient evaluations is
+therefore
+\[
+    \overline{C}(K)=\overline{T}(K)+K.
+\]
+
+Since both methods optimize the same loss function
+using identical update and stopping rules, the
+number of gradient descent updates provides a
+consistent proxy for computational cost. This is
+also the quantity recorded in the experimental
+visualizations.
+
+To compare the additional computational cost against
+conventional gradient descent, we define
+\begin{equation}
+    R(K)=\frac{\overline{T}(K)}
+    {\overline{T}(1)}.
+    \label{eq:relative-computational-cost}
+\end{equation}
+
+Here, $R(K)=1$ corresponds to the baseline, whereas
+$R(K)>1$ indicates additional computational effort.
+
+\medskip
+\noindent\textbf{C. Comparison of Theoretical and
+Empirical Results.}
+
+The empirical results are compared with the
+theoretical predictions established in
+Section~1.4.5. In particular, we examine whether
+the success probability increases and the average
+best final loss decreases as the number of independent
+initializations increases.
+
+% The numerical results below were independently
+% reproduced using the notebook implementation,
+% experimental configurations, and random seed 42.
+% Verify these values against your locally exported
+% limitations_random_restart_summary.csv before submission.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Comparison of theoretical and empirical
+    performance of Random Restart Gradient Descent.}
+    \label{tab:random-restart-performance}
+    \begin{tabular}{crrrr}
+        \toprule
+        & \multicolumn{2}{c}{Success rate (\%)}
+        & \multicolumn{2}{c}{Average best loss}\\
+        \cmidrule(lr){2-3}
+        \cmidrule(lr){4-5}
+        $K$ & Theoretical & Empirical
+            & Theoretical & Empirical\\
+        \midrule
+        1  & 50.0000 & 51.1000 & 13.5000 & 13.2030\\
+        2  & 75.0000 & 78.4000 & 6.7500  & 5.8320\\
+        3  & 87.5000 & 89.5000 & 3.3750  & 2.8350\\
+        5  & 96.8750 & 97.2000 & 0.8438  & 0.7560\\
+        7  & 99.2188 & 99.4000 & 0.2109  & 0.1620\\
+        10 & 99.9023 & 99.9000 & 0.0264  & 0.0270\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\medskip
+\noindent\textit{Optimization reliability.}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]
+    {../figures/limitations/random_restart_success_rate.png}
+    \caption{Comparison between the theoretical and
+    empirical global minimum success rates for
+    different numbers of independent gradient
+    descent runs.}
+    \label{fig:random-restart-success-rate}
+\end{figure}
+
+As summarized in Table~\ref{tab:random-restart-performance}
+and illustrated in
+Figure~\ref{fig:random-restart-success-rate}, the
+empirical success rate increases with the number
+of independent initializations, following the
+general behaviour predicted by
+\[
+    P_K=1-2^{-K}.
+\]
+
+Conventional gradient descent ($K=1$) achieves an
+empirical success rate of $51.1\%$, which is close
+to the theoretical probability of $50\%$.
+
+Increasing the number of independent runs to $K=3$
+improves the empirical success rate to $89.5\%$,
+while $K=5$ achieves a success rate of $97.2\%$.
+
+Furthermore, with seven independent runs, the empirical
+success rate reaches $99.4\%$, exceeding the target
+success probability of $99\%$ established in
+Section~1.4.5.
+
+The empirical results are close to their theoretical
+counterparts, although small discrepancies arise
+from the finite number of Monte Carlo trials.
+For each configuration, the number of successful
+trials can be approximately modeled as
+\[
+    X_K\sim\operatorname{Binomial}(N,P_K).
+\]
+
+Consequently, the standard error of the empirical
+success rate is
+\[
+    \operatorname{SE}(\widehat{P}_K)
+    =\sqrt{\frac{P_K(1-P_K)}{N}}.
+\]
+
+The empirical success rate is therefore not expected
+to coincide exactly with the theoretical probability
+in a finite experiment.
+
+Overall, these results support the theoretical
+analysis that multiple independent initializations
+substantially reduce the likelihood of convergence
+to a suboptimal local minimum.
+
+\medskip
+\noindent\textit{Optimization quality.}
+
+The average best final loss decreases as the
+number of independent gradient descent runs
+increases, consistent with the theoretical
+expectation
+\[
+    \mathbb{E}[L_{\mathrm{best}}]
+    =\frac{27}{2^K}.
+\]
+
+In particular, conventional gradient descent
+produces an average final loss of $13.203$.
+Increasing the number of independent runs to
+$K=5$ reduces the average best final loss to
+$0.756$.
+
+The corresponding percentage reduction is
+\begin{align*}
+    \text{Loss reduction}
+    &=\frac{13.203-0.756}{13.203}
+      \times100\%\\
+    &\approx94.27\%.
+\end{align*}
+
+For $K=10$, the average best final loss further
+decreases to $0.027$, approaching the global
+minimum loss of zero.
+
+These results demonstrate that random restarts
+improve not only the probability of obtaining
+the global minimum but also the expected quality
+of the returned solution.
+
+Importantly, this improvement does not arise from
+modifying the gradient descent update rule.
+Instead, it results from exploring multiple
+basins of attraction and selecting the best
+solution among the converged runs.
+
+\medskip
+\noindent\textit{Computational cost and performance
+trade-off.}
+
+Although Random Restart Gradient Descent improves
+optimization reliability and solution quality,
+it requires additional computational effort.
+
+Let $T$ denote the number of updates required
+for a single randomly initialized gradient
+descent run. Since each independent run follows
+the same optimization procedure and initialization
+distribution, the expected total number of
+updates satisfies
+\begin{align*}
+    \mathbb{E}[T_{\mathrm{total}}(K)]
+    &=\mathbb{E}\left[
+        \sum_{k=1}^{K}T_k
+    \right]\\
+    &=\sum_{k=1}^{K}\mathbb{E}[T_k]\\
+    &=K\mathbb{E}[T].
+\end{align*}
+
+Thus, when all $K$ runs are executed sequentially,
+the expected computational cost increases linearly
+with the number of independent runs.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Average computational cost of Random
+    Restart Gradient Descent.}
+    \label{tab:random-restart-cost}
+    \begin{tabular}{crrr}
+        \toprule
+        $K$ & Mean GD updates
+            & Mean gradient evaluations
+            & Relative cost\\
+        \midrule
+        1  & 218.246  & 219.246  & $1.00\times$\\
+        2  & 430.256  & 432.256  & $1.97\times$\\
+        3  & 651.194  & 654.194  & $2.98\times$\\
+        5  & 1090.934 & 1095.934 & $5.00\times$\\
+        7  & 1523.852 & 1530.852 & $6.98\times$\\
+        10 & 2180.972 & 2190.972 & $9.99\times$\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The empirical computational costs in
+Table~\ref{tab:random-restart-cost} are consistent
+with the expected approximately linear increase
+in computational effort.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]
+    {../figures/limitations/random_restart_tradeoff.png}
+    \caption{Trade-off between global minimum success
+    rate and average total gradient descent updates
+    for different numbers of independent runs.}
+    \label{fig:random-restart-tradeoff}
+\end{figure}
+
+Figure~\ref{fig:random-restart-tradeoff} illustrates
+the relationship between optimization reliability
+and computational cost. Although the success rate
+increases with $K$, the additional improvement
+becomes progressively smaller.
+
+From the theoretical success probability,
+\[
+    P_K=1-2^{-K},
+\]
+the marginal improvement obtained by adding one
+additional independent run is
+\begin{align*}
+    \Delta P_K
+    &=P_{K+1}-P_K\\
+    &=(1-2^{-(K+1)})-(1-2^{-K})\\
+    &=2^{-K}-2^{-(K+1)}\\
+    &=2^{-(K+1)}.
+\end{align*}
+
+Hence,
+\begin{equation}
+    \boxed{\Delta P_K=2^{-(K+1)}}
+    \label{eq:marginal-success-improvement}
+\end{equation}
+
+The marginal improvement decreases exponentially
+as the number of independent runs increases,
+whereas the expected cost of each additional
+run remains constant. This establishes the
+diminishing returns of random restart optimization.
+
+For instance, increasing $K$ from $1$ to $5$
+improves the empirical success rate from $51.1\%$
+to $97.2\%$, representing an increase of
+$46.1$ percentage points.
+
+In contrast, increasing $K$ from $5$ to $10$
+improves the empirical success rate by only
+$2.7$ percentage points while approximately
+doubling the computational cost.
+
+Therefore, selecting the largest possible number
+of independent runs is not necessarily the most
+computationally efficient strategy. Instead, the
+choice of $K$ should depend on the required
+optimization reliability and available computational
+resources.
+
+\medskip
+\noindent\textit{Discussion.}
+
+The experimental results demonstrate that Random
+Restart Gradient Descent effectively mitigates
+sensitivity to initialization by exploring multiple
+basins of attraction. Both the empirical success
+rates and average best final losses closely follow
+the theoretical predictions derived in
+Section~1.4.5.
+
+For the constructed loss function, $K=7$ provides
+a reasonable configuration when a success probability
+of at least $99\%$ is required. It achieves a
+theoretical success probability of $99.2188\%$
+and an empirical success rate of $99.4\%$, at
+approximately seven times the computational cost
+of conventional gradient descent.
+
+However, the effectiveness of random restarts
+depends on the probability of initializing within
+the basin of attraction of the global minimum.
+For a general non-convex loss function, this
+probability is not necessarily equal to $1/2$
+and may be substantially smaller.
+
+Furthermore, the analysis is based on a controlled,
+one-dimensional loss landscape with known stationary
+points. In higher-dimensional optimization problems,
+the basins of attraction may have more complicated
+structures, and the global minimum may be unknown.
+
+Nevertheless, the mathematical and experimental
+results establish an important limitation of
+conventional gradient descent: a locally downhill
+optimization process does not necessarily guarantee
+global optimality. Random restarts can improve the
+probability of obtaining a globally optimal solution,
+but this improvement comes at the expense of
+additional computational cost.
 
 \begin{thebibliography}{9}
 
