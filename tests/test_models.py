@@ -63,6 +63,18 @@ def test_gd_converges_below_threshold_and_diverges_above():
     assert bad.diverged
 
 
+@pytest.mark.parametrize("a", [-2.0, -0.35, 0.0, 1.0])
+def test_no_formula_grad_matches_numeric(a):
+    num = m.numeric_grad(m.no_formula_loss, a)
+    assert m.no_formula_grad(a) == pytest.approx(num, rel=1e-6, abs=1e-9)
+
+
+def test_no_formula_gd_finds_lambert_root():
+    res = gradient_descent(m.no_formula_grad, a0=1.0, eta=0.1, L=m.no_formula_loss, tol=1e-10)
+    assert res.stop_reason == "converged"
+    assert res.a_final == pytest.approx(-0.351733711249, abs=1e-8)   # -W(1/2)
+
+
 def test_double_well_has_two_minima():
     roots = np.roots([4.0, 0.0, -8.0, 1.0])
     roots = np.sort(roots.real)
