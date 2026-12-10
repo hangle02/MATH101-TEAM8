@@ -39,7 +39,7 @@ Related documents: [Main plan](Project2_Plan.md) · [Caffeine proposal](Project2
 ### M2 — Advanced math & research
 | ID | Task | Output | Due |
 |---|---|---|---|
-| T2.1 | Choose a function with two minima of different heights (e.g. $a^4-4a^2+a$); compute $L'$, critical points, identify the global minimum | Solution | Week 2 |
+| T2.1 | Choose a function with two minima of different heights (chosen: $L(a)=3a^4+4a^3-12a^2+32$, report §1.4); compute $L'$, critical points, identify the global minimum | Solution | Week 2 |
 | T2.2 | Run GD from many $a_0$; plot "starting point → minimum reached" | Notebook `notebooks/02_local_minima.ipynb` + figures | Week 3 |
 | T2.3 | Explain why GD stays fixed at a differentiable local minimum ($L'=0$ ⇒ fixed point) | Write-up | Week 3 |
 | T2.4 | Research escaping local minima (random restart, momentum, ...) **or** when a local minimum is sufficient; with citations. If time permits: implement random restart | Write-up + sources | Week 3 |
@@ -122,8 +122,8 @@ Week 1:  T4.1 gd.py ──────────────┬──► T1.4 
 
 | IDs | Member | Status |
 |---|---|---|
-| T1.1–T1.6 | M1 | ☐ ☐ ☐ ☐ ☐ ☐ |
-| T2.1–T2.6 | M2 | ☐ ☐ ☐ ☐ ☐ ☐ |
-| T3.1–T3.6 | M3 | ☑ ☑ ☐ ☐ ☐ ☐ |
-| T4.1–T4.7 | M4 | ☑ ☑ ☑ ☑ ☑ ☐ ☐ |
-| T5.1–T5.6 | M5 | ☐ ☐ ☐ ☐ ☐ ☐ |
+| T1.1–T1.6 | M1 | ☑ ☑ ☑ ☑ ☑ ☑ (report §1.1–1.3, `01_core_math.ipynb`) |
+| T2.1–T2.6 | M2 | ☑ ☑ ☑ ☑ ☑ ☑ first version (report §1.4 + §2.1, `02_local_minima.ipynb`) — M2 to review |
+| T3.1–T3.6 | M3 | ☑ ☑ ☐ ☐ ☑ ☐ (T3.5: report §2.5, M3 to review/extend) |
+| T4.1–T4.7 | M4 | ☑ ☑ ☑ ☑ ☑ ☑ ☑ (report §2.2, §2.4) |
+| T5.1–T5.6 | M5 | ☐ ☐ ☑ ☑ ☐ ☐ (T5.3 demo, T5.4 report §2.6 first version; T5.5: `report/main.tex` is the single report) |

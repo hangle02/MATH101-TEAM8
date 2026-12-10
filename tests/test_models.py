@@ -75,16 +75,35 @@ def test_no_formula_gd_finds_lambert_root():
     assert res.a_final == pytest.approx(-0.351733711249, abs=1e-8)   # -W(1/2)
 
 
-def test_double_well_has_two_minima():
-    roots = np.roots([4.0, 0.0, -8.0, 1.0])
-    roots = np.sort(roots.real)
-    second = 12 * roots ** 2 - 8
-    minima = roots[second > 0]
-    assert len(minima) == 2
-    assert m.double_well_loss(minima[0]) < m.double_well_loss(minima[1])
+def test_double_well_critical_points():
+    for a, L, L2 in [(-2.0, 0.0, 72.0), (0.0, 32.0, -24.0), (1.0, 27.0, 36.0)]:
+        assert m.double_well_grad(a) == pytest.approx(0.0, abs=1e-12)
+        assert m.double_well_loss(a) == pytest.approx(L)
+        assert m.double_well_second_derivative(a) == pytest.approx(L2)
+
+
+@pytest.mark.parametrize("a", [-2.5, -1.0, 0.3, 1.7])
+def test_double_well_grad_matches_numeric(a):
+    num = m.numeric_grad(m.double_well_loss, a, h=1e-6)
+    assert m.double_well_grad(a) == pytest.approx(num, rel=1e-6)
+
+
+def test_double_well_start_decides_minimum():
+    left = gradient_descent(m.double_well_grad, a0=-0.5, eta=0.005, L=m.double_well_loss)
+    right = gradient_descent(m.double_well_grad, a0=0.5, eta=0.005, L=m.double_well_loss)
+    assert left.a_final == pytest.approx(-2.0, abs=1e-6)
+    assert right.a_final == pytest.approx(1.0, abs=1e-6)   # stuck in the worse minimum
 
 
 def test_half_life_and_bedtime():
     assert m.half_life(-np.log(2) / 5) == pytest.approx(5.0)
     assert m.time_to_drop_below(200, -np.log(2) / 5, 50) == pytest.approx(10.0)
     assert m.time_to_drop_below(10, -0.1, 50) == 0.0
+
+
+def test_random_restart_finds_global_minimum():
+    from src.limitations import random_restart, restart_success_probability
+    res = random_restart(m.double_well_grad, m.double_well_loss, eta=0.01, k=10,
+                         low=-3, high=3, rng=np.random.default_rng(0))
+    assert res.best_a == pytest.approx(-2.0, abs=1e-6)
+    assert restart_success_probability(0.5, 3) == pytest.approx(0.875)

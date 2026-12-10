@@ -62,12 +62,27 @@ def no_formula_grad(a):
 
 
 def double_well_loss(a):
-    """L(a) = a^4 - 4 a^2 + a  (global min near a = -1.47, local min near a = 1.35)."""
-    return a ** 4 - 4.0 * a ** 2 + a
+    """L(a) = 3a^4 + 4a^3 - 12a^2 + 32  (Component 1.4, report Section 1.4).
+
+    Built from L'(a) = 12 a (a + 2)(a - 1): global minimum at a = -2 (L = 0),
+    local maximum at a = 0 (L = 32), worse local minimum at a = 1 (L = 27).
+    """
+    return 3.0 * a ** 4 + 4.0 * a ** 3 - 12.0 * a ** 2 + 32.0
 
 
 def double_well_grad(a):
-    return 4.0 * a ** 3 - 8.0 * a + 1.0
+    """L'(a) = 12a^3 + 12a^2 - 24a = 12 a (a + 2)(a - 1)."""
+    return 12.0 * a ** 3 + 12.0 * a ** 2 - 24.0 * a
+
+
+def double_well_second_derivative(a):
+    """L''(a) = 36a^2 + 24a - 24  (72 at -2, -24 at 0, 36 at 1)."""
+    return 36.0 * a ** 2 + 24.0 * a - 24.0
+
+
+DOUBLE_WELL_GLOBAL_MIN = -2.0
+DOUBLE_WELL_LOCAL_MIN = 1.0
+DOUBLE_WELL_LOCAL_MAX = 0.0
 
 
 # ---------------------------------------------------------------------------

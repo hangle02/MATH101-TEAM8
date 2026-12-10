@@ -12,7 +12,8 @@
 *~
 
 # --- Claude Code (local settings) ---
-.claude/settings.local.json
+# personal agent/extension setup (e.g. kfc spec workflow) is not part of the project
+.claude/
 CLAUDE.md
 
 # --- Python ---
