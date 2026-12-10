@@ -1,0 +1,4 @@
+Fixed point,G(a),G'(a),Absolute derivative,Stability
+-2,-2.0,0.856,0.856,Attracting
+0,0.0,1.048,1.048,Repelling
+1,1.0,0.9279999999999999,0.9279999999999999,Attracting

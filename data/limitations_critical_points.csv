@@ -1,0 +1,4 @@
+Critical point,Loss,First derivative,Second derivative,Classification
+-2,0,0,72,Global minimum
+0,32,0,-24,Local maximum
+1,27,0,36,Local minimum

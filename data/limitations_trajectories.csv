@@ -1,0 +1,8 @@
+Initial point,Final point,Final loss,Iterations,Classification,Converged
+-3.0,-2.0000000001206244,5.23808845971397e-19,142,Global minimum,True
+-1.5,-1.9999999998766012,5.481819131387622e-19,146,Global minimum,True
+-0.5,-1.999999999862773,6.779239605030061e-19,169,Global minimum,True
+0.0,0.0,32.0,0,Local maximum,True
+0.5,0.9999999997257872,27.0,299,Local minimum,True
+1.5,1.0000000002678981,27.000000000000004,278,Local minimum,True
+3.0,1.0000000002653961,26.999999999999996,284,Local minimum,True
