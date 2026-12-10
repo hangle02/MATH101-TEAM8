@@ -3,6 +3,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage[hidelinks]{hyperref}
+\usepackage{graphicx}
 
 \begin{document}
 
@@ -136,9 +137,736 @@ Using the factored form $L'(a)=12a(a+2)(a-1)$, we determine the sign of the deri
 
 The signs show that the local downhill directions on either side of each minimum point toward that minimum. In particular, when $0<a<1$, gradient descent initially moves toward $a=1$, even though the global minimum lies at $a=-2$. This suggests that the starting point may determine which minimum is reached. However, the sign analysis alone does not guarantee convergence for arbitrary learning rates, since a finite update may overshoot a critical point. We investigate this dependence in the subsequent sections.
 
-% Remaining outline (to be developed):
-% \subsection*{1.4.3. Sensitivity to Initialization}
-% \subsection*{1.4.4. Fixed-Point and Convergence Analysis}
+
+\subsection*{1.4.3. Sensitivity to Initialization}
+\label{sec:sensitivity-initialization}
+
+To investigate the sensitivity of gradient descent to
+initialization, we conduct two numerical experiments using
+the constructed non-convex loss function. The objective is
+to demonstrate that gradient descent can converge to
+different local minima depending on its starting point,
+even when all other hyperparameters remain unchanged.
+
+\medskip
+\noindent\textbf{A. Experimental Setup.}
+
+Recall the loss function constructed in
+Equation~\eqref{eq:constructed-loss}:
+\[
+    L(a)=3a^4+4a^3-12a^2+32.
+\]
+Substituting its first derivative,
+\[
+    L'(a)=12a(a+2)(a-1),
+\]
+into the gradient descent update rule yields
+\begin{align*}
+    a_{n+1}
+    &=a_n-\eta L'(a_n)\\
+    &=a_n-12\eta a_n(a_n+2)(a_n-1).
+\end{align*}
+
+The experimental configurations are presented in
+Table~\ref{tab:initialization-config}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Experimental configurations for the
+    sensitivity-to-initialization analysis.}
+    \label{tab:initialization-config}
+    \begin{tabular}{lc}
+        \toprule
+        Parameter & Configuration\\
+        \midrule
+        Learning rate $\eta$ & $0.002$\\
+        Initialization interval & $[-3,3]$\\
+        Step between starting points & $0.01$\\
+        Number of starting points & $601$\\
+        Convergence tolerance $\varepsilon$ & $10^{-8}$\\
+        Maximum iterations & $10{,}000$\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The algorithm terminates when the magnitude of the
+derivative satisfies
+\[
+    |L'(a_n)|<\varepsilon=10^{-8},
+\]
+or when the maximum number of iterations is reached.
+
+The learning rate and stopping criteria are fixed
+throughout both experiments to isolate the effect of
+initialization on the optimization outcome. Note that
+satisfying the stopping criterion indicates proximity to
+a stationary point, but does not necessarily imply
+convergence to a minimum.
+
+\medskip
+\noindent\textbf{B. Experiment 1 --- Gradient Descent
+Trajectories.}
+
+We first select seven representative starting points
+distributed across the initialization interval:
+\[
+    a_0\in\{-3,-1.5,-0.5,0,0.5,1.5,3\}.
+\]
+These starting points cover both sides of the two local
+minima, as well as the local maximum at $a=0$.
+
+For each initialization, gradient descent is executed
+independently using the same experimental configurations.
+The parameter sequence $\{a_n\}$ and the corresponding
+loss sequence $\{L(a_n)\}$ are recorded to investigate
+the optimization trajectories.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]
+    {../figures/limitations/gd_trajectories.png}
+    \caption{Gradient descent trajectories on the
+    constructed loss landscape from different
+    initializations.}
+    \label{fig:gd-trajectories}
+\end{figure}
+
+Figure~\ref{fig:gd-trajectories} illustrates the
+optimization trajectories associated with the selected
+starting points. Under the specified learning rate,
+negative initializations lead to the global minimum
+at $a=-2$, whereas positive initializations lead to
+the suboptimal local minimum at $a=1$.
+
+To examine the convergence behaviour more explicitly,
+we consider the parameter value and the corresponding
+loss value as functions of the iteration number.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]
+    {../figures/limitations/parameter_convergence.png}
+    \caption{Convergence of the parameter $a_n$ over
+    successive iterations for different initializations.}
+    \label{fig:parameter-convergence}
+\end{figure}
+
+As illustrated in Figure~\ref{fig:parameter-convergence},
+the parameter sequences approach different stationary
+points depending on their initial values. In particular,
+\[
+    \lim_{n\to\infty}a_n=
+    \begin{cases}
+        -2, & a_0\in\{-3,-1.5,-0.5\},\\
+         0, & a_0=0,\\
+         1, & a_0\in\{0.5,1.5,3\}.
+    \end{cases}
+\]
+
+Initialization at $a_0=0$ produces no parameter update
+because $L'(0)=0$. Consequently, the algorithm remains
+at the local maximum despite the existence of lower
+loss values in both directions.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]
+    {../figures/limitations/loss_convergence.png}
+    \caption{Convergence of the loss $L(a_n)$ over
+    successive iterations for different initializations.}
+    \label{fig:loss-convergence}
+\end{figure}
+
+Figure~\ref{fig:loss-convergence} further demonstrates
+that a reduction in the loss value does not necessarily
+imply convergence to the global minimum. The limiting
+loss values associated with the three convergence
+destinations are
+\[
+    \lim_{n\to\infty}L(a_n)=
+    \begin{cases}
+         0, & a_0\in\{-3,-1.5,-0.5\},\\
+        32, & a_0=0,\\
+        27, & a_0\in\{0.5,1.5,3\}.
+    \end{cases}
+\]
+
+Although the positive initializations successfully
+reduce the loss, they converge to a solution whose
+loss remains $27$ units above the global minimum.
+Thus, successful local optimization does not
+necessarily guarantee global optimality.
+
+\medskip
+\noindent\textbf{C. Experiment 2 --- Basin of Attraction.}
+
+While the previous experiment illustrates the
+optimization behaviour of representative starting
+points, it does not systematically characterize the
+entire initialization interval. Therefore, we extend
+the investigation to all $601$ equally spaced starting
+points defined by
+\[
+    a_0^{(i)}=-3+0.01i,
+    \qquad i=0,1,\ldots,600.
+\]
+
+A basin of attraction is defined as the set of initial
+parameters from which an iterative algorithm converges
+to a particular attracting fixed point. Formally, the
+basin of attraction associated with a minimum $a_*$,
+restricted to the experimental interval, is
+\[
+    \mathcal{B}(a_*)=
+    \left\{
+        a_0\in[-3,3]:
+        \lim_{n\to\infty}a_n=a_*
+    \right\}.
+\]
+
+Gradient descent is executed independently from each
+starting point, and the final parameter $\hat{a}$ is
+recorded. A numerical solution is classified according
+to its proximity to the critical points using a
+classification tolerance of $10^{-6}$.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]
+    {../figures/limitations/basin_of_attraction.png}
+    \caption{Basins of attraction of gradient descent
+    over $601$ equally spaced initializations with
+    learning rate $\eta=0.002$.}
+    \label{fig:basin-of-attraction}
+\end{figure}
+
+The relationship between the initial parameter and the
+final parameter is illustrated in
+Figure~\ref{fig:basin-of-attraction}. The numerical
+outcomes are consistent with the following limiting
+behaviour:
+\begin{equation}
+    \lim_{n\to\infty}a_n=
+    \begin{cases}
+        -2, & -3\leq a_0<0,\\
+         0, & a_0=0,\\
+         1, & 0<a_0\leq3.
+    \end{cases}
+    \label{eq:basin-convergence}
+\end{equation}
+
+Accordingly, the two basins of attraction within the
+investigated interval are
+\begin{align*}
+    \mathcal{B}(a_{\mathrm{global}})&=[-3,0),\\
+    \mathcal{B}(a_{\mathrm{local}})&=(0,3].
+\end{align*}
+The local maximum at $a=0$ acts as the boundary
+separating these two basins.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Distribution of convergence destinations
+    across the investigated initializations.}
+    \label{tab:basin-results}
+    \begin{tabular}{lrr}
+        \toprule
+        Convergence destination & Count & Percentage\\
+        \midrule
+        Global minimum & $300$ & $49.92\%$\\
+        Suboptimal local minimum & $300$ & $49.92\%$\\
+        Local maximum & $1$ & $0.17\%$\\
+        \midrule
+        Total & $601$ & $100.00\%$\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+As summarized in Table~\ref{tab:basin-results},
+approximately half of the investigated starting
+points converge to the global minimum, while an
+equally large proportion converge to the suboptimal
+local minimum. Only the initialization at $a_0=0$
+remains at the local maximum.
+
+These results demonstrate that the optimization
+outcome of gradient descent is sensitive to
+initialization when the loss function is non-convex.
+Even with a fixed learning rate and identical stopping
+criteria, gradient descent may converge to different
+solutions with substantially different loss values.
+
+The mathematical explanation for this behaviour,
+including the fixed-point property and the stability
+of each critical point, is developed in Section~1.4.4.
+
+
+\subsection*{1.4.4. Fixed-Point and Convergence Analysis}
+\label{sec:fixed-point-convergence}
+
+The experimental results obtained in Section~1.4.3
+demonstrate that gradient descent can converge to
+different stationary points depending on its
+initialization. In this subsection, we provide a
+mathematical explanation of this behaviour through
+fixed-point analysis, local stability, and the
+characterization of basins of attraction.
+
+\medskip
+\noindent\textbf{A. Fixed-Point Property.}
+
+Let $a_*$ be a differentiable local minimum of
+the loss function $L(a)$. By Fermat's theorem,
+\[
+    L'(a_*)=0.
+\]
+
+Suppose that gradient descent reaches $a_n=a_*$ at
+iteration $n$. Applying the gradient descent update
+rule gives
+\begin{align*}
+    a_{n+1}
+    &=a_n-\eta L'(a_n)\\
+    &=a_*-\eta L'(a_*)\\
+    &=a_*-\eta\cdot 0\\
+    &=a_*.
+\end{align*}
+
+Consequently,
+\[
+    a_n=a_{n+1}=a_{n+2}=\cdots=a_*.
+\]
+
+Therefore, a differentiable local minimum is a fixed
+point of the gradient descent iteration. Once the
+algorithm reaches such a point, subsequent iterations
+cannot change the parameter, regardless of whether
+the minimum is globally optimal.
+
+For the constructed loss function, consider the
+suboptimal local minimum at $a_*=1$. Since
+\[
+    L'(1)=12(1)(1+2)(1-1)=0,
+\]
+we obtain
+\[
+    a_{n+1}=1-\eta\cdot 0=1.
+\]
+
+Although the global minimum at $a=-2$ has a lower
+loss, gradient descent cannot escape the suboptimal
+local minimum through further deterministic updates.
+
+More generally, the fixed-point property applies
+to every stationary point satisfying $L'(a_*)=0$,
+including local maxima. However, the existence of a
+fixed point does not necessarily imply that nearby
+initializations converge towards it.
+
+\medskip
+\noindent\textbf{B. Local Convergence Analysis.}
+
+To investigate the stability of the stationary points,
+define the gradient descent iteration function
+\begin{equation}
+    G(a)=a-\eta L'(a),
+    \label{eq:iteration-function}
+\end{equation}
+such that
+\[
+    a_{n+1}=G(a_n).
+\]
+
+For the constructed loss function,
+\[
+    G(a)=a-12\eta a(a+2)(a-1).
+\]
+
+Differentiating with respect to $a$ yields
+\begin{align*}
+    G'(a)
+    &=1-\eta L''(a)\\
+    &=1-\eta(36a^2+24a-24).
+\end{align*}
+
+Let $a_*$ be a fixed point satisfying $G(a_*)=a_*$,
+and define the error at iteration $n$ as
+\[
+    e_n=a_n-a_*.
+\]
+
+By the Mean Value Theorem, there exists a point
+$\xi_n$ between $a_n$ and $a_*$ such that
+\begin{align*}
+    e_{n+1}
+    &=a_{n+1}-a_*\\
+    &=G(a_n)-G(a_*)\\
+    &=G'(\xi_n)(a_n-a_*)\\
+    &=G'(\xi_n)e_n.
+\end{align*}
+
+Taking absolute values,
+\[
+    |e_{n+1}|=|G'(\xi_n)|\,|e_n|.
+\]
+
+Since $G'$ is continuous, the local behaviour of the
+iteration near $a_*$ is determined by $|G'(a_*)|$.
+Specifically,
+\[
+    \begin{cases}
+        |G'(a_*)|<1,
+        & \text{locally attracting},\\
+        |G'(a_*)|>1,
+        & \text{locally repelling},\\
+        |G'(a_*)|=1,
+        & \text{inconclusive}.
+    \end{cases}
+\]
+
+For an attracting fixed point, sufficiently small
+perturbations decrease over successive iterations.
+Conversely, for a repelling fixed point, sufficiently
+small nonzero perturbations increase while the
+iterates remain within its neighbourhood.
+
+Using the learning rate $\eta=0.002$ selected in
+Section~1.4.3, we evaluate the derivative of the
+iteration function at each critical point:
+\begin{align*}
+    G'(-2)
+    &=1-0.002L''(-2)\\
+    &=1-0.002(72)\\
+    &=0.856,\\[6pt]
+    G'(0)
+    &=1-0.002L''(0)\\
+    &=1-0.002(-24)\\
+    &=1.048,\\[6pt]
+    G'(1)
+    &=1-0.002L''(1)\\
+    &=1-0.002(36)\\
+    &=0.928.
+\end{align*}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Local stability of the critical points
+    under gradient descent with learning rate
+    $\eta=0.002$.}
+    \label{tab:fixed-point-stability}
+    \begin{tabular}{lrrl}
+        \toprule
+        Critical point & $L''(a_*)$ & $G'(a_*)$
+        & Stability\\
+        \midrule
+        $a_*=-2$ & $72$ & $0.856$ & Attracting\\
+        $a_*=0$  & $-24$ & $1.048$ & Repelling\\
+        $a_*=1$  & $36$ & $0.928$ & Attracting\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+As summarized in Table~\ref{tab:fixed-point-stability},
+both the global minimum at $a=-2$ and the suboptimal
+local minimum at $a=1$ are attracting fixed points.
+Therefore, initializations sufficiently close to
+either minimum converge towards that minimum.
+
+Furthermore, the global minimum has a smaller local
+contraction factor than the suboptimal local minimum:
+\[
+    0.856<0.928<1.
+\]
+
+Thus, sufficiently close to the respective minima,
+the parameter error decreases asymptotically faster
+near the global minimum under the selected learning
+rate.
+
+In contrast, the local maximum at $a=0$ is a
+repelling fixed point because
+\[
+    |G'(0)|=1.048>1.
+\]
+
+Although initialization exactly at $a=0$ produces no
+update, sufficiently small nonzero perturbations
+cause the algorithm to move away from this point.
+
+These results explain the local convergence behaviour
+observed in Section~1.4.3. However, local stability
+alone does not establish convergence throughout the
+entire initialization interval. To address this, we
+next investigate the basins of attraction.
+
+\medskip
+\noindent\textbf{C. Mathematical Justification of
+Basins of Attraction.}
+
+The numerical results in Section~1.4.3 suggest that
+the local maximum at $a=0$ separates the basins of
+attraction of the two minima. We now establish this
+property mathematically for the selected learning
+rate $\eta=0.002$ and initialization interval
+$[-3,3]$.
+
+\medskip
+\noindent\textit{Monotonicity of the iteration function.}
+
+Recall that
+\[
+    G'(a)=1-0.002(36a^2+24a-24).
+\]
+
+To determine the sign of $G'(a)$ throughout the
+experimental interval, we first obtain an upper
+bound for the second derivative.
+
+Since
+\[
+    L''(a)=36a^2+24a-24
+\]
+is a convex quadratic function, its maximum over
+the closed interval $[-3,3]$ occurs at one of
+the endpoints.
+
+Evaluating the second derivative at both endpoints,
+\begin{align*}
+    L''(-3)
+    &=36(-3)^2+24(-3)-24\\
+    &=228,\\[4pt]
+    L''(3)
+    &=36(3)^2+24(3)-24\\
+    &=372.
+\end{align*}
+
+Hence,
+\[
+    L''(a)\leq372,
+    \qquad \forall a\in[-3,3].
+\]
+
+It follows that
+\begin{align*}
+    G'(a)
+    &=1-0.002L''(a)\\
+    &\geq1-0.002(372)\\
+    &=0.256>0.
+\end{align*}
+
+Therefore, $G(a)$ is strictly increasing throughout
+$[-3,3]$.
+
+\medskip
+\noindent\textit{Invariance of the initialization interval.}
+
+Evaluating the iteration function at the endpoints
+gives
+\begin{align*}
+    G(-3)
+    &=-3-0.002L'(-3)\\
+    &=-3-0.002(-144)\\
+    &=-2.712,\\[4pt]
+    G(3)
+    &=3-0.002L'(3)\\
+    &=3-0.002(360)\\
+    &=2.280.
+\end{align*}
+
+Since $G$ is strictly increasing,
+\[
+    G([-3,3])
+    =[-2.712,2.280]
+    \subseteq[-3,3].
+\]
+
+Consequently, every iteration remains within the
+experimental interval whenever $a_0\in[-3,3]$.
+This ensures that the established monotonicity
+of $G$ applies to all subsequent iterations.
+
+\medskip
+\noindent\textit{Preservation of the sign of the parameter.}
+
+Since $a=0$ is a fixed point,
+\[
+    G(0)=0.
+\]
+
+Using the strict monotonicity of $G$, we obtain
+\[
+    a_n<0
+    \implies G(a_n)<G(0)=0
+    \implies a_{n+1}<0.
+\]
+
+Similarly,
+\[
+    a_n>0
+    \implies G(a_n)>G(0)=0
+    \implies a_{n+1}>0.
+\]
+
+By induction,
+\[
+    \begin{cases}
+        a_n<0,\quad \forall n\geq0,
+        & \text{if }a_0<0,\\
+        a_n=0,\quad \forall n\geq0,
+        & \text{if }a_0=0,\\
+        a_n>0,\quad \forall n\geq0,
+        & \text{if }a_0>0.
+    \end{cases}
+\]
+
+Therefore, under the selected learning rate,
+gradient descent cannot cross the separating point
+$a=0$. Negative and positive initializations remain
+within their respective regions throughout the
+optimization process.
+
+\medskip
+\noindent\textit{Convergence to the respective minima.}
+
+The sign of the first derivative,
+\[
+    L'(a)=12a(a+2)(a-1),
+\]
+determines the direction of each gradient descent
+update. In addition, since $G$ is strictly increasing
+and both $-2$ and $1$ are fixed points, an iteration
+cannot cross either of these minima.
+
+For example, if $-3\leq a_n<-2$, then
+\[
+    L'(a_n)<0
+    \implies G(a_n)>a_n.
+\]
+
+By the strict monotonicity of $G$,
+\[
+    G(a_n)<G(-2)=-2.
+\]
+
+Combining these inequalities yields
+\[
+    a_n<a_{n+1}<-2.
+\]
+
+Thus, the parameter sequence is strictly increasing
+and bounded above by $-2$.
+
+Applying the same reasoning to the remaining
+intervals gives the convergence properties summarized
+in Table~\ref{tab:monotone-convergence}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Monotonicity and boundedness of gradient
+    descent sequences across the initialization interval.}
+    \label{tab:monotone-convergence}
+    \begin{tabular}{cllc}
+        \toprule
+        Initialization & Sequence & Bound & Limit\\
+        \midrule
+        $[-3,-2)$ & Increasing
+            & Bounded above by $-2$ & $-2$\\
+        $a_0=-2$ & Constant
+            & $a_n=-2$ & $-2$\\
+        $(-2,0)$ & Decreasing
+            & Bounded below by $-2$ & $-2$\\
+        $a_0=0$ & Constant
+            & $a_n=0$ & $0$\\
+        $(0,1)$ & Increasing
+            & Bounded above by $1$ & $1$\\
+        $a_0=1$ & Constant
+            & $a_n=1$ & $1$\\
+        $(1,3]$ & Decreasing
+            & Bounded below by $1$ & $1$\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+By the Monotone Convergence Theorem, every monotonic
+and bounded sequence in
+Table~\ref{tab:monotone-convergence} converges.
+
+Let
+\[
+    \ell=\lim_{n\to\infty}a_n.
+\]
+
+Since $G$ is continuous,
+\begin{align*}
+    \ell
+    &=\lim_{n\to\infty}a_{n+1}\\
+    &=\lim_{n\to\infty}G(a_n)\\
+    &=G\left(\lim_{n\to\infty}a_n\right)\\
+    &=G(\ell).
+\end{align*}
+
+Substituting the definition of $G$ gives
+\begin{align*}
+    \ell&=\ell-\eta L'(\ell),\\
+    \eta L'(\ell)&=0.
+\end{align*}
+
+Since $\eta>0$,
+\[
+    L'(\ell)=0.
+\]
+
+Therefore, the limit must be one of the three
+stationary points:
+\[
+    \ell\in\{-2,0,1\}.
+\]
+
+Combining this result with the monotonicity and
+bounds of each sequence uniquely determines its
+convergence destination. In particular, for
+$-2<a_0<0$, the decreasing sequence satisfies
+$\ell\leq a_0<0$, excluding convergence to $0$.
+Similarly, for $0<a_0<1$, the increasing sequence
+satisfies $\ell\geq a_0>0$, again excluding
+convergence to $0$.
+
+Consequently,
+\begin{equation}
+    \boxed{
+    \lim_{n\to\infty}a_n=
+    \begin{cases}
+        -2, & -3\leq a_0<0,\\
+         0, & a_0=0,\\
+         1, & 0<a_0\leq3.
+    \end{cases}
+    }
+    \label{eq:proven-basin-convergence}
+\end{equation}
+
+The corresponding basins of attraction, restricted
+to the experimental interval, are therefore
+\begin{align*}
+    \mathcal{B}(a_{\mathrm{global}})
+    &=[-3,0),\\
+    \mathcal{B}(a_{\mathrm{local}})
+    &=(0,3].
+\end{align*}
+
+This mathematical result confirms the limiting
+behaviour observed experimentally in
+Section~1.4.3. Under the selected learning rate,
+gradient descent cannot transition between the
+two basins of attraction. Consequently, an
+initialization within the basin of the suboptimal
+local minimum cannot reach the global minimum,
+regardless of the number of iterations performed.
+
+This limitation motivates the use of multiple
+independent initializations, which is investigated
+in the following subsection through Random Restart
+Gradient Descent.
+
 % \subsection*{1.4.5. Random Restart Gradient Descent}
 % \subsection*{1.4.6. Experimental Evaluation}
 % End 1.4.6 with a brief interpretation and limitations paragraph,
