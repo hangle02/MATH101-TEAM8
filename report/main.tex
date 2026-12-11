@@ -24,42 +24,29 @@
 
 \title{How does a computer learn? Gradient descent\\[4pt]
 \large Applied to: How long does your coffee stay in your body?}
-\author{MATH101 --- Team 8}
+\author{MATH101 --- Team 8\\[2pt]
+\normalsize Ta Thi Thao, Vo Thai Thao Nhi, Le Thu Hang, Nguyen Ngoc Anh Thu, Nguyen Thi Hai An}
 \date{\today}
 
 \begin{document}
 \maketitle
 
-\begin{abstract}
-A computer ``learns'' a parameter $a$ by repeatedly stepping against the slope of a loss function, $a_{n+1} = a_n - \eta L'(a_n)$. We study this rule with Calculus~1 tools and then use it on caffeine data. In Component~1 we show that the step always points downhill, that on a quadratic loss $c(a-a_*)^2+d$ the error obeys $e_{n+1} = (1-2c\eta)e_n$, so gradient descent converges if and only if $0<\eta<1/c$, and that iteration is useful exactly when $L'(a)=0$ cannot be solved by algebra. On a loss with two minima we show that the starting value and the learning rate decide which minimum is found, explain why a local minimum traps gradient descent, and test random restarts. In Component~2 we fit a line through the origin to four Starbucks brewed-coffee sizes, giving $a = 0.553$\,mg/ml; this loss is an exact parabola and every prediction of Component~1 holds. We then fit an exponential decay to published plasma data (Healy et al., 1991), giving $a = -0.143$\,h$^{-1}$, a half-life of 4.83\,h, against the published $4.8\pm1.1$\,h. This loss has no closed-form minimiser, the quadratic theory holds only near the minimum, and a poor start can even produce a false convergence. Combining the two models with an assumed sleep threshold, a Tall coffee needs about 13\,h to fall below the threshold.
-\end{abstract}
-
 % =====================================================================
 \section*{Introduction}
 \addcontentsline{toc}{section}{Introduction}
 
-Students often drink coffee in the afternoon to study and then lie awake at night. We ask two questions:
-\begin{enumerate}
-  \item How much more caffeine does a bigger cup contain?
-  \item How long does caffeine stay in the body, so what is the latest time to drink coffee and still fall asleep?
-\end{enumerate}
-Each answer comes from a model with \textbf{one} adjustable parameter $a$, learned from data by gradient descent. The two models are chained together:
-\[
-  \text{cup volume } x \xrightarrow{\ \text{linear model}\ } D = a_{\mathrm{lin}}\,x\ \text{(mg)}
-  \xrightarrow{\ \text{exponential model}\ } D\,e^{a t} \overset{?}{<} N .
-\]
-This follows the guiding question of the project: \emph{how can derivatives improve a prediction, and when might the process fail?} Section~\ref{sec:math} answers it in general (Component~1); Section~\ref{sec:app} applies the answers to the caffeine models (Component~2).
+When a computer ``learns'' from data, it usually adjusts a number in a model until the model's predictions are as close to the data as possible. The mismatch is measured by a loss: a score that is large when the fit is poor and small when it is good. Imagine standing on a hillside in fog, unable to see the bottom of the valley. You can still feel which way the ground slopes under your feet, so you take a step downhill, feel the slope again, and repeat. This is gradient descent, and the slope is exactly what a derivative measures. We study this idea with the tools of first-semester calculus and ask how the derivative guides each step, why the size of the step matters (steps that are too large overshoot the valley and can even make things worse), when it is better simply to solve for the bottom of the valley, and how the method can be fooled by a valley that is not the deepest one.
 
-\paragraph{Notation and units.} $a_n$ is the parameter after $n$ steps (starting value $a_0$), $\eta>0$ the learning rate, $L(a)$ the loss, $a_*$ its minimiser and $e_n = a_n - a_*$ the error. $D$ is the caffeine in a cup (mg) and $N$ the sleep threshold (mg). Volumes are in ml, caffeine amounts in mg, concentrations in mg/L and times in hours.
-
-\paragraph{Data, code and figures.} All data are published measurements; \textbf{no simulated data} are used. The test functions in Section~\ref{sec:math} are constructed by us and are not data. Gradient descent is our own code (\path{src/gd.py}); the loss functions and their hand-derived derivatives are in \path{src/models.py}; every number in this report is produced by the notebooks \path{notebooks/01_core_math.ipynb} to \path{04_exp_fit.ipynb}, and every figure was made by us with these notebooks. Data sources and processing steps are listed in \path{data/README.md}.
+We apply the method to a question students care about: if you drink coffee in the afternoon, how long does the caffeine stay in your body, and what is the latest time you can drink a cup and still fall asleep? We answer it with two simple models, each with a single number learned by gradient descent from published measurements. The first relates the size of a cup to the caffeine it contains; for Starbucks brewed coffee the method finds about 55\,mg of caffeine per 100\,ml, exactly the value given by the textbook formula, and every behaviour predicted by our theory appears in the experiments. The second describes how the body removes caffeine after the peak in the blood. Here no formula exists, so gradient descent is the only way we found the answer; it gives a half-life of about 4.8 hours, matching the published value for the same study, but only after a sensible starting guess, because a poor one can make the method stop at a completely wrong answer. Combining the two models with an assumed ``safe for sleep'' level, a medium (Tall) coffee needs about 13 hours, an answer that depends strongly on that level and on the person.
 
 % =====================================================================
 % COMPONENT 1
 % =====================================================================
-\section{Component 1: Mathematical model and analysis}\label{sec:math}
+\section{Mathematical model and analysis}\label{sec:math}
 
-A model with one parameter $a$ is scored by a \textbf{loss function} $L(a)$, which measures how poorly the model fits the data. Learning means finding the value $a_*$ that minimises $L$. In this section $L$ is any differentiable function; where it comes from does not matter until Section~\ref{sec:app}.
+This section answers the guiding question of the project, \emph{how can derivatives improve a prediction, and when might the process fail?}, in general. A model with one parameter $a$ is scored by a \textbf{loss function} $L(a)$, which measures how poorly the model fits the data. Learning means finding the value $a_*$ that minimises $L$. In this section $L$ is any differentiable function; where it comes from does not matter until Section~\ref{sec:app}.
+
+\paragraph{Notation and units.} $a_n$ is the parameter after $n$ steps (starting value $a_0$), $\eta>0$ the learning rate, $L(a)$ the loss, $a_*$ its minimiser and $e_n = a_n - a_*$ the error. In Section~\ref{sec:app}, $D$ is the caffeine in a cup (mg) and $N$ the sleep threshold (mg). Volumes are in ml, caffeine amounts in mg, concentrations in mg/L and times in hours.
 
 \paragraph{Example valley.} Where numbers help we use
 \[
@@ -95,7 +82,7 @@ On the example valley, $L'(a) = 4(a-3)$. From $a_0 = 0$ ($L'=-12$) with $\eta = 
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{quadratic_geometric_idea.png}
+  \includegraphics[width=0.85\linewidth]{quadratic_geometric_idea.png}
   \caption{Example valley $L(a) = 2(a-3)^2+1$. Left: tangent lines and one step from each side ($\eta = 0.1$). Right: a full run from $a_0 = 0$; the steps shrink as the slope flattens.}
   \label{fig:geo}
 \end{figure}
@@ -108,30 +95,11 @@ so the loss decreases if $\eta<1/c$, stays the same if $\eta = 1/c$, and \textbf
 \[
   L(a_{n+1}) = L(a_n) - \eta L'(a_n)^2 + \tfrac12 L''(\xi)\,\eta^2 L'(a_n)^2
 \]
-for some $\xi$ between $a_n$ and $a_{n+1}$. The gain is linear in $\eta$ and the curvature penalty is quadratic, so the penalty wins once $\eta$ is large enough. On the example ($1/c = 0.5$), from $a_0=0$ with $L(a_0)=19$: $\eta=0.1$ gives $L(a_1) = 7.48$, while $\eta=0.6$ gives $a_1 = 7.2$ and $L(a_1) = 36.28$ (Table~\ref{tab:onestep}, Figure~\ref{fig:smalllarge}).
-
-\begin{table}[htbp]
-  \centering
-  \caption{One step from $a_0 = 0$ on $L(a) = 2(a-3)^2 + 1$, where $L(a_0) = 19$ and $L'(a_0) = -12$. The tangent-line prediction becomes negative for $\eta \ge 0.2$, which is impossible because $L\ge1$.}
-  \label{tab:onestep}
-  \small
-  \begin{tabular}{rrrrrl}
-    \toprule
-    $\eta$ & $a_1$ & $L(a_1)$ & tangent prediction & exact change & loss \\
-    \midrule
-    0.10 & 1.20 & 7.48  & 4.60     & $-11.52$ & decreases \\
-    0.20 & 2.40 & 1.72  & $-9.80$  & $-17.28$ & decreases \\
-    0.25 & 3.00 & 1.00  & $-17.00$ & $-18.00$ & decreases (lands on $a_*$) \\
-    0.40 & 4.80 & 7.48  & $-38.60$ & $-11.52$ & decreases (overshoots $a_*$) \\
-    0.50 & 6.00 & 19.00 & $-53.00$ & $0$      & unchanged \\
-    0.60 & 7.20 & 36.28 & $-67.40$ & $+17.28$ & \textbf{increases} \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+for some $\xi$ between $a_n$ and $a_{n+1}$. The gain is linear in $\eta$ and the curvature penalty is quadratic, so the penalty wins once $\eta$ is large enough. On the example ($1/c = 0.5$), from $a_0=0$ with $L(a_0)=19$: $\eta=0.1$ gives $L(a_1) = 7.48$, while $\eta=0.6$ gives $a_1 = 7.2$ and $L(a_1) = 36.28$ (Figure~\ref{fig:smalllarge}).
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{quadratic_small_vs_large_step.png}
+  \includegraphics[width=0.85\linewidth]{quadratic_small_vs_large_step.png}
   \caption{Left: a small step ($\eta = 0.1$) and a large step ($\eta = 0.6$) from $a_0 = 0$, both in the downhill direction. Right: loss after one step against $\eta$; it exceeds the starting loss exactly when $\eta > 1/c$.}
   \label{fig:smalllarge}
 \end{figure}
@@ -152,7 +120,7 @@ for some $\xi$ between $a_n$ and $a_{n+1}$. The gain is linear in $\eta$ and the
 \[
   \text{gradient descent converges} \iff 0 < \eta < \frac1c .
 \]
-The sign of $r$ decides whether $a_n$ stays on one side of $a_*$ or alternates (Table~\ref{tab:classify}). Because $r$ depends only on the product $c\eta$, the same classification holds for every valley; a steeper valley (larger $c$) only moves the thresholds to smaller $\eta$ (Figure~\ref{fig:rmap}).
+The sign of $r$ decides whether $a_n$ stays on one side of $a_*$ or alternates (Table~\ref{tab:classify}). Because $r$ depends only on the product $c\eta$, the same classification holds for every valley; a steeper valley (larger $c$) only moves the thresholds to smaller $\eta$.
 
 \begin{table}[htbp]
   \centering
@@ -172,27 +140,13 @@ The sign of $r$ decides whether $a_n$ stays on one side of $a_*$ or alternates (
   \end{tabular}
 \end{table}
 
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.8\linewidth]{quadratic_r_vs_eta.png}
-  \caption{Error factor $r = 1 - 2c\eta$ against $c\eta$, valid for every valley $c(a-a_*)^2+d$. Gradient descent converges in the band $|r|<1$, i.e.\ $c\eta<1$.}
-  \label{fig:rmap}
-\end{figure}
-
-\paragraph{Graphical illustration.} Runs on the example valley from $a_0=0$ confirm the analysis: the measured ratio $e_{n+1}/e_n$ equals $1-2c\eta$ at every step, and the five regimes appear at the predicted learning rates (Figures~\ref{fig:zigzag} and~\ref{fig:error}). On a logarithmic scale $|e_n| = |r|^n|e_0|$ is a straight line, so convergence is geometric. Speed depends on $|r|$, not on the size of $\eta$: the number of steps to reach $|e_n|<10^{-4}$ is 124, 21, 1, 21 and 47 for $\eta = 0.02,\ 0.1,\ 0.25,\ 0.4,\ 0.45$, and convergence never happens for $\eta\ge0.5$. Bigger steps are not always faster.
+\paragraph{Graphical illustration.} Runs on the example valley from $a_0=0$ confirm the analysis: the measured ratio $e_{n+1}/e_n$ equals $1-2c\eta$ at every step, and the five regimes appear at the predicted learning rates (Figure~\ref{fig:zigzag}). On a logarithmic scale $|e_n| = |r|^n|e_0|$ is a straight line, so convergence is geometric. Speed depends on $|r|$, not on the size of $\eta$: the number of steps to reach $|e_n|<10^{-4}$ is 124, 21, 1, 21 and 47 for $\eta = 0.02,\ 0.1,\ 0.25,\ 0.4,\ 0.45$, and convergence never happens for $\eta\ge0.5$. Bigger steps are not always faster.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{quadratic_zigzag.png}
+  \includegraphics[width=0.85\linewidth]{quadratic_zigzag.png}
   \caption{Path of $a_n$ on $L(a) = 2(a-3)^2+1$ for six learning rates. Blue: converges to $a_*$; red: does not.}
   \label{fig:zigzag}
-\end{figure}
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=\linewidth]{quadratic_error_vs_step.png}
-  \caption{$|e_n|$ against $n$ on the example valley, on an ordinary and a logarithmic scale. Dots: gradient descent; dashed: $|r|^n|e_0|$.}
-  \label{fig:error}
 \end{figure}
 
 % ---------------------------------------------------------------------
@@ -206,36 +160,11 @@ At an interior minimum of a differentiable $L$, $L'(a_*)=0$. Solving this equati
 \[
   L(a) = a^2 + e^{a}, \qquad L'(a) = 2a + e^{a}, \qquad L''(a) = 2 + e^{a} > 0 .
 \]
-$L$ is strictly convex, so it has exactly one minimum. But $2a+e^a = 0$ cannot be solved with elementary functions; its solution $a_* = -W(\tfrac12) \approx -0.3517$ uses the Lambert $W$ function~\cite{corless1996}, which itself must be evaluated numerically. Gradient descent from $a_0=1$ with $\eta=0.1$ reaches $a_* = -0.35173371$ (8 decimals) in 77 steps (Figure~\ref{fig:noformula}).
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=\linewidth]{theory_no_closed_form.png}
-  \caption{$L(a) = a^2 + e^a$. Left: gradient descent from $a_0 = 1$, $\eta = 0.1$. Right: $L'(a) = 2a + e^a$ has a single root, with no closed form in elementary functions.}
-  \label{fig:noformula}
-\end{figure}
+$L$ is strictly convex, so it has exactly one minimum. But $2a+e^a = 0$ cannot be solved with elementary functions; its solution $a_* = -W(\tfrac12) \approx -0.3517$ uses the Lambert $W$ function~\cite{corless1996}, which itself must be evaluated numerically. Gradient descent from $a_0=1$ with $\eta=0.1$ reaches $a_* = -0.35173371$ (8 decimals) in 77 steps.
 
 \paragraph{Section~\ref{sec:lr} still applies locally.} Near $a_*$, Taylor's theorem gives $L(a) \approx \tfrac12 L''(a_*)(a-a_*)^2 + L(a_*)$, a valley with $c_{\mathrm{loc}} = L''(a_*)/2$. The error ratio therefore tends to $1-L''(a_*)\eta$, and the \textbf{local threshold} is $\eta < 2/L''(a_*)$. For $a^2+e^a$: $L''(a_*) = 2.70$, predicted ratio $0.730$, measured $0.732$, local threshold $0.740$. Away from the minimum the curvature changes, so no single threshold holds everywhere.
 
-\paragraph{Why iteration is useful.} Machine-learning models have thousands to billions of parameters, and the system ``all partial derivatives $=0$'' almost never has a closed form. Each gradient step only needs derivatives at the current point, which are cheap to evaluate, so the method scales from one parameter to very many~\cite{goodfellow2016}. Table~\ref{tab:summary} summarises the comparison.
-
-\begin{table}[htbp]
-  \centering
-  \caption{Solving $L'(a) = 0$ directly versus gradient descent.}
-  \label{tab:summary}
-  \small
-  \begin{tabular}{p{2.8cm} p{4.8cm} p{6.6cm}}
-    \toprule
-    & Solve $L'(a) = 0$ directly & Gradient descent \\
-    \midrule
-    What it needs     & an algebraic solution of $L'(a) = 0$ & only the value of $L'$ at the current point \\
-    $c(a-a_*)^2 + d$  & $a = a_*$, one line & converges iff $\eta < 1/c$; many steps \\
-    $a^2 + e^a$       & no elementary closed form & $a_* \approx -0.3517$ in 77 steps \\
-    Answer            & exact & approximate, to any tolerance \\
-    Drawbacks         & rarely available & choice of $\eta$, starting value and stopping rule; can stop at a poor local minimum (Section~\ref{sec:limits}) or where $L'$ is merely small (Section~\ref{sec:expgd}) \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+\paragraph{Why iteration is useful.} Machine-learning models have thousands to billions of parameters, and the system ``all partial derivatives $=0$'' almost never has a closed form. Each gradient step only needs derivatives at the current point, which are cheap to evaluate, so the method scales from one parameter to very many~\cite{goodfellow2016}. The price is the choice of $\eta$, a starting value and a stopping rule, and the risk of stopping at a poor local minimum (Section~\ref{sec:limits}) or where $L'$ is merely small (Section~\ref{sec:expgd}).
 
 % ---------------------------------------------------------------------
 \subsection{A limitation: two local minima}\label{sec:limits}
@@ -291,7 +220,7 @@ Choosing $k=12$ gives integer coefficients. Imposing $L(-2)=0$ gives $48-32-48+C
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{local_minima_landscape.png}
+  \includegraphics[width=0.85\linewidth]{local_minima_landscape.png}
   \caption{Left: $L(a)=3a^4+4a^3-12a^2+32$ with its critical points. Right: $L'(a)$; shading shows the direction of the step.}
   \label{fig:lm-landscape}
 \end{figure}
@@ -300,12 +229,12 @@ Choosing $k=12$ gives integer coefficients. Imposing $L(-2)=0$ gives $48-32-48+C
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{local_minima_two_starts.png}
+  \includegraphics[width=0.85\linewidth]{local_minima_two_starts.png}
   \caption{Gradient descent with $\eta = 0.005$ from four starting values. Left: paths on the loss curve. Right: loss against iteration; two runs level off at the worse value 27.}
   \label{fig:lm-two}
 \end{figure}
 
-The sign table alone does not guarantee where a run ends, because a finite step can jump over a critical point. We therefore ran gradient descent from 601 starting values in $[-3,3]$ for several learning rates (Table~\ref{tab:lm-basins}, Figure~\ref{fig:lm-basins}).
+The sign table alone does not guarantee where a run ends, because a finite step can jump over a critical point. We therefore ran gradient descent from 601 starting values in $[-3,3]$ for several learning rates (Table~\ref{tab:lm-basins}).
 \begin{itemize}
   \item For $\eta=0.005$ the outcome is decided by the sign of $a_0$, exactly as Table~\ref{tab:derivative-signs} predicts.
   \item For $\eta = 0.01$ and $0.02$, starts far to the right, where the slope is steep, jump over $a=0$ in the first step and reach the global minimum.
@@ -330,13 +259,6 @@ The sign table alone does not guarantee where a run ends, because a finite step 
   \end{tabular}
 \end{table}
 
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=\linewidth]{local_minima_basins.png}
-  \caption{Where gradient descent ends, by starting value $a_0$ (horizontal) and learning rate (rows).}
-  \label{fig:lm-basins}
-\end{figure}
-
 \paragraph{Why gradient descent stays at a local minimum.} If $L'(a_n)=0$, the update gives $a_{n+1} = a_n - \eta\cdot0 = a_n$: every critical point, including a poor local minimum, is a \textbf{fixed point}. Gradient descent only uses the slope at the current point, so it has no information about the lower valley elsewhere. Moreover, near a critical point $p$ the tangent-line approximation $L'(a)\approx L''(p)(a-p)$ gives
 \[
   e_{n+1} \approx \bigl(1-\eta L''(p)\bigr)\,e_n, \qquad e_n = a_n - p,
@@ -351,21 +273,22 @@ the relation of Section~\ref{sec:lr} with $2c$ replaced by $L''(p)$.
 \[
   P(\text{success}) = 1-(1-p)^k .
 \]
-With $\eta=0.01$ and starts uniform in $[-3,3]$, $p\approx0.541$ (Table~\ref{tab:lm-basins}); three starts give $P\approx0.90$ and five give $P\approx0.98$. A simulation with 300 repetitions per $k$ agrees with the formula (Figure~\ref{fig:lm-restart}). The method has two limits: each restart costs a full run, and in many dimensions the share $p$ of good starts can be tiny; and it only helps if the learning rate lets the global minimum attract at all. With $\eta=0.05$, $p\approx0.002$, and even 10 restarts succeed with probability $0.017$.
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.7\linewidth]{local_minima_random_restart.png}
-  \caption{Probability that the best of $k$ random restarts reaches $a=-2$ ($\eta=0.01$): formula $1-(1-p)^k$ and simulation.}
-  \label{fig:lm-restart}
-\end{figure}
+With $\eta=0.01$ and starts uniform in $[-3,3]$, $p\approx0.541$ (Table~\ref{tab:lm-basins}); three starts give $P\approx0.90$ and five give $P\approx0.98$. A simulation with 300 repetitions per $k$ agrees with the formula. The method has two limits: each restart costs a full run, and in many dimensions the share $p$ of good starts can be tiny; and it only helps if the learning rate lets the global minimum attract at all. With $\eta=0.05$, $p\approx0.002$, and even 10 restarts succeed with probability $0.017$.
 
 \paragraph{When is a local minimum good enough?} In one dimension we can draw the whole curve and compare the minima. In machine learning, with millions of parameters, the global minimum is usually not sought. For large neural networks, theory and experiments suggest that most local minima have a loss close to the global one, so a local minimum is often sufficient in practice~\cite{choromanska2015,goodfellow2016}. In our application the issue does not arise: the linear loss is a parabola with a single minimum, and a scan of the exponential loss on $[-20,0.3]$ finds only one sign change of $L'$. Its difficulties are of a different kind (Section~\ref{sec:expgd}).
 
 % =====================================================================
 % COMPONENT 2
 % =====================================================================
-\section{Component 2: Application to caffeine}\label{sec:app}
+\section{Application: how long does coffee stay in your body?}\label{sec:app}
+
+We ask two questions: how much more caffeine does a bigger cup contain, and how long does caffeine stay in the body, so what is the latest time to drink coffee and still fall asleep? Each answer comes from a model with \textbf{one} adjustable parameter $a$, learned from data by gradient descent, and the two models are chained together:
+\[
+  \text{cup volume } x \xrightarrow{\ \text{linear model}\ } D = a_{\mathrm{lin}}\,x\ \text{(mg)}
+  \xrightarrow{\ \text{exponential model}\ } D\,e^{a t} \overset{?}{<} N .
+\]
+
+\paragraph{Data, code and figures.} All data are published measurements; \textbf{no simulated data} are used. The test functions in Section~\ref{sec:math} are constructed by us and are not data. Gradient descent is our own code (\path{src/gd.py}); the loss functions and their hand-derived derivatives are in \path{src/models.py}; every number in this report is produced by the notebooks \path{notebooks/01_core_math.ipynb} to \path{04_exp_fit.ipynb}, and every figure was made by us with these notebooks. Data sources and processing steps are listed in \path{data/README.md}.
 
 \subsection{Application, data and assumptions}\label{sec:data}
 
@@ -403,12 +326,12 @@ With $\eta=0.01$ and starts uniform in $[-3,3]$, $p\approx0.541$ (Table~\ref{tab
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.85\linewidth]{exp_healy_profile.png}
+  \includegraphics[width=0.7\linewidth]{exp_healy_profile.png}
   \caption{Plasma caffeine after a 200\,mg oral dose~\cite{healy1991}. The shaded absorption phase is not fitted; the star marks $A$.}
   \label{fig:healy}
 \end{figure}
 
-\paragraph{Linking the two models.} The caffeine in a cup, $D = a_{\mathrm{lin}}\,x$, is the starting amount of the elimination curve. Concentration and amount in the body decay at the same rate $a$, so for the bedtime question we work with the amount in mg, which matches the units of the linear model. This uses the fact that oral caffeine is almost completely absorbed~\cite{blanchard1983}.
+\paragraph{Linking the two models.} The caffeine in a cup, $D = a_{\mathrm{lin}}\,x$, is the starting amount of the elimination curve. Concentration and amount in the body decay at the same rate $a$, so for the bedtime question we work with the amount in mg, which matches the units of the linear model. This uses the fact that oral caffeine is almost completely absorbed~\cite{blanchard1983}. We further \textbf{assume} that the whole dose $D$ is in the body at the peak, i.e.\ we neglect the elimination during the 0.75\,h of absorption (at most about $1-e^{0.75a}\approx10\%$ of the dose, and less in reality because the dose enters gradually). This makes our waiting times slightly too long, so they err on the safe side.
 
 % ---------------------------------------------------------------------
 \subsection{Loss functions and their derivatives}\label{sec:loss}
@@ -487,7 +410,7 @@ With the same $\eta=0.01$, gradient descent now converges to $55.3364$\,mg per 1
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{linear_theory_zigzag.png}
+  \includegraphics[width=0.85\linewidth]{linear_theory_zigzag.png}
   \caption{Linear model ($x$ in 100\,ml): path of $a_n$ from $a_0 = 30$ for six learning rates (blue: converges to $a_* = 55.34$\,mg per 100\,ml).}
   \label{fig:coffeezigzag}
 \end{figure}
@@ -496,7 +419,7 @@ With the same $\eta=0.01$, gradient descent now converges to $55.3364$\,mg per 1
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.75\linewidth]{linear_starting_values.png}
+  \includegraphics[width=0.6\linewidth]{linear_starting_values.png}
   \caption{Linear model: excess loss $L(a_n)-L(a_*)$ against iteration for five starting values ($\eta = 0.25/c$, $x$ in ml).}
   \label{fig:linstart}
 \end{figure}
@@ -505,7 +428,7 @@ With the same $\eta=0.01$, gradient descent now converges to $55.3364$\,mg per 1
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{linear_fit.png}
+  \includegraphics[width=0.85\linewidth]{linear_fit.png}
   \caption{Fitted line $C = 0.553\,x$ with the USDA value 0.40\,mg/ml for generic brewed coffee (dashed)~\cite{usda}, and residuals.}
   \label{fig:linfit}
 \end{figure}
@@ -517,7 +440,7 @@ With the same $\eta=0.01$, gradient descent now converges to $55.3364$\,mg per 1
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{exp_loss_shape_and_gd.png}
+  \includegraphics[width=0.85\linewidth]{exp_loss_shape_and_gd.png}
   \caption{Exponential loss: a steep wall for $a > 0$, a flat plateau for $a \ll 0$, and a gradient-descent path to $a_*$.}
   \label{fig:exp}
 \end{figure}
@@ -544,7 +467,7 @@ With the same $\eta=0.01$, gradient descent now converges to $55.3364$\,mg per 1
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{exp_lr_regimes.png}
+  \includegraphics[width=0.85\linewidth]{exp_lr_regimes.png}
   \caption{Exponential model: path of $a_n$ and excess loss against iteration for five learning rates.}
   \label{fig:explr}
 \end{figure}
@@ -578,25 +501,18 @@ With the same $\eta=0.01$, gradient descent now converges to $55.3364$\,mg per 1
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.75\linewidth]{exp_starting_values.png}
+  \includegraphics[width=0.6\linewidth]{exp_starting_values.png}
   \caption{Exponential model: excess loss against iteration for several starting values ($\eta = 0.5/c_{\mathrm{loc}}$).}
   \label{fig:expstart}
 \end{figure}
 
-\paragraph{Fit.} From $a_0=-0.13$, gradient descent needs only 4 steps to reach $a = -0.14337$\,h$^{-1}$. The mean squared error is $0.0062$\,(mg/L)$^2$, a typical error of about $0.079$\,mg/L (Figures~\ref{fig:expfit} and~\ref{fig:expres}). The residuals show a pattern: the data drop faster than the model just after the peak and more slowly in the tail, so a single exponential is an approximation.
+\paragraph{Fit.} From $a_0=-0.13$, gradient descent needs only 4 steps to reach $a = -0.14337$\,h$^{-1}$. The mean squared error is $0.0062$\,(mg/L)$^2$, a typical error of about $0.079$\,mg/L (Figure~\ref{fig:expfit}). The residuals show a pattern: the data drop faster than the model just after the peak and more slowly in the tail, so a single exponential is an approximation.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{exp_fit.png}
+  \includegraphics[width=0.85\linewidth]{exp_fit.png}
   \caption{Gradient-descent fit $y = 4.13\,e^{-0.143t}$ against the data, on a linear and a logarithmic scale. The dashed line is a log-linear fit, shown only for comparison.}
   \label{fig:expfit}
-\end{figure}
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.75\linewidth]{exp_residuals.png}
-  \caption{Residuals $y_i - 4.13\,e^{a t_i}$ of the exponential fit.}
-  \label{fig:expres}
 \end{figure}
 
 \paragraph{Why not fit a line to $\log y$?} A straight line through $\log(y/A)$ gives $a = -0.1335$\,h$^{-1}$ (half-life 5.19\,h). It minimises a \emph{different} loss, the squared errors in $\log y$, which gives much more weight to the small late concentrations. We report it only for comparison; our method uses squared errors in the original $y$.
@@ -648,7 +564,7 @@ By construction, a 107\,mg coffee then needs exactly 8.8\,h. Table~\ref{tab:bed}
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.85\linewidth]{exp_bedtime.png}
+  \includegraphics[width=0.7\linewidth]{exp_bedtime.png}
   \caption{Caffeine in the body after one cup of each size, with the assumed threshold $N$. Before the peak the amount is drawn as a straight ramp, for illustration only.}
   \label{fig:bed}
 \end{figure}
@@ -697,38 +613,74 @@ By construction, a 107\,mg coffee then needs exactly 8.8\,h. Table~\ref{tab:bed}
 In the linear model the theory of Section~\ref{sec:lr} predicts the behaviour of gradient descent exactly, and the best parameter can be found directly; the main trap is the scale of the data. In the exponential model the best parameter cannot be found directly, the same theory holds only near the minimum, and a sensible starting value and a check of the final loss matter more than the learning rate (Table~\ref{tab:models}). Neither loss has the two-minima problem of Section~\ref{sec:limits}.
 
 % ---------------------------------------------------------------------
-\subsection{Limitations}\label{sec:applimits}
+\subsection{Interactive demo}\label{sec:demo}
 
+% TODO (M5): confirm that GitHub Pages is enabled for this repository (Settings -> Pages -> deploy from branch main, folder /), or replace the URL below with wherever the demo is hosted. The same URL goes into the poster's QR code.
+An interactive browser demo, with no installation needed, is available at
+\begin{center}
+  \url{https://hangle02.github.io/MATH101-TEAM8/demo/}
+\end{center}
+(source: \path{demo/index.html}). It lets the reader run gradient descent on both models of this section with their own $a_0$ and $\eta$ (set as a multiple of $1/c$). Each step shows the tangent of slope $L'(a_n)$ on the loss, the step taken, the fitted curve over the data and the loss per iteration, and names the outcome: convergence, zigzag, bouncing, divergence, or getting stuck on the flat part of the exponential loss (start $a_0 = 0.05$). A second part uses the fitted values ($a = 0.553$\,mg/ml and $a = -0.1434$\,h$^{-1}$) to turn a cup size, drinking time and bedtime into the caffeine curve, the time it falls below $N$, and the latest coffee for that bedtime.
+
+% =====================================================================
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{Summary.} Gradient descent steps against the slope $L'(a)$, which always points downhill. On a quadratic valley each step multiplies the error by $1-2c\eta$, so the learning rate alone decides whether, and how, the method converges: monotonically, in one step, or while oscillating, if and only if $0<\eta<1/c$. The process fails when the learning rate is too large (overshoot, divergence), when a non-convex loss has a worse local minimum that captures the iterate (every critical point is a fixed point and a minimum is a stable one), and when a small gradient on a flat plateau is mistaken for a minimum. On real data, gradient descent recovers $a = 0.553$\,mg/ml for the linear model, matching the closed form, and $a = -0.143$\,h$^{-1}$ for the exponential model, a half-life of 4.83\,h, matching the published value. Under our assumptions a Tall Starbucks coffee needs about 13\,h to fall below the threshold, but this answer depends strongly on the threshold and on the person's half-life.
+
+\subsection{Strengths}\label{sec:strengths}
+\begin{itemize}
+  \item \textbf{Theory predicts the experiments.} Every learning-rate regime of Section~\ref{sec:lr} was predicted before running the code and then observed, on the test valley and on the real coffee data, with the measured error ratio equal to $1-2c\eta$ to four decimals.
+  \item \textbf{Verified derivatives and code.} The hand-derived $L'(a)$ were checked against finite differences and automated tests, the linear result against the closed form, and the exponential result against several starting values and one independent \texttt{scipy.optimize} run.
+  \item \textbf{Agreement with an independent value.} The fitted half-life of 4.83\,h agrees with the value published by the authors of the same study ($4.8\pm1.1$\,h), which they obtained by a different method.
+  \item \textbf{Honest about failure.} The report shows not only successful runs but also divergence, a worse local minimum, and a false convergence, and explains each with calculus.
+  \item \textbf{Transparent assumptions.} The choice of $A$, the line through the origin and the sleep threshold $N$ are stated and justified, and the sensitivity of the final answer to $A$, $N$ and the half-life is quantified.
+\end{itemize}
+
+\subsection{Limitations}\label{sec:applimits}
 \begin{itemize}
   \item \textbf{Small linear dataset.} Only 4 points from one chain and one drink; caffeine comes from the UK guide and volumes from the Australian page. The ratio mg/ml is not constant (0.538--0.593).
   \item \textbf{A mean curve, not one person.} Healy 1991 is the average of 16 men after repeated daily doses, digitised from a figure.
-  \item \textbf{One exponential is an approximation.} The residuals show a systematic pattern, and the absorption phase is excluded.
+  \item \textbf{One exponential is an approximation.} The residuals show a systematic pattern, the absorption phase is excluded, and $A$ is fixed at a single measured value rather than learned.
   \item \textbf{Individual variation.} Half-lives ranged from 2.7 to 9.9\,h among 10 healthy men~\cite{blanchard1983}; the mean was 3.5\,h in smokers and 6.0\,h in non-smokers~\cite{parsons1978}; DrugBank reports 15\,h or more in late pregnancy~\cite{pubchem}; and one small study found the half-life rose from 4.0 to 9.0\,h after one cycle of an oral contraceptive~\cite{meyer1988}.
   \item \textbf{The sleep threshold $N$ is an assumption} derived from Gardiner et al.~\cite{gardiner2023}, not a measured value.
+  \item \textbf{Fixed learning rate and a simple stopping rule.} Our gradient descent uses one constant $\eta$ and stops on a small $|L'|$, which is exactly what fails on the wall and the plateau of the exponential loss.
 \end{itemize}
 This is a mathematics exercise, not medical advice.
 
-% =====================================================================
-\section{Conclusion}\label{sec:conclusion}
-
+\subsection{Possible extensions}\label{sec:extensions}
 \begin{itemize}
-  \item \textbf{How derivatives improve a prediction.} Gradient descent steps against the slope $L'(a)$, which always points downhill. On a quadratic valley each step multiplies the error by $1-2c\eta$, so the learning rate alone decides whether, and how, the method converges: monotonically, in one step, or while oscillating, if and only if $0<\eta<1/c$.
-  \item \textbf{When the process fails.} A learning rate that is too large overshoots or diverges. On a non-convex loss, gradient descent can be captured by a worse local minimum, because every critical point is a fixed point and a minimum is a stable one; random restarts reduce the risk at extra cost. A small gradient on a flat plateau can be mistaken for a minimum.
-  \item \textbf{On real data.} Gradient descent recovers $a = 0.553$\,mg/ml for the linear model, matching the closed form, and $a = -0.143$\,h$^{-1}$ for the exponential model, a half-life of 4.83\,h, matching the published value. When the loss is a parabola, the theory predicts every run; when it is not, the theory holds only locally and the starting value matters as much as the learning rate.
-  \item \textbf{The coffee question.} Under our assumptions a Tall Starbucks coffee needs about 13\,h to fall below the threshold, but the answer depends strongly on the threshold and on the person's half-life, which is itself a result worth stating.
+  \item \textbf{Learn $A$ and $a$ together.} With two parameters the loss becomes a surface, the derivative becomes a gradient vector of two partial derivatives, and the same update rule applies to both at once. This is how gradient descent is used in machine learning.
+  \item \textbf{Model the absorption phase.} A model that both rises and falls (absorption followed by elimination) would use all data points, including the first 0.75\,h.
+  \item \textbf{Several cups a day.} Because elimination is first-order, the caffeine from cups taken at times $t_1, t_2, \dots$ simply adds up, $D_1 e^{a(t-t_1)} + D_2 e^{a(t-t_2)} + \cdots$, so the bedtime question can be answered for a whole day of drinking.
+  \item \textbf{Individual data.} PK-DB also contains individual curves; fitting each person separately would show the spread of half-lives directly instead of quoting it from the literature.
+  \item \textbf{Smarter steps.} A learning rate that shrinks when the loss increases (backtracking), or a stopping rule that also checks the change in the loss, would avoid the divergence and the false convergence seen on the exponential loss.
+  \item \textbf{More drinks.} Espresso-based drinks could be modelled by the number of shots rather than the volume, and data from other chains would test whether 0.55\,mg/ml is typical.
 \end{itemize}
 
 % =====================================================================
-\section*{Interactive demo}
+\section*{Acknowledgements}
+\addcontentsline{toc}{section}{Acknowledgements}
 
-A browser demo (\path{demo/index.html}, no installation needed) lets the reader run gradient descent on both models of Section~2 with their own $a_0$ and $\eta$ (set as a multiple of $1/c$). Each step shows the tangent of slope $L'(a_n)$ on the loss, the step taken, the fitted curve over the data and the loss per iteration, and names the outcome: convergence, zigzag, bouncing, divergence, or getting stuck on the flat part of the exponential loss (start $a_0 = 0.05$). A second part uses the fitted values ($a = 0.553$\,mg/ml and $a = -0.1434$\,/h) to turn a cup size, drinking time and bedtime into the caffeine curve, the time it falls below $N$, and the latest coffee for that bedtime.
+We thank Professor Tung for enthusiastic guidance and feedback throughout the project.
 
-\section*{Statement on tools and contributions}
+\textbf{Use of AI.} We used Claude (Anthropic) to check derivations, debug plotting code, build the interactive demo, and draft and edit parts of the text. All mathematics, numbers, code and text were checked by the team, and the team takes full responsibility for the content.
 
-% TODO (whole team): complete before submission.
-\textbf{To be completed by the team:} who wrote which part (roles M1--M5 in \path{docs/Project2_Task_Assignment.md}) and a declaration of any AI assistance, following the course policy. Software: Python with NumPy, pandas and Matplotlib; SciPy was used for one cross-check only. No code was adapted from other sources.
+\textbf{Software.} Python with NumPy, pandas and Matplotlib; SciPy was used for one cross-check only. No code was adapted from other sources.
+
+\section*{Author contributions}
+\addcontentsline{toc}{section}{Author contributions}
+
+\begin{itemize}
+  \item \textbf{Ta Thi Thao - 240162} (core math): Sections~\ref{sec:geo}--\ref{sec:compare}, notebook \path{01_core_math.ipynb}.
+  \item \textbf{Vo Thai Thao Nhi - 220252} (advanced math and research): Section~\ref{sec:limits}, notebook \path{02_local_minima.ipynb}.
+  \item \textbf{Le Thu Hang - 240116} (data and interpretation): data collection and \path{data/README.md},pharmacology background in Section~\ref{sec:data}, Sections~\ref{sec:data} and~\ref{sec:interpret}.
+  \item \textbf{Nguyen Ngoc Anh Thu - 240065} (code and experiments): \path{src/gd.py}, \path{src/models.py}, tests, notebooks \path{03_linear_fit.ipynb} and \path{04_exp_fit.ipynb}, Sections~\ref{sec:loss}--\ref{sec:expgd}.
+  \item \textbf{Nguyen Thi Hai An - 240032} (presentation and integration): interactive demo, poster, Section~\ref{sec:comparemodels}, report assembly and editing.
+\end{itemize}
+All authors reviewed the final report.
 
 % =====================================================================
+{\small
 \begin{thebibliography}{99}
 
 % ---- Gradient descent and calculus ----
@@ -814,5 +766,6 @@ National Center for Biotechnology Information.
 \newblock \url{https://pubchem.ncbi.nlm.nih.gov/compound/2519}.
 
 \end{thebibliography}
+}
 
 \end{document}
