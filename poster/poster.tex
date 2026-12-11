@@ -1,6 +1,6 @@
 % Math 101 Team 8, Project 2 poster. 80 cm x 120 cm, portrait.
 % Build: cd poster && tectonic poster.tex
-\documentclass[25pt, a0paper, portrait, margin=0mm, innermargin=28mm, blockverticalspace=13mm, colspace=22mm, subcolspace=0mm, titletotopverticalspace=24mm, titletoblockverticalspace=20mm]{tikzposter}
+\documentclass[25pt, a0paper, portrait, margin=0mm, innermargin=28mm, blockverticalspace=11mm, colspace=22mm, subcolspace=0mm, titletotopverticalspace=24mm, titletoblockverticalspace=20mm]{tikzposter}
 \geometry{paperwidth=80cm, paperheight=120cm}
 
 \usepackage[T1]{fontenc}
@@ -11,6 +11,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{enumitem}
+\usepackage{qrcode}
 \graphicspath{{../figures/}}
 \setlist{leftmargin=1.1em, itemsep=6pt, topsep=6pt}
 \setlength{\tabcolsep}{16pt}
@@ -45,7 +46,7 @@
 \usecolorstyle{coffeestyle}
 \usebackgroundstyle{Default}
 \usetitlestyle[roundedcorners=0, linewidth=0pt]{Empty}
-\useblockstyle[roundedcorners=0, linewidth=0pt, titleleft, titleinnersep=10mm, bodyinnersep=12mm, bodyverticalshift=-14mm]{Default}
+\useblockstyle[roundedcorners=0, linewidth=0pt, titleleft, titleinnersep=10mm, bodyinnersep=10mm, bodyverticalshift=-14mm]{Default}
 \usenotestyle{Default}
 \tikzposterlatexaffectionproofoff
 \settitle{%
@@ -54,7 +55,7 @@
   \vspace{1.2cm}
   {\fontsize{66}{76}\selectfont A 15:00 coffee, a sleepless night, and a computer that learns why\par}
   \vspace{1.2cm}
-  {\LARGE MATH101: CALCULUS \quad$|$\quad Project 2: Gradient descent \quad$|$\quad Team 8: \textcolor{crema}{[member names]}\par}
+  {\LARGE MATH101: CALCULUS \quad$|$\quad Project 2: Gradient descent \quad$|$\quad Team 8\par\vspace{0.5cm}\textcolor{crema}{Ta Thi Thao \quad Vo Thai Thao Nhi \quad Le Thu Hang \quad Nguyen Ngoc Anh Thu \quad Nguyen Thi Hai An}\par}
 }
 
 \newcommand{\sub}[1]{\par\medskip{\Large\bfseries\color{coffee}#1}\par\smallskip}
@@ -65,7 +66,7 @@
 \newcommand{\pfig}[2][0.8\linewidth]{\par\medskip{\centering\includegraphics[width=#1]{#2}\par}}
 \begin{document}
 % body text one step larger than the class default (fewer figures, more room)
-\makeatletter\renewcommand\normalsize{\@setfontsize\normalsize{30}{37}}\renewcommand\large{\@setfontsize\large{33}{41}}\makeatother\normalsize
+\makeatletter\renewcommand\normalsize{\@setfontsize\normalsize{28}{34}}\renewcommand\large{\@setfontsize\large{31}{38}}\makeatother\normalsize
 \maketitle
 
 \begin{columns}
@@ -74,7 +75,7 @@
 \column{0.5}
 
 \block{\btitle{1\quad It is 15:00. One more coffee?}}{
-  Office workers after lunch, drivers before a night shift, parents after a short night, students before an exam: coffee gets many of us through the afternoon, and keeps some of us awake at night.
+  Coffee gets many of us through the afternoon, and keeps some of us awake at night.
   \takeaway{\LARGE You order a Tall brewed coffee at 15:00 and want to sleep at 23:00. Will the coffee still be in your way?}
   To answer, we need two numbers that nobody prints on the cup.
 }
@@ -83,12 +84,9 @@
   \sub{How much caffeine is in my cup?}
   $C = a_{\mathrm{lin}}\,x$, with $x$ the volume (ml); a line through the origin, since no coffee means no caffeine. Data: 4 sizes of Starbucks UK brewed coffee.
   \sub{How fast does my body remove it?}
-  After the peak, the level falls by the same fraction every hour: $y = A\,e^{a_{\mathrm{exp}} t}$, $t$ in hours after the peak. Data: blood levels of 16 healthy men after 200\,mg of caffeine (Healy et al.\ 1991, digitised in PK-DB, Grzegorzewski et al.\ 2021); $A = 4.13$\,mg/L is the measured peak.
+  After the peak, the level falls by the same fraction every hour: $y = A\,e^{a_{\mathrm{exp}} t}$ ($t$ in hours after the peak). Data: blood levels of 16 healthy men after 200\,mg (Healy et al.\ 1991, via PK-DB); $A = 4.13$\,mg/L is the measured peak.
   \par\medskip
-  Each model has \textbf{one} unknown number; together they give the answer:
-  \[
-    \text{cup } x \;\longrightarrow\; D = a_{\mathrm{lin}}\,x \;\longrightarrow\; \text{caffeine left at bedtime} \overset{?}{<} N
-  \]
+  Each model has \textbf{one} unknown number; chained: \ cup $x \to D = a_{\mathrm{lin}}x \to$ left at bedtime $\overset{?}{<} N$.
 }
 
 \block{\btitle{3\quad Let the computer learn $a$}}{
@@ -101,6 +99,14 @@
     a_{n+1} = a_n - \eta\, L'(a_n).
   \]
   If the loss is a parabola $L(a) = c\,(a-a_*)^2 + d$, each step multiplies the error by $1-2c\eta$, so the method \key{converges if and only if $0 < \eta < 1/c$}. The cup loss is exactly such a parabola, with $c = \frac1m\sum x_i^2$.
+  \par\medskip\noindent\begin{minipage}[c]{0.52\linewidth}
+  \includegraphics[width=\linewidth]{poster_learning_rate.png}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.45\linewidth}
+  On the cup data ($x$ in 100\,ml: $c = 18.86$, $1/c = 0.053$) the three behaviours appear \key{exactly as $1-2c\eta$ predicts}.
+  \sub{Why not just solve $L'(a) = 0$?}
+  For the cup we can: $a_* = \sum x_i y_i / \sum x_i^2$, the same value. For the body, $L'(a) = 0$ has \key{no formula}, so stepping downhill is the only way.
+  \end{minipage}
 }
 
 \block{\btitle{4\quad What the computer learned}}{
@@ -117,13 +123,13 @@
   Half of the caffeine is gone after
   $T = \ln 2/|a_{\mathrm{exp}}| = \key{4.83 h}$, close to the published $4.8 \pm 1.1$\,h.
   \par\medskip
-  \noindent\includegraphics[width=0.49\linewidth]{poster_cup_fit.png}\hfill
-  \includegraphics[width=0.49\linewidth]{poster_body_fit.png}
+  {\centering\includegraphics[width=0.44\linewidth]{poster_cup_fit.png}\hspace{1cm}
+  \includegraphics[width=0.44\linewidth]{poster_body_fit.png}\par}
   \figcap{Left: the cup line. Right: the body curve against the blood data.}
 }
 
 \block{\btitle{References}}{
-  \large
+  \small
   Healy, D.~P., et al.\ (1991). \emph{Antimicrob.\ Agents Chemother.}, 35(4), 660--664.
   Grzegorzewski, J., et al.\ (2021). PK-DB. \emph{Nucleic Acids Res.}, 49(D1), D1358--D1364.
   Starbucks UK (2026). \emph{Nutrition \& Allergen Guide, Autumn Beverages}.
@@ -142,7 +148,7 @@
   \]
   Sleep threshold: $N \approx 34$\,mg (our assumption, based on Gardiner et al.\ 2023).
   \takeaway{\Large At 23:00 ($t = 8$\,h) the Tall still leaves $196\,e^{-0.1434 \times 7.25} \approx 69$\,mg: twice the threshold.}
-  \pfig[\linewidth]{poster_bedtime.png}
+  \pfig[0.7\linewidth]{poster_bedtime.png}
   \figcap{Caffeine left in the body after one cup of each size. Dashed: threshold $N$.}
   {\centering\Large
   \begin{tabular}{lrrr}
@@ -159,19 +165,33 @@
 }
 
 \block{\btitle{6\quad When the computer gets it wrong}}{
-  The body loss is not a parabola: a steep wall for $a > 0$, almost flat for $a \ll 0$. Started at $a_0 = 0.05$, one step jumps to $a \approx -208$, where $L' \approx 0$, and the computer stops there: a \key{false convergence}. Checking the final loss catches it.
-  \pfig[\linewidth]{poster_loss.png}
-  \figcap{The body loss (left) and gradient descent from a good start, $a_0 = -0.05$ (right).}
-  \takeaway{\Large Why it matters: $a \approx -208$ means a half-life of about 12 seconds. Trusting it, you would think a coffee at 22:59 is fine.}
+  \noindent\begin{minipage}[t]{0.485\linewidth}
+  \sub{The wrong valley}
+  With two valleys, the start decides the answer. At any bottom $L'(a) = 0$, so $a_{n+1} = a_n$: the computer is \key{stuck}, even in the worse valley. Fix: restart from several random guesses and keep the best (5 starts: $1 - 2^{-5} \approx 97\%$ success).
+  \pfig[\linewidth]{poster_two_minima.png}
+  \figcap{$L = 3a^4 + 4a^3 - 12a^2 + 32$, $\eta = 0.002$.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.485\linewidth}
+  \sub{Stopping on a flat part}
+  The body loss has a steep wall and a flat plateau. From $a_0 = 0.05$, one step jumps to $a \approx -208$, where $L' \approx 0$, and the computer stops: a \key{false convergence}, i.e.\ a half-life of 12 seconds. Checking the final loss catches it.
+  \pfig[\linewidth]{poster_loss_wide.png}
+  \figcap{The body loss: not a U shape.}
+  \end{minipage}
 }
 
 \block{\btitle{7\quad What to take home}}{
   \begin{itemize}
     \item A derivative is enough to let a computer learn from data: each step goes downhill on $L$.
     \item Coffee stays far longer than it feels: plan the last cup in the morning.
+    \item When the loss is not a parabola, check the start and the final loss.
     \item \textbf{Limits:} an average of 16 men; half-lives range from 2.7 to 9.9\,h between people (Blanchard \& Sawers 1983); $N$ is an assumption. Not medical advice.
   \end{itemize}
+  \medskip
+  \noindent\begin{minipage}[c]{0.24\linewidth}\qrcode[height=5.5cm]{https://hangle02.github.io/MATH101-TEAM8/demo/}\end{minipage}\hfill
+  \begin{minipage}[c]{0.72\linewidth}\textbf{Try it yourself:} scan to run gradient descent with your own $a_0$ and $\eta$, and to find the latest coffee for your own cup and bedtime.\par\smallskip{\normalsize\color{muted}hangle02.github.io/MATH101-TEAM8/demo}\end{minipage}
 }
+
+
 
 \end{columns}
 \end{document}

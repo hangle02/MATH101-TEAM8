@@ -119,6 +119,55 @@ ax2.set(ylim=(0, 1.0), xlabel="guess $a$ (1/h)", ylabel="loss $L(a)$ ((mg/L)$^2$
 fig.tight_layout()
 save(fig, "poster_loss")
 
+# ---- 4b. single-panel wide view of the body loss, for the side-by-side layout ----
+fig, ax = plt.subplots(figsize=(6.4, 4.4))
+ax.plot(gw, [L(a) for a in gw], color="black")
+ax.plot([a_exp], [L(a_exp)], "*", color=FIT_COLOR, ms=22, label=f"true bottom $a = {a_exp:.3f}$")
+ax.annotate("flat; further left, at $a \\approx -208$,\n$L' \\approx 0$ and the computer stops", xy=(-3.3, L(-3.3)), xytext=(-3.45, 5.6), fontsize=16,
+            arrowprops=dict(arrowstyle="->", color="0.3", lw=1.8))
+ax.annotate("steep\nwall", xy=(0.0, 7.2), xytext=(-1.0, 6.9), fontsize=16,
+            arrowprops=dict(arrowstyle="->", color="0.3", lw=1.8))
+ax.set(ylim=(0, 8), xlabel="guess $a$ (1/h)", ylabel="loss $L(a)$")
+ax.legend(loc="lower left")
+fig.tight_layout()
+save(fig, "poster_loss_wide")
+
+# ---- 5. learning rate on the cup loss (x in 100 ml): converge, zigzag, diverge ----
+x100 = x / 100
+c100 = m.linear_curvature(x100)
+a_star100 = m.linear_closed_form(x100, y)
+dL_cup = lambda a: m.linear_grad(a, x100, y)
+fig, ax = plt.subplots(figsize=(6.4, 5.6))
+for eta, col, lab in [(0.01, COLORS[0], "converges"), (0.04, COLORS[2], "zigzags, converges"),
+                      (0.06, COLORS[3], "diverges")]:
+    r = gradient_descent(dL_cup, a0=30.0, eta=eta, max_iter=12, tol=0)
+    ax.plot(range(len(r.a)), r.a, "o-", color=col, lw=2.6, ms=8,
+            label=f"$\\eta = {eta}$: $1-2c\\eta = {1 - 2 * c100 * eta:+.2f}$, {lab}")
+ax.axhline(a_star100, color="k", ls="--", lw=2, label=f"best $a_* = {a_star100:.1f}$ mg per 100 ml")
+ax.set(xlim=(0, 12), ylim=(-60, 160), xlabel="step $n$", ylabel="guess $a_n$ (mg per 100 ml)")
+ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.2), fontsize=15, ncol=1, frameon=False)
+fig.tight_layout()
+save(fig, "poster_learning_rate")
+print(f"cup loss in 100 ml units: c = {c100:.2f}, 1/c = {1 / c100:.4f}")
+
+# ---- 6. two valleys: the start decides the minimum (eta = 0.002, as in the report) ----
+Lw, dLw = m.double_well_loss, m.double_well_grad
+fig, ax = plt.subplots(figsize=(6.4, 4.4))
+aa = np.linspace(-2.9, 1.9, 500)
+ax.plot(aa, Lw(aa), color="0.55", lw=3)
+for a0, col in [(-0.5, COLORS[2]), (0.5, COLORS[3])]:
+    r = gradient_descent(dLw, a0=a0, eta=0.002, L=Lw, max_iter=20000)
+    ax.plot(r.a[::6], Lw(r.a[::6]), "o", color=col, ms=7,
+            label=f"$a_0 = {a0}$ → $a = {r.a_final:.0f}$")
+ax.annotate("best\n(loss 0)", xy=(-2, 0), xytext=(-2.9, 16), fontsize=16,
+            arrowprops=dict(arrowstyle="->", color="0.3", lw=1.8))
+ax.annotate("worse\n(loss 27)", xy=(1, 27), xytext=(0.75, 45), fontsize=16,
+            arrowprops=dict(arrowstyle="->", color="0.3", lw=1.8))
+ax.set(ylim=(-3, 62), xlabel="parameter $a$", ylabel="loss $L(a)$")
+ax.legend(loc="upper left", fontsize=15)
+fig.tight_layout()
+save(fig, "poster_two_minima")
+
 # ---- numbers quoted on the poster ----
 D_tall = a_lin * 354
 print(f"Tall: D = {D_tall:.1f} mg, left at 23:00 after 15:00 = {D_tall * np.exp(a_exp * (8 - t_peak)):.1f} mg")

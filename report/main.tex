@@ -225,19 +225,25 @@ Choosing $k=12$ gives integer coefficients. Imposing $L(-2)=0$ gives $48-32-48+C
   \label{fig:lm-landscape}
 \end{figure}
 
-\paragraph{Effect of the starting point.} With $\eta=0.005$, starts at $a_0=-0.5$ and $-2.8$ converge to $a=-2$ ($L=0$), while starts at $a_0=0.5$ and $2$ converge to $a=1$, where the loss levels off at 27 (Figure~\ref{fig:lm-two}). Nothing in the second run signals that a better value exists: its loss curve flattens exactly like a successful one.
+\paragraph{Choice of the learning rate.} The sign table alone does not guarantee where a run ends, because a finite step could jump over a critical point. We therefore choose $\eta$ so that this cannot happen on $[-3,3]$. One step is the map $G(a) = a - \eta L'(a)$, with $G'(a) = 1-\eta L''(a)$. The convex quadratic $L''$ is largest on $[-3,3]$ at the endpoint $a = 3$, where $L''(3) = 372$, so
+\[
+  \eta < \frac{1}{372} \approx 0.0027 \quad\Longrightarrow\quad G'(a) > 0 \text{ on } [-3,3],
+\]
+i.e.\ $G$ is strictly increasing. We use $\eta = 0.002$ in all experiments below, except where we vary $\eta$ on purpose. Since $G(-3) = -2.712$ and $G(3) = 2.28$, the iterates stay in $[-3,3]$. Because $G(0) = 0$ and $G$ is increasing, $a_n<0$ implies $a_{n+1} = G(a_n) < G(0) = 0$, and likewise $a_n>0$ implies $a_{n+1}>0$: \textbf{gradient descent can never cross the maximum}. The same argument with $G(-2)=-2$ and $G(1)=1$ shows that it cannot cross either minimum, so each sequence is monotone and bounded and converges; its limit $\ell$ satisfies $\ell = \ell - \eta L'(\ell)$, so it is a critical point. Together with the sign table, starts with $a_0<0$ converge to $a=-2$ and starts with $a_0>0$ converge to $a=1$.
+
+\paragraph{Effect of the starting point.} With $\eta=0.002$, starts at $a_0=-0.5$ and $-2.8$ converge to $a=-2$ ($L=0$) in 169 and 141 steps, while starts at $a_0=0.5$ and $2$ converge to $a=1$, where the loss levels off at 27 (Figure~\ref{fig:lm-two}). Nothing in the second run signals that a better value exists: its loss curve flattens exactly like a successful one. Runs from 601 equally spaced starts in $[-3,3]$ confirm the prediction: 49.9\% reach $a=-2$, 49.9\% reach $a=1$, and the single start $a_0=0$ stays at the maximum (first row of Table~\ref{tab:lm-basins}).
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.85\linewidth]{local_minima_two_starts.png}
-  \caption{Gradient descent with $\eta = 0.005$ from four starting values. Left: paths on the loss curve. Right: loss against iteration; two runs level off at the worse value 27.}
+  \caption{Gradient descent with $\eta = 0.002$ from four starting values. Left: paths on the loss curve. Right: loss against iteration; two runs level off at the worse value 27.}
   \label{fig:lm-two}
 \end{figure}
 
-The sign table alone does not guarantee where a run ends, because a finite step can jump over a critical point. We therefore ran gradient descent from 601 starting values in $[-3,3]$ for several learning rates (Table~\ref{tab:lm-basins}).
+\paragraph{Larger learning rates.} Above the bound $1/372$ the guarantee is lost, and the basins change (Table~\ref{tab:lm-basins}).
 \begin{itemize}
-  \item For $\eta=0.005$ the outcome is decided by the sign of $a_0$, exactly as Table~\ref{tab:derivative-signs} predicts.
-  \item For $\eta = 0.01$ and $0.02$, starts far to the right, where the slope is steep, jump over $a=0$ in the first step and reach the global minimum.
+  \item For $\eta=0.005$ the outcome is still decided by the sign of $a_0$, although our argument no longer proves it.
+  \item For $\eta = 0.01$ and $0.02$, starts far to the right, where the slope is steep, jump over $a=0$ in the first step (e.g.\ $G(3) = -0.6$ for $\eta=0.01$) and reach the global minimum.
   \item The local threshold of Section~\ref{sec:compare}, $\eta<2/L''$, is $2/72\approx0.028$ at $a=-2$ but $2/36\approx0.056$ at $a=1$. For $\eta=0.03$ and $0.05$ the \textbf{global minimum is unstable} while the worse one still attracts; with $\eta=0.05$ almost every converging run ends at $a=1$. A larger learning rate does not help gradient descent ``jump out'' of the bad valley here; it makes the narrow good valley impossible to settle in.
 \end{itemize}
 
@@ -250,6 +256,7 @@ The sign table alone does not guarantee where a run ends, because a finite step 
     \toprule
     $\eta$ & global min $a=-2$ & local min $a=1$ & never settles & diverges \\
     \midrule
+    0.002 & 49.9\% & 49.9\% & 0\%    & 0\% \\
     0.005 & 49.9\% & 49.9\% & 0\%    & 0\% \\
     0.01  & 54.1\% & 45.8\% & 0\%    & 0\% \\
     0.02  & 63.1\% & 35.1\% & 0\%    & 1.7\% \\
@@ -265,15 +272,15 @@ The sign table alone does not guarantee where a run ends, because a finite step 
 \]
 the relation of Section~\ref{sec:lr} with $2c$ replaced by $L''(p)$.
 \begin{itemize}
-  \item At the minimum $a=1$ the factor is $1-36\eta$; for $\eta=0.01$ it is $0.64$, and the measured ratio from $a_0=1.1$ is $0.6400$. Perturbations shrink, so the minimum \emph{pulls the iterate back}: it is a stable fixed point whenever $0<\eta<2/36$.
-  \item At the maximum $a=0$ the factor is $1+24\eta>1$ (measured $1.2400$ for $\eta=0.01$ from $a_0=10^{-6}$): a fixed point, but an unstable one, so only the exact start $a_0=0$ stays there.
+  \item At the minimum $a=1$ the factor is $1-36\eta$; for $\eta=0.002$ it is $0.928$, and the measured ratio from $a_0=1.1$ approaches it ($0.9275$ after 40 steps). Perturbations shrink, so the minimum \emph{pulls the iterate back}: it is a stable fixed point whenever $0<\eta<2/36$.
+  \item At the maximum $a=0$ the factor is $1+24\eta>1$ (predicted and measured $1.048$ for $\eta=0.002$ from $a_0=10^{-6}$): a fixed point, but an unstable one, so only the exact start $a_0=0$ stays there.
 \end{itemize}
 
 \paragraph{Escaping a poor local minimum: random restarts.} A simple remedy is the \textbf{multi-start} or random-restart method~\cite{marti2013}: run gradient descent from $k$ random starting values and keep the result with the smallest loss. If one random start reaches the global minimum with probability $p$, all $k$ independent runs miss it with probability $(1-p)^k$, so
 \[
   P(\text{success}) = 1-(1-p)^k .
 \]
-With $\eta=0.01$ and starts uniform in $[-3,3]$, $p\approx0.541$ (Table~\ref{tab:lm-basins}); three starts give $P\approx0.90$ and five give $P\approx0.98$. A simulation with 300 repetitions per $k$ agrees with the formula. The method has two limits: each restart costs a full run, and in many dimensions the share $p$ of good starts can be tiny; and it only helps if the learning rate lets the global minimum attract at all. With $\eta=0.05$, $p\approx0.002$, and even 10 restarts succeed with probability $0.017$.
+With $\eta=0.002$ and starts chosen uniformly in $[-3,3]$, the basin of $a=-2$ is exactly $[-3,0)$, half of the interval, so $p = \tfrac12$ and $P(\text{success}) = 1-2^{-k}$: three starts give $0.875$, five give $0.969$ and seven give $0.992$. A simulation with 300 repetitions per $k$ follows the formula ($0.89$ for $k=3$, $0.95$ for $k=5$, $0.99$ for $k=7$). The method has limits: each restart costs a full run (here about 140--300 steps); in many dimensions the share $p$ of good starts can be tiny; and it only helps if the learning rate lets the global minimum attract at all. With $\eta=0.05$, $p\approx0.002$, and even 10 restarts succeed with probability $0.017$.
 
 \paragraph{When is a local minimum good enough?} In one dimension we can draw the whole curve and compare the minima. In machine learning, with millions of parameters, the global minimum is usually not sought. For large neural networks, theory and experiments suggest that most local minima have a loss close to the global one, so a local minimum is often sufficient in practice~\cite{choromanska2015,goodfellow2016}. In our application the issue does not arise: the linear loss is a parabola with a single minimum, and a scan of the exponential loss on $[-20,0.3]$ finds only one sign change of $L'$. Its difficulties are of a different kind (Section~\ref{sec:expgd}).
 
