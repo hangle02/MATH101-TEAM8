@@ -1,0 +1,116 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{graphicx}
+
+\begin{document}
+
+\section*{Pharmacological Background of Caffeine}
+\label{sec:caffeine-pharmacology}
+
+Caffeine (1,3,7-trimethylxanthine) is a central nervous system
+stimulant commonly found in coffee and tea. It acts primarily by
+blocking adenosine receptors, particularly $A_1$ and $A_{2A}$,
+thereby promoting alertness and reducing perceived sleepiness
+\cite{temple2017}. Following oral consumption, caffeine is rapidly
+absorbed through the gastrointestinal tract and metabolized mainly
+in the liver by the CYP1A2 enzyme. Its elimination half-life in
+adults is typically 3--7 hours, although factors such as genetics,
+smoking, pregnancy, and medication use can influence this duration
+\cite{temple2017,caffeinepk2022}.
+
+\medskip
+\noindent\textbf{Caffeine elimination and half-life.}
+At ordinary concentrations, caffeine elimination after absorption
+can be approximated by first-order kinetics, meaning that the rate
+of elimination is proportional to the current concentration
+\cite{willson2018}. Let $y(t)$ denote the plasma caffeine
+concentration at time $t$ hours after the observed peak. Then,
+\[
+    \frac{dy}{dt}=-ky
+    \quad\Longrightarrow\quad
+    y(t)=Ae^{-kt}, \qquad k>0,
+\]
+where $A$ is the peak concentration and $k$ is the elimination rate
+constant. The corresponding half-life is
+\[
+    t_{1/2}=\frac{\ln 2}{k}.
+\]
+This relationship provides the pharmacological foundation for our
+exponential model, in which $a_{\mathrm{exp}}=-k$. Using the
+plasma concentration data of Healy et al.~\cite{healy1991},
+digitized in PK-DB \cite{pkdb2021}, we estimate the elimination
+parameter through gradient descent and obtain a half-life of
+approximately $4.83$ hours, consistent with the reported value of
+$4.8\pm1.1$ hours in the same study.
+
+\medskip
+\noindent\textbf{Effects on sleep.}
+Caffeine can delay sleep onset and reduce total sleep time
+\cite{gardiner2023}. Its gradual elimination explains why caffeine
+consumed in the afternoon may still affect sleep at night. Our
+project uses the exponential model to estimate residual caffeine
+at bedtime, adopting $34\,\mathrm{mg}$ as an illustrative,
+model-derived threshold rather than a clinically established
+cutoff. These estimates are subject to individual metabolic
+variability and the assumption that repeated-dose study data can
+inform a simplified single-dose model.
+
+\begin{thebibliography}{9}
+
+\bibitem{temple2017}
+J. L. Temple, C. Bernard, S. E. Lipshultz, J. D. Czachor,
+J. A. Westphal, and M. A. Mestre,
+``The safety of ingested caffeine: A comprehensive review,''
+\textit{Frontiers in Psychiatry}, 8:80, 2017.
+\href{https://doi.org/10.3389/fpsyt.2017.00080}{DOI};
+\href{https://www.frontiersin.org/journals/psychiatry/articles/10.3389/fpsyt.2017.00080/pdf}{Free PDF}.
+
+% Effects of caffeine on sleep; context for the model-derived threshold.
+\bibitem{gardiner2023}
+C. Gardiner, J. Weakley, L. M. Burke, G. D. Roach, C. Sargent,
+N. Maniar, A. Townshend, and S. L. Halson,
+``The effect of caffeine on subsequent sleep: A systematic review and meta-analysis,''
+\textit{Sleep Medicine Reviews}, 69:101764, 2023.
+\href{https://doi.org/10.1016/j.smrv.2023.101764}{DOI};
+\href{https://eprints.leedsbeckett.ac.uk/id/eprint/9625/1/TheEffectOfCaffeineOnSubsequentSleepASystematicReviewAndMetaanalysisPV-WEAKLEY.pdf}{Free PDF}.
+
+% Pharmacokinetics and interindividual metabolic variability.
+\bibitem{caffeinepk2022}
+J. Grzegorzewski, F. Bartsch, A. K\"oller, and M. K\"onig,
+``Pharmacokinetics of caffeine: A systematic analysis of reported data for application in metabolic phenotyping and liver function testing,''
+\textit{Frontiers in Pharmacology}, 12:752826, 2022.
+\href{https://doi.org/10.3389/fphar.2021.752826}{DOI};
+\href{https://www.frontiersin.org/journals/pharmacology/articles/10.3389/fphar.2021.752826/pdf}{Free PDF}.
+
+% Pharmacological basis for first-order elimination.
+\bibitem{willson2018}
+C. Willson,
+``The clinical toxicology of caffeine: A review and case study,''
+\textit{Toxicology Reports}, 5:1140--1152, 2018, Section 3.3.
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC6247400/}{Open full text};
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC6247400/pdf/}{Free PDF}.
+
+% Original concentration data and reported elimination half-life.
+\bibitem{healy1991}
+D. P. Healy, J. R. Schoenle, J. Stotka, and R. E. Polk,
+``Lack of interaction between lomefloxacin and caffeine in normal volunteers,''
+\textit{Antimicrobial Agents and Chemotherapy}, 35(4):660--664, 1991.
+\href{https://doi.org/10.1128/AAC.35.4.660}{DOI};
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC245075/}{Open full text};
+\href{https://alpha.pk-db.com/media/data/Healy1991.pdf}{Free PDF}.
+
+% Database source for digitized pharmacokinetic data.
+\bibitem{pkdb2021}
+J. Grzegorzewski et al.,
+``PK-DB: Pharmacokinetics database for individualized and stratified computational modeling,''
+\textit{Nucleic Acids Research}, 49(D1):D1358--D1364, 2021.
+\href{https://doi.org/10.1093/nar/gkaa990}{DOI};
+\href{https://edoc.hu-berlin.de/bitstreams/3d782b41-85de-4a7b-875b-bbc34b88cf6e/download}{Free PDF}.
+
+\end{thebibliography}
+
+\end{document}
