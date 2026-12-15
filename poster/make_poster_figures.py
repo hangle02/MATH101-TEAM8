@@ -150,20 +150,21 @@ fig.tight_layout()
 save(fig, "poster_learning_rate")
 print(f"cup loss in 100 ml units: c = {c100:.2f}, 1/c = {1 / c100:.4f}")
 
-# ---- 6. two valleys: the start decides the minimum (eta = 0.002, as in the report) ----
+# ---- 6. two valleys: the start decides the minimum (tilted double well, eta = 0.05, as in the report) ----
 Lw, dLw = m.double_well_loss, m.double_well_grad
 fig, ax = plt.subplots(figsize=(6.4, 4.4))
-aa = np.linspace(-2.9, 1.9, 500)
+aa = np.linspace(-1.75, 1.6, 500)
 ax.plot(aa, Lw(aa), color="0.55", lw=3)
 for a0, col in [(-0.5, COLORS[2]), (0.5, COLORS[3])]:
-    r = gradient_descent(dLw, a0=a0, eta=0.002, L=Lw, max_iter=20000)
-    ax.plot(r.a[::6], Lw(r.a[::6]), "o", color=col, ms=7,
-            label=f"$a_0 = {a0}$ → $a = {r.a_final:.0f}$")
-ax.annotate("best\n(loss 0)", xy=(-2, 0), xytext=(-2.9, 16), fontsize=16,
+    r = gradient_descent(dLw, a0=a0, eta=0.05, L=Lw, max_iter=5000)
+    ax.plot(r.a, Lw(r.a), "o", color=col, ms=7,
+            label=f"$a_0 = {a0}$ → $a = {r.a_final:.2f}$")
+gmin, lmin = m.DOUBLE_WELL_GLOBAL_MIN, m.DOUBLE_WELL_LOCAL_MIN
+ax.annotate(f"best\n(loss {Lw(gmin):.2f})", xy=(gmin, Lw(gmin)), xytext=(-1.75, 1.6), fontsize=16,
             arrowprops=dict(arrowstyle="->", color="0.3", lw=1.8))
-ax.annotate("worse\n(loss 27)", xy=(1, 27), xytext=(0.75, 45), fontsize=16,
+ax.annotate(f"worse\n(loss {Lw(lmin):.2f})", xy=(lmin, Lw(lmin)), xytext=(0.95, 2.6), fontsize=16,
             arrowprops=dict(arrowstyle="->", color="0.3", lw=1.8))
-ax.set(ylim=(-3, 62), xlabel="parameter $a$", ylabel="loss $L(a)$")
+ax.set(ylim=(0, 3.6), xlabel="parameter $a$", ylabel="loss $L(a)$")
 ax.legend(loc="upper left", fontsize=15)
 fig.tight_layout()
 save(fig, "poster_two_minima")

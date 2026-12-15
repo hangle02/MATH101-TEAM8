@@ -26,8 +26,8 @@ a Tall brewed coffee at 15:00, bedtime at 23:00. Seven figures in total. Notatio
 5. **Back to your 15:00 coffee**: `left(t) = D e^{a_exp (t − t_p)}`, `t_p = 0.75` h; Tall = 196 mg; at 23:00 about 69 mg is left, twice `N ≈ 34` mg.
    Figure: `poster_bedtime.png`. Table of the latest coffee for 23:00 (Short 12:47, Tall 09:59, Grande 07:58,
    Venti 06:24). Answer: the 15:00 Tall works until about 04:00.
-6. **When the computer gets it wrong**: two side-by-side traps. (a) The wrong valley: two-minima loss, η = 0.002, stuck at a
-   local minimum because `L′ = 0` there; fix: random restarts, `1 − 2^{−5} ≈ 97%`. Figure `poster_two_minima.png`.
+6. **When the computer gets it wrong**: two side-by-side traps. (a) The wrong valley: tilted double well `(a²−1)² + a/2 + 1`, η = 0.05, stuck at a
+   local minimum because `L′ = 0` there; fix: random restarts, 5 starts ≈ 98%. Figure `poster_two_minima.png`.
    (b) False convergence from `a₀ = 0.05` (a ≈ −208, a half-life of 12 s). Figure `poster_loss_wide.png`.
 7. **What to take home**: derivatives let a computer learn; plan the last cup in the morning; check the start and final loss when
    the loss is not a parabola; limits (2.7–9.9 h, Blanchard & Sawers 1983). QR code to the demo

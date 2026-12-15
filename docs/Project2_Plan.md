@@ -134,17 +134,16 @@ Linking the two models: the caffeine amount $D$ from the linear model is the sta
 
 ---
 
-## 4. Team roles (5 members)
+## 4. Team roles (4 members)
 
 > Detailed tasks, deadlines and dependencies: [Project2_Task_Assignment.md](Project2_Task_Assignment.md)
 
 | Role | Main responsibilities |
 |---|---|
-| **M1 — Core math** | 1.1, 1.2, 1.3; write the theory sections of the report |
-| **M2 — Advanced math & research** | 1.4 (two-minima function, escaping local minima, citations); pharmacology background for caffeine |
-| **M3 — Data** | Maintain `data/` (Healy 1991 main, backups), resolve the data license, extend the cup-size data, assumptions & citations; 2.1, 2.4 |
-| **M4 — Code** | Shared GD code, all fits and figures, $\eta$/$a_0$ experiments; 2.2–2.3 |
-| **M5 — Presentation** | Interactive demo + QR, poster design, report assembly and editing; 2.5 |
+| **M1 — Core math** (Ta Thi Thao) | 1.1, 1.2, 1.3; write the theory sections of the report |
+| **M3 — Limitations & data** (Le Thu Hang) | 1.4 (two-minima function, escaping local minima, citations); maintain `data/` (Healy 1991 main, backups), resolve the data license, extend the cup-size data; 2.4 |
+| **M4 — Application & code** (Nguyen Ngoc Anh Thu) | 2.1 (application, assumptions, pharmacology background for caffeine); shared GD code, all fits and figures, $\eta$/$a_0$ experiments; 2.2–2.3 |
+| **M5 — Presentation** (Nguyen Thi Hai An) | Interactive demo + QR, poster design, report assembly and editing; 2.5 |
 
 Every formula is checked by at least one other member.
 

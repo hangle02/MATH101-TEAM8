@@ -55,7 +55,7 @@
   \vspace{1.2cm}
   {\fontsize{66}{76}\selectfont A 15:00 coffee, a sleepless night, and a computer that learns why\par}
   \vspace{1.2cm}
-  {\LARGE MATH101: CALCULUS \quad$|$\quad Project 2: Gradient descent \quad$|$\quad Team 8\par\vspace{0.5cm}\textcolor{crema}{Ta Thi Thao \quad Vo Thai Thao Nhi \quad Le Thu Hang \quad Nguyen Ngoc Anh Thu \quad Nguyen Thi Hai An}\par}
+  {\LARGE MATH101: CALCULUS \quad$|$\quad Project 2: Gradient descent \quad$|$\quad Team 8\par\vspace{0.5cm}\textcolor{crema}{Ta Thi Thao \quad Le Thu Hang \quad Nguyen Ngoc Anh Thu \quad Nguyen Thi Hai An}\par}
 }
 
 \newcommand{\sub}[1]{\par\medskip{\Large\bfseries\color{coffee}#1}\par\smallskip}
@@ -167,9 +167,9 @@
 \block{\btitle{6\quad When the computer gets it wrong}}{
   \noindent\begin{minipage}[t]{0.485\linewidth}
   \sub{The wrong valley}
-  With two valleys, the start decides the answer. At any bottom $L'(a) = 0$, so $a_{n+1} = a_n$: the computer is \key{stuck}, even in the worse valley. Fix: restart from several random guesses and keep the best (5 starts: $1 - 2^{-5} \approx 97\%$ success).
+  With two valleys, the start decides the answer. At any bottom $L'(a) = 0$, so $a_{n+1} = a_n$: the computer is \key{stuck}, even in the worse valley. Fix: restart from several random guesses and keep the best (5 starts: about $98\%$ success).
   \pfig[\linewidth]{poster_two_minima.png}
-  \figcap{$L = 3a^4 + 4a^3 - 12a^2 + 32$, $\eta = 0.002$.}
+  \figcap{$L = (a^2-1)^2 + \tfrac12 a + 1$, $\eta = 0.05$.}
   \end{minipage}\hfill
   \begin{minipage}[t]{0.485\linewidth}
   \sub{Stopping on a flat part}

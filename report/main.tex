@@ -25,7 +25,7 @@
 \title{How does a computer learn? Gradient descent\\[4pt]
 \large Applied to: How long does your coffee stay in your body?}
 \author{MATH101 --- Team 8\\[2pt]
-\normalsize Ta Thi Thao, Vo Thai Thao Nhi, Le Thu Hang, Nguyen Ngoc Anh Thu, Nguyen Thi Hai An}
+\normalsize Ta Thi Thao, Le Thu Hang, Nguyen Ngoc Anh Thu, Nguyen Thi Hai An}
 \date{\today}
 
 \begin{document}
@@ -169,34 +169,30 @@ $L$ is strictly convex, so it has exactly one minimum. But $2a+e^a = 0$ cannot b
 % ---------------------------------------------------------------------
 \subsection{A limitation: two local minima}\label{sec:limits}
 
-The direction $-L'(a)$ points locally downhill, but not necessarily toward the \emph{global} minimum. For a non-convex loss, gradient descent may converge to a local minimum whose loss is larger than the smallest attainable loss~\cite{goodfellow2016}. To study this we construct a loss with two local minima of different heights (experiments: \path{notebooks/02_local_minima.ipynb}).
+The direction $-L'(a)$ points locally downhill, but not necessarily toward the \emph{global} minimum. For a non-convex loss, gradient descent may converge to a local minimum whose loss is larger than the smallest attainable loss~\cite{goodfellow2016}. To study this we build a loss with two local minima of different heights (experiments: \path{notebooks/02_local_minima.ipynb}).
 
-\paragraph{Construction.} We prescribe two minima at $a=-2$ and $a=1$, separated by a maximum at $a=0$; the unequal distances make the landscape asymmetric. Since $L'$ must vanish at these points, we set $L'(a) = k(a+2)\,a\,(a-1) = k(a^3+a^2-2a)$ with $k>0$ and integrate:
-\[
-  L(a) = k\Bigl(\frac{a^4}{4}+\frac{a^3}{3}-a^2\Bigr)+C .
-\]
-Choosing $k=12$ gives integer coefficients. Imposing $L(-2)=0$ gives $48-32-48+C=0$, so $C=32$ and
+\paragraph{Construction: a tilted double well.} The function $(a^2-1)^2$ is never negative and equals $0$ exactly at $a=-1$ and $a=1$: two valleys of the same depth, separated by a hill at $a=0$. Adding the small straight line $\tfrac12 a$ tilts the graph, lowering the left valley and raising the right one, so the two minima now have different heights. Adding $1$ keeps the loss positive:
 \begin{equation}
-  \boxed{L(a)=3a^4+4a^3-12a^2+32,} \qquad L'(a) = 12a(a+2)(a-1), \qquad L''(a) = 36a^2+24a-24 .
+  \boxed{L(a)=(a^2-1)^2+\tfrac12 a+1,} \qquad L'(a) = 4a^3-4a+\tfrac12, \qquad L''(a) = 12a^2-4 .
   \label{eq:constructed-loss}
 \end{equation}
 
-\paragraph{Analysis.} $L$ is a polynomial, hence differentiable everywhere, and its only critical points are $a\in\{-2,0,1\}$. By the second-derivative test~\cite{strang2016} (Table~\ref{tab:critical-points}), $a=-2$ and $a=1$ are strict local minima and $a=0$ is a strict local maximum. Because of the leading term $3a^4$, $L(a)\to+\infty$ as $a\to\pm\infty$, so $L$ attains an absolute minimum, which must be at a critical point. Comparing $L(-2)=0<L(1)=27<L(0)=32$, the global minimum is $a=-2$ and the worse local minimum is $a=1$, with a gap of $\Delta L = 27$. The sign of $L'$ (Table~\ref{tab:derivative-signs}) shows that on either side of each minimum the step points toward that minimum. In particular, for $0<a<1$ gradient descent moves toward $a=1$, although the global minimum is at $a=-2$ (Figure~\ref{fig:lm-landscape}).
+\paragraph{Analysis.} $L$ is a polynomial, hence differentiable everywhere. Its critical points solve the cubic $4a^3-4a+\tfrac12=0$, which has no simple closed-form roots, so we locate them with the intermediate value theorem: $L'(-2) = -23.5<0$, $L'(-1) = 0.5>0$, $L'(0.5) = -1<0$ and $L'(1) = 0.5>0$, so $L'$ has a root in each of $(-2,-1)$, $(0,0.5)$ and $(0.5,1)$, and a cubic has at most three roots. Numerically they are $a\approx-1.057$, $0.127$ and $0.930$. Since $L''(a) = 12a^2-4$ is positive for $|a|>1/\sqrt3\approx0.577$ and negative for $|a|<1/\sqrt3$, the second-derivative test~\cite{strang2016} makes the outer two strict local minima and the middle one a strict local maximum (Table~\ref{tab:critical-points}). Because of the leading term $a^4$, $L(a)\to+\infty$ as $a\to\pm\infty$, so $L$ attains an absolute minimum, which must be at a critical point; comparing the values, the global minimum is at $a\approx-1.057$ ($L\approx0.485$) and the worse local minimum at $a\approx0.930$ ($L\approx1.483$). The sign of $L'$ (Table~\ref{tab:derivative-signs}) shows that on either side of each minimum the step points toward that minimum. In particular, for $0.127<a<0.930$ gradient descent moves toward the worse minimum (Figure~\ref{fig:lm-landscape}).
 
 \begin{table}[htbp]
   \centering
-  \begin{minipage}{0.45\linewidth}
+  \begin{minipage}{0.47\linewidth}
     \centering
-    \captionof{table}{Critical points of $L$ in \eqref{eq:constructed-loss}.}
+    \captionof{table}{Critical points of $L$ in \eqref{eq:constructed-loss} (rounded).}
     \label{tab:critical-points}
     \small
-    \begin{tabular}{crrl}
+    \begin{tabular}{rrrl}
       \toprule
       $a$ & $L''(a)$ & $L(a)$ & type\\
       \midrule
-      $-2$ & $72$  & $0$  & global minimum\\
-      $0$  & $-24$ & $32$ & local maximum\\
-      $1$  & $36$  & $27$ & local minimum\\
+      $-1.057$ & $9.42$  & $0.485$ & global minimum\\
+      $0.127$  & $-3.81$ & $2.032$ & local maximum\\
+      $0.930$  & $6.39$  & $1.483$ & local minimum\\
       \bottomrule
     \end{tabular}
   \end{minipage}\hfill
@@ -209,10 +205,10 @@ Choosing $k=12$ gives integer coefficients. Imposing $L(-2)=0$ gives $48-32-48+C
       \toprule
       interval & $L'$ & $L$ & step\\
       \midrule
-      $(-\infty,-2)$ & $-$ & decreasing & $\rightarrow$\\
-      $(-2,0)$       & $+$ & increasing & $\leftarrow$\\
-      $(0,1)$        & $-$ & decreasing & $\rightarrow$\\
-      $(1,+\infty)$  & $+$ & increasing & $\leftarrow$\\
+      $(-\infty,-1.057)$ & $-$ & decreasing & $\rightarrow$\\
+      $(-1.057,0.127)$   & $+$ & increasing & $\leftarrow$\\
+      $(0.127,0.930)$    & $-$ & decreasing & $\rightarrow$\\
+      $(0.930,+\infty)$  & $+$ & increasing & $\leftarrow$\\
       \bottomrule
     \end{tabular}
   \end{minipage}
@@ -221,66 +217,59 @@ Choosing $k=12$ gives integer coefficients. Imposing $L(-2)=0$ gives $48-32-48+C
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.85\linewidth]{local_minima_landscape.png}
-  \caption{Left: $L(a)=3a^4+4a^3-12a^2+32$ with its critical points. Right: $L'(a)$; shading shows the direction of the step.}
+  \caption{Left: $L(a)=(a^2-1)^2+\tfrac12a+1$ with its critical points. Right: $L'(a)$; shading shows the direction of the step.}
   \label{fig:lm-landscape}
 \end{figure}
 
-\paragraph{Choice of the learning rate.} The sign table alone does not guarantee where a run ends, because a finite step could jump over a critical point. We therefore choose $\eta$ so that this cannot happen on $[-3,3]$. One step is the map $G(a) = a - \eta L'(a)$, with $G'(a) = 1-\eta L''(a)$. The convex quadratic $L''$ is largest on $[-3,3]$ at the endpoint $a = 3$, where $L''(3) = 372$, so
-\[
-  \eta < \frac{1}{372} \approx 0.0027 \quad\Longrightarrow\quad G'(a) > 0 \text{ on } [-3,3],
-\]
-i.e.\ $G$ is strictly increasing. We use $\eta = 0.002$ in all experiments below, except where we vary $\eta$ on purpose. Since $G(-3) = -2.712$ and $G(3) = 2.28$, the iterates stay in $[-3,3]$. Because $G(0) = 0$ and $G$ is increasing, $a_n<0$ implies $a_{n+1} = G(a_n) < G(0) = 0$, and likewise $a_n>0$ implies $a_{n+1}>0$: \textbf{gradient descent can never cross the maximum}. The same argument with $G(-2)=-2$ and $G(1)=1$ shows that it cannot cross either minimum, so each sequence is monotone and bounded and converges; its limit $\ell$ satisfies $\ell = \ell - \eta L'(\ell)$, so it is a critical point. Together with the sign table, starts with $a_0<0$ converge to $a=-2$ and starts with $a_0>0$ converge to $a=1$.
-
-\paragraph{Effect of the starting point.} With $\eta=0.002$, starts at $a_0=-0.5$ and $-2.8$ converge to $a=-2$ ($L=0$) in 169 and 141 steps, while starts at $a_0=0.5$ and $2$ converge to $a=1$, where the loss levels off at 27 (Figure~\ref{fig:lm-two}). Nothing in the second run signals that a better value exists: its loss curve flattens exactly like a successful one. Runs from 601 equally spaced starts in $[-3,3]$ confirm the prediction: 49.9\% reach $a=-2$, 49.9\% reach $a=1$, and the single start $a_0=0$ stays at the maximum (first row of Table~\ref{tab:lm-basins}).
+\paragraph{Effect of the starting point.} We use $\eta=0.05$, well below the local thresholds $2/L''\approx0.21$ and $0.31$ at the two minima (Section~\ref{sec:compare}). Starts at $a_0=-1.5$ and $-0.5$ converge to the global minimum in 30 and 35 steps, while starts at $a_0=0.5$ and $1.5$ converge to the worse minimum, where the loss levels off at $1.483$ (Figure~\ref{fig:lm-two}). Nothing in these runs signals that a better value exists: the loss curve flattens exactly like a successful one. Runs from 401 equally spaced starts in $[-2,2]$ confirm the sign table: every start left of the maximum ($53.1\%$) reaches the global minimum and every start right of it ($46.9\%$) reaches the worse one (Table~\ref{tab:lm-basins}).
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.85\linewidth]{local_minima_two_starts.png}
-  \caption{Gradient descent with $\eta = 0.002$ from four starting values. Left: paths on the loss curve. Right: loss against iteration; two runs level off at the worse value 27.}
+  \caption{Gradient descent with $\eta = 0.05$ from four starting values. Left: paths on the loss curve. Right: loss against iteration; two runs level off at the worse value $1.483$.}
   \label{fig:lm-two}
 \end{figure}
 
-\paragraph{Larger learning rates.} Above the bound $1/372$ the guarantee is lost, and the basins change (Table~\ref{tab:lm-basins}).
+\paragraph{Larger learning rates.} The sign table describes only small steps; a finite step can jump over a critical point (Table~\ref{tab:lm-basins}).
 \begin{itemize}
-  \item For $\eta=0.005$ the outcome is still decided by the sign of $a_0$, although our argument no longer proves it.
-  \item For $\eta = 0.01$ and $0.02$, starts far to the right, where the slope is steep, jump over $a=0$ in the first step (e.g.\ $G(3) = -0.6$ for $\eta=0.01$) and reach the global minimum.
-  \item The local threshold of Section~\ref{sec:compare}, $\eta<2/L''$, is $2/72\approx0.028$ at $a=-2$ but $2/36\approx0.056$ at $a=1$. For $\eta=0.03$ and $0.05$ the \textbf{global minimum is unstable} while the worse one still attracts; with $\eta=0.05$ almost every converging run ends at $a=1$. A larger learning rate does not help gradient descent ``jump out'' of the bad valley here; it makes the narrow good valley impossible to settle in.
+  \item For $\eta = 0.1$ and $0.15$, some starts far to the right, where the slope is steep, jump over the maximum in the first step and reach the global minimum.
+  \item For $\eta = 0.2$, a few far starts already diverge.
+  \item The local threshold $\eta<2/L''$ is $0.212$ at the global minimum but $0.313$ at the worse one. For $\eta=0.25$ the \textbf{global minimum is unstable} while the worse one still attracts: no start reaches the global minimum. A larger learning rate does not help gradient descent ``jump out'' of the bad valley here; it makes the narrower good valley impossible to settle in.
 \end{itemize}
 
 \begin{table}[htbp]
   \centering
-  \caption{Share of 601 starting values in $[-3,3]$ by outcome. The remaining $0.2\%$ is the single start $a_0 = 0$, which stays at the maximum.}
+  \caption{Share of 401 starting values in $[-2,2]$ by outcome.}
   \label{tab:lm-basins}
   \small
   \begin{tabular}{rrrrr}
     \toprule
-    $\eta$ & global min $a=-2$ & local min $a=1$ & never settles & diverges \\
+    $\eta$ & global min & worse local min & never settles & diverges \\
     \midrule
-    0.002 & 49.9\% & 49.9\% & 0\%    & 0\% \\
-    0.005 & 49.9\% & 49.9\% & 0\%    & 0\% \\
-    0.01  & 54.1\% & 45.8\% & 0\%    & 0\% \\
-    0.02  & 63.1\% & 35.1\% & 0\%    & 1.7\% \\
-    0.03  & 0.2\%  & 34.1\% & 56.2\% & 9.3\% \\
-    0.05  & 0.2\%  & 78.9\% & 0\%    & 20.8\% \\
+    0.05 & 53.1\% & 46.9\% & 0\%    & 0\% \\
+    0.10 & 56.4\% & 43.6\% & 0\%    & 0\% \\
+    0.15 & 56.4\% & 43.6\% & 0\%    & 0\% \\
+    0.20 & 52.9\% & 40.4\% & 0\%    & 6.7\% \\
+    0.25 & 0\%    & 36.7\% & 49.6\% & 13.7\% \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\paragraph{Why gradient descent stays at a local minimum.} If $L'(a_n)=0$, the update gives $a_{n+1} = a_n - \eta\cdot0 = a_n$: every critical point, including a poor local minimum, is a \textbf{fixed point}. Gradient descent only uses the slope at the current point, so it has no information about the lower valley elsewhere. Moreover, near a critical point $p$ the tangent-line approximation $L'(a)\approx L''(p)(a-p)$ gives
+\paragraph{Why gradient descent stays at a local minimum.} If $L'(a_n)=0$, the update gives $a_{n+1} = a_n - \eta\cdot0 = a_n$: every critical point, including a poor local minimum, is a \textbf{fixed point}. Gradient descent only uses the slope at the current point, so it has no information about the deeper valley elsewhere. Moreover, near a critical point $p$ the tangent-line approximation $L'(a)\approx L''(p)(a-p)$ gives
 \[
   e_{n+1} \approx \bigl(1-\eta L''(p)\bigr)\,e_n, \qquad e_n = a_n - p,
 \]
 the relation of Section~\ref{sec:lr} with $2c$ replaced by $L''(p)$.
 \begin{itemize}
-  \item At the minimum $a=1$ the factor is $1-36\eta$; for $\eta=0.002$ it is $0.928$, and the measured ratio from $a_0=1.1$ approaches it ($0.9275$ after 40 steps). Perturbations shrink, so the minimum \emph{pulls the iterate back}: it is a stable fixed point whenever $0<\eta<2/36$.
-  \item At the maximum $a=0$ the factor is $1+24\eta>1$ (predicted and measured $1.048$ for $\eta=0.002$ from $a_0=10^{-6}$): a fixed point, but an unstable one, so only the exact start $a_0=0$ stays there.
+  \item At the worse minimum the factor is $1-6.39\eta$; for $\eta=0.05$ it is $0.681$, and the ratio measured from a start $0.05$ to its right is $0.6806$. Perturbations shrink, so the minimum \emph{pulls the iterate back}: it is a stable fixed point whenever $0<\eta<2/6.39$.
+  \item At the maximum the factor is $1+3.81\eta>1$ ($1.190$ for $\eta=0.05$, predicted and measured): a fixed point, but an unstable one, so only a start exactly at the maximum stays there.
 \end{itemize}
 
 \paragraph{Escaping a poor local minimum: random restarts.} A simple remedy is the \textbf{multi-start} or random-restart method~\cite{marti2013}: run gradient descent from $k$ random starting values and keep the result with the smallest loss. If one random start reaches the global minimum with probability $p$, all $k$ independent runs miss it with probability $(1-p)^k$, so
 \[
   P(\text{success}) = 1-(1-p)^k .
 \]
-With $\eta=0.002$ and starts chosen uniformly in $[-3,3]$, the basin of $a=-2$ is exactly $[-3,0)$, half of the interval, so $p = \tfrac12$ and $P(\text{success}) = 1-2^{-k}$: three starts give $0.875$, five give $0.969$ and seven give $0.992$. A simulation with 300 repetitions per $k$ follows the formula ($0.89$ for $k=3$, $0.95$ for $k=5$, $0.99$ for $k=7$). The method has limits: each restart costs a full run (here about 140--300 steps); in many dimensions the share $p$ of good starts can be tiny; and it only helps if the learning rate lets the global minimum attract at all. With $\eta=0.05$, $p\approx0.002$, and even 10 restarts succeed with probability $0.017$.
+With $\eta=0.05$ and starts chosen uniformly in $[-2,2]$, the good starts are those left of the maximum, so $p \approx (0.127+2)/4 \approx 0.53$: three starts give $P\approx0.90$ and five give $P\approx0.98$. A simulation with 300 repetitions per $k$ follows the formula ($0.91$ for $k=3$, $0.96$ for $k=5$). The method has limits: each restart costs a full run; in many dimensions the share $p$ of good starts can be tiny; and it only helps if the learning rate lets the global minimum attract at all. With $\eta=0.25$, $p=0$ and no number of restarts helps.
 
 \paragraph{When is a local minimum good enough?} In one dimension we can draw the whole curve and compare the minima. In machine learning, with millions of parameters, the global minimum is usually not sought. For large neural networks, theory and experiments suggest that most local minima have a loss close to the global one, so a local minimum is often sufficient in practice~\cite{choromanska2015,goodfellow2016}. In our application the issue does not arise: the linear loss is a parabola with a single minimum, and a scan of the exponential loss on $[-20,0.3]$ finds only one sign change of $L'$. Its difficulties are of a different kind (Section~\ref{sec:expgd}).
 
@@ -679,9 +668,8 @@ We thank Professor Tung for enthusiastic guidance and feedback throughout the pr
 
 \begin{itemize}
   \item \textbf{Ta Thi Thao - 240162} (core math): Sections~\ref{sec:geo}--\ref{sec:compare}, notebook \path{01_core_math.ipynb}.
-  \item \textbf{Vo Thai Thao Nhi - 220252} (advanced math and research): Section~\ref{sec:limits}, notebook \path{02_local_minima.ipynb}.
-  \item \textbf{Le Thu Hang - 240116} (data and interpretation): data collection and \path{data/README.md},pharmacology background in Section~\ref{sec:data}, Sections~\ref{sec:data} and~\ref{sec:interpret}.
-  \item \textbf{Nguyen Ngoc Anh Thu - 240065} (code and experiments): \path{src/gd.py}, \path{src/models.py}, tests, notebooks \path{03_linear_fit.ipynb} and \path{04_exp_fit.ipynb}, Sections~\ref{sec:loss}--\ref{sec:expgd}.
+  \item \textbf{Le Thu Hang - 240116} (limitations of gradient descent, data and interpretation): Section~\ref{sec:limits} and notebook \path{02_local_minima.ipynb}; data collection and \path{data/README.md}; Section~\ref{sec:interpret}.
+  \item \textbf{Nguyen Ngoc Anh Thu - 240065} (application and code): Section~\ref{sec:data} (application, data, assumptions and pharmacology background), \path{src/gd.py}, \path{src/models.py}, tests, notebooks \path{03_linear_fit.ipynb} and \path{04_exp_fit.ipynb}, Sections~\ref{sec:loss}--\ref{sec:expgd}.
   \item \textbf{Nguyen Thi Hai An - 240032} (presentation and integration): interactive demo, poster, Section~\ref{sec:comparemodels}, report assembly and editing.
 \end{itemize}
 All authors reviewed the final report.

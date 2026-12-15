@@ -76,23 +76,27 @@ def test_no_formula_gd_finds_lambert_root():
 
 
 def test_double_well_critical_points():
-    for a, L, L2 in [(-2.0, 0.0, 72.0), (0.0, 32.0, -24.0), (1.0, 27.0, 36.0)]:
-        assert m.double_well_grad(a) == pytest.approx(0.0, abs=1e-12)
-        assert m.double_well_loss(a) == pytest.approx(L)
-        assert m.double_well_second_derivative(a) == pytest.approx(L2)
+    pts = [(m.DOUBLE_WELL_GLOBAL_MIN, -1.0574538, 0.4852464, "min"),
+           (m.DOUBLE_WELL_LOCAL_MAX, 0.1270508, 2.0315022, "max"),
+           (m.DOUBLE_WELL_LOCAL_MIN, 0.9304029, 1.4832515, "min")]
+    for a, a_exp, L_exp, kind in pts:
+        assert a == pytest.approx(a_exp, abs=1e-6)
+        assert m.double_well_grad(a) == pytest.approx(0.0, abs=1e-10)
+        assert m.double_well_loss(a) == pytest.approx(L_exp, abs=1e-6)
+        assert (m.double_well_second_derivative(a) > 0) == (kind == "min")
 
 
-@pytest.mark.parametrize("a", [-2.5, -1.0, 0.3, 1.7])
+@pytest.mark.parametrize("a", [-1.8, -0.5, 0.3, 1.4])
 def test_double_well_grad_matches_numeric(a):
     num = m.numeric_grad(m.double_well_loss, a, h=1e-6)
     assert m.double_well_grad(a) == pytest.approx(num, rel=1e-6)
 
 
 def test_double_well_start_decides_minimum():
-    left = gradient_descent(m.double_well_grad, a0=-0.5, eta=0.005, L=m.double_well_loss)
-    right = gradient_descent(m.double_well_grad, a0=0.5, eta=0.005, L=m.double_well_loss)
-    assert left.a_final == pytest.approx(-2.0, abs=1e-6)
-    assert right.a_final == pytest.approx(1.0, abs=1e-6)   # stuck in the worse minimum
+    left = gradient_descent(m.double_well_grad, a0=-0.5, eta=0.05, L=m.double_well_loss)
+    right = gradient_descent(m.double_well_grad, a0=0.5, eta=0.05, L=m.double_well_loss)
+    assert left.a_final == pytest.approx(m.DOUBLE_WELL_GLOBAL_MIN, abs=1e-6)
+    assert right.a_final == pytest.approx(m.DOUBLE_WELL_LOCAL_MIN, abs=1e-6)   # stuck in the worse minimum
 
 
 def test_half_life_and_bedtime():
@@ -103,7 +107,7 @@ def test_half_life_and_bedtime():
 
 def test_random_restart_finds_global_minimum():
     from src.limitations import random_restart, restart_success_probability
-    res = random_restart(m.double_well_grad, m.double_well_loss, eta=0.01, k=10,
-                         low=-3, high=3, rng=np.random.default_rng(0))
-    assert res.best_a == pytest.approx(-2.0, abs=1e-6)
+    res = random_restart(m.double_well_grad, m.double_well_loss, eta=0.05, k=10,
+                         low=-2, high=2, rng=np.random.default_rng(0))
+    assert res.best_a == pytest.approx(m.DOUBLE_WELL_GLOBAL_MIN, abs=1e-6)
     assert restart_success_probability(0.5, 3) == pytest.approx(0.875)

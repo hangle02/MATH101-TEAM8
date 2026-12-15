@@ -62,27 +62,28 @@ def no_formula_grad(a):
 
 
 def double_well_loss(a):
-    """L(a) = 3a^4 + 4a^3 - 12a^2 + 32  (Component 1.4, report Section 1.4).
+    """Tilted double well L(a) = (a^2 - 1)^2 + a/2 + 1  (Component 1.4, report Section 1.4).
 
-    Built from L'(a) = 12 a (a + 2)(a - 1): global minimum at a = -2 (L = 0),
-    local maximum at a = 0 (L = 32), worse local minimum at a = 1 (L = 27).
+    (a^2 - 1)^2 has two equally deep minima at a = -1 and a = 1; the term a/2 tilts it,
+    so the left minimum becomes the deeper (global) one and the right one the worse one.
     """
-    return 3.0 * a ** 4 + 4.0 * a ** 3 - 12.0 * a ** 2 + 32.0
+    return (a ** 2 - 1.0) ** 2 + 0.5 * a + 1.0
 
 
 def double_well_grad(a):
-    """L'(a) = 12a^3 + 12a^2 - 24a = 12 a (a + 2)(a - 1)."""
-    return 12.0 * a ** 3 + 12.0 * a ** 2 - 24.0 * a
+    """L'(a) = 4a^3 - 4a + 1/2."""
+    return 4.0 * a ** 3 - 4.0 * a + 0.5
 
 
 def double_well_second_derivative(a):
-    """L''(a) = 36a^2 + 24a - 24  (72 at -2, -24 at 0, 36 at 1)."""
-    return 36.0 * a ** 2 + 24.0 * a - 24.0
+    """L''(a) = 12a^2 - 4."""
+    return 12.0 * a ** 2 - 4.0
 
 
-DOUBLE_WELL_GLOBAL_MIN = -2.0
-DOUBLE_WELL_LOCAL_MIN = 1.0
-DOUBLE_WELL_LOCAL_MAX = 0.0
+# The critical points solve the cubic 4a^3 - 4a + 1/2 = 0, which has no simple closed form;
+# its three real roots are computed numerically (about -1.0575, 0.1271, 0.9304).
+DOUBLE_WELL_GLOBAL_MIN, DOUBLE_WELL_LOCAL_MAX, DOUBLE_WELL_LOCAL_MIN = (
+    float(r) for r in np.sort(np.roots([4.0, 0.0, -4.0, 0.5]).real))
 
 
 # ---------------------------------------------------------------------------

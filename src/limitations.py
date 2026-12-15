@@ -1,7 +1,7 @@
 """Component 1.4 helpers: which minimum does gradient descent reach?
 
 Used by notebooks/02_local_minima.ipynb with the two-minima loss
-L(a) = 3a^4 + 4a^3 - 12a^2 + 32 from src/models.py (double_well_*).
+tilted double-well loss L(a) = (a^2 - 1)^2 + a/2 + 1 from src/models.py (double_well_*).
 """
 
 from __future__ import annotations
