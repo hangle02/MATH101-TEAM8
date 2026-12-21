@@ -1,180 +1,166 @@
 # Presentation script: class presentation (slides)
 
 **Audience:** instructor and classmates who know Calculus 1 but have not read our report.
+**Slides:** `slides/coffee_slides_team8.pptx` (14 slides). The speaker notes in the deck hold a short version of this text.
 **Based on:** `report/short.tex` (same structure: Introduction, 1 Mathematical model and analysis, 2 Application, 3 Discussion).
-**Time:** 8–10 minutes of talk (about 1,450 spoken words at roughly 150 words a minute; rehearse with a timer and if you run over, shorten slide 7 (solve L′ = 0) or skip slide 15 (demo)), then 3 minutes of Q&A.
-**Speakers:** **Le Thu Hang** opens and presents the application and discussion; **Ta Thi Thao** presents the mathematical model and theory. The talk switches speaker only twice: Hang → Thao → Hang.
+**Time:** 8–10 minutes of talk (about 1,440 spoken words, roughly 9.5 minutes at 150 words a minute plus pauses for pointing; rehearse with a timer, and if you run over, shorten slide 6 (solve L′ = 0) or the demo sentence on slide 14), then 3 minutes of Q&A.
+**Speakers:** **Ta Thi Thao** opens and presents the mathematical model and theory; **Le Thu Hang** presents the application and discussion. The talk switches speaker only once: Thao → Hang.
 
-Each part starts with a **slide suggestion**: a title, what to show, and the figure file from `figures/`. Thao's part follows the guideline's own framing: first what "learning" means and why we need a loss, then the guiding question *how can derivatives improve a prediction, and when might the process fail?* The slides are not made yet, so treat these as a plan. Text in *[brackets]* is an action, not something to say.
+Each part starts with the slide it belongs to and what is on it. Text in *[brackets]* is an action, not something to say.
 
 | Slides | Part | Report section | Speaker | Time |
 |---|---|---|---|---|
-| 1–2 | Opening and the question | Introduction | Hang | 0:45 |
-| 3–8 | Mathematical model and analysis | 1.1–1.4 | Thao | 5:00 |
-| 9–15 | Application | 2.1–2.5 | Hang | 3:30 |
-| 16–17 | Discussion, demo, questions | 3 | Hang | 0:40 |
-| | **Total** | | | **9:55** |
+| 1 | Title | | Thao | 0:20 |
+| 2–7 | How a computer learns: gradient descent | Introduction, 1.1–1.4 | Thao | 5:00 |
+| 8–12 | Application: the coffee question, two models, results | 2.1–2.5 | Hang | 3:35 |
+| 13–14 | Latest coffee, discussion, thank you | 2.4, 3 | Hang | 1:10 |
+| | **Total** | | | **10:00** |
 
 ---
 
-## Opening (Hang, ~0:45)
+## Opening (Thao, ~0:20)
 
-> **Slide 1. Title.** "How does a computer learn? Gradient descent. Applied to: how long does your coffee stay in your body?" Team 8, names.
->
-> **Slide 2. The question.** A clock: coffee at 15:00, bed at 23:00, a question mark. Below it: "two unknown numbers: caffeine in the cup, speed of removal".
+> **Slide 1. Title.** "How does a computer learn?"; Team 8 and names.
 
-Good morning. We are Team 8, and our project is Project 2: how does a computer learn?
-
-*[Slide 2]*
-
-Here is our question. It is 15:00, you buy a medium coffee, and you want to sleep at 23:00. Will the caffeine still keep you awake? To answer, we need two numbers that nobody prints on the cup: how much caffeine is in it, and how fast the body removes it. A computer can learn both from published data. Thao will first explain how, and then I will come back to the coffee.
+Good afternoon. We are Team 8, and our project is Project 2: how does a computer learn? I will start with the mathematics of gradient descent, and then Hang will show an application.
 
 ---
 
 ## 1. Mathematical model and analysis (Thao, ~5:00)
 
-### What does it mean for a computer to learn? (~0:50)
+### What does it mean for a computer to learn? (~1:00)
 
-> **Slide 3. How does a computer learn?** Top: the guiding question "How can derivatives improve a prediction, and when might the process fail?" Middle: a small example table: guess a = 0.4 mg/ml predicts a Tall (354 ml) has 142 mg, the data say 210 mg, miss 68 mg. Bottom: the loss formula L(a) = (1/m) Σ (f_a(x_i) − y_i)², read as "average squared miss".
+> **Slide 2. How does a computer learn?** The guiding question as subtitle, three short statements (model, loss, hiker), and the picture of a hiker on a foggy hillside feeling the slope and stepping downhill.
 
-Thank you, Hang. Before any formulas: what does it mean for a computer to learn?
+Before any formulas: what does it mean for a computer to learn?
 
-A model is a formula with an adjustable number a, for example caffeine = a × cup volume. The computer starts with a guess for a, compares the predictions with real data, and adjusts the guess to make them better. That adjusting is the learning.
+A model is a formula with an adjustable number a. The computer starts with a guess for a, compares its predictions with the data, and adjusts the guess to make them better. That adjusting is the learning.
 
-*[Point to the example.]*
+To judge a guess we need a score, the **loss** L(a): large when the fit is poor, small when it is good. Learning means **finding the a where the loss is smallest**, the bottom of a valley.
 
-Suppose the computer guesses a = 0.4 mg per ml. It predicts that a Tall of 354 ml has about 142 mg of caffeine, but the measured value is 210 mg, so the guess misses by 68 mg. To judge a guess on all the data, we square each miss, so misses above and below both count, and average them. This is the **loss** L(a): large for a poor guess, small for a good one. Learning means **finding the a where the loss is smallest**.
+*[Point to the picture.]*
 
-So the question becomes: how can derivatives improve the guess, and when might this fail?
+But the computer cannot see the whole valley. Imagine standing on a hillside in fog. You cannot see the bottom, but you can feel which way the ground slopes under your feet. So you take a step downhill, feel the slope again, and repeat. That is **gradient descent**, and the slope is exactly what a derivative measures.
 
-### 1.1 The geometric idea (~1:00)
+So our guiding question is: how can derivatives improve a prediction, and when might the process fail?
 
-> **Slide 4. Learning = walking downhill.** The graph of the loss against a, with tangent lines and steps (figure `quadratic_geometric_idea.png`, example L(a) = 2(a − 3)² + 1), and the update rule in a box.
+### 1.1 The geometric idea (~0:50)
 
-Plotting the loss against a gives a valley with the best a at the bottom. But the computer cannot see the whole graph. Like a hiker in fog, it only feels the slope under its feet: the derivative L′(a).
+> **Slide 3. The slope tells the computer which way to step.** The loss L(a) = (1/m) Σ (f_a(x_i) − y_i)², the update rule in a box, and the animation on L(a) = 2(a − 3)² + 1 with η = 0.1.
 
-*[Point to the tangent lines.]*
+Now as formulas. For data points (x_i, y_i) and a model f_a, the loss is the average squared miss; squaring makes misses above and below both count.
 
-L′(a) is the slope of the tangent line. If it is positive, the graph rises to the right, so downhill is to the left; if it is negative, downhill is to the right. So downhill always has the sign of −L′, and the computer repeats
+*[Point to the graph.]*
+
+L′(a) is the slope of the tangent line. If it is positive, the graph rises to the right, so downhill is to the left; if it is negative, downhill is to the right. So the computer repeats
 
 **a_{n+1} = a_n − η·L′(a_n)**, with η > 0, the learning rate.
 
-The step always points downhill. It is long where the graph is steep and shrinks near the bottom, where the slope goes to zero. If L′ = 0, the guess stops moving.
+The step is long where the graph is steep and shrinks near the bottom. If L′ = 0, the guess stops moving.
 
-### Why a large step can increase the loss (~0:40)
+### 1.2 Learning-rate analysis (~1:40)
 
-> **Slide 5. Downhill is not enough.** The formula L(a_{n+1}) − L(a_n) = −η·L′(a_n)²·(1 − cη) and the figure `quadratic_small_vs_large_step.png`.
+> **Slide 4. Where the learning-rate limit comes from.** Seven numbered lines from L(a) = c(a − a*)² + d to 0 < η < 1/c.
 
-But a step that starts downhill can still end higher. The tangent line only describes the graph near a_n, so a long step can cross the bottom and land on the other side. For a parabola L(a) = c(a − a*)² + d this is exact: the change in loss is −η·L′²·(1 − cη), so the loss goes up as soon as η > 1/c. In our example, from loss 19, η = 0.1 brings it down to 7.5, but η = 0.6 pushes it up to 36.
+How long may the steps be? Take a loss that is a parabola: c says how steep it is, and a* is the bottom.
 
-### 1.2 Learning-rate analysis (~1:20)
+*[Go down the lines.]*
 
-> **Slide 6. The learning rate, exactly.** The derivation e_{n+1} = (1 − 2cη)·e_n, the five-row table of regimes (report Table 1), and the figure `quadratic_zigzag.png`.
-
-Now follow a whole run. Let e_n = a_n − a* be the error. For the parabola, L′(a_n) = 2c·e_n. Put that into the update and subtract a* from both sides:
+Its derivative at the guess a_n is 2c(a_n − a*). Put that into the update rule and subtract a* from both sides. With the error e_n = a_n − a*, every step multiplies the error by the same factor:
 
 **e_{n+1} = (1 − 2cη)·e_n**, so e_n = rⁿ·e_0 with r = 1 − 2cη.
 
 The error goes to zero exactly when |r| < 1, which gives **0 < η < 1/c**.
 
+> **Slide 5. It converges exactly when 0 < η < 1/c.** The five-row table of regimes and the animation with c = 2: η = 0.1, 0.4, 0.55.
+
 *[Point to the table, row by row.]*
 
-The value of r gives five behaviours:
-- r between 0 and 1: the guesses slide in from one side.
-- r = 0: one step lands exactly on the answer.
-- r between −1 and 0: they zigzag in.
-- r = −1: they bounce forever.
-- r below −1: they diverge.
+The value of r gives five behaviours: between 0 and 1 the guesses slide in from one side; at r = 0 one step lands on the answer; between −1 and 0 they zigzag in; at −1 they bounce forever; below −1 they diverge.
 
-Speed depends on |r|, not on η itself. η = 0.1 and η = 0.4 both need 21 steps here, so bigger steps are not always faster.
+*[Point to the animation.]*
+
+Here c = 2, so the limit is 0.5. With 0.1 the factor is 0.6 and the ball goes straight in. With 0.4 it is −0.6, so it zigzags but arrives. With 0.55 it is −1.2: each step starts downhill but overshoots the bottom and lands higher, so every jump is bigger than the last. Note that 0.1 and 0.4 both need 21 steps here: bigger steps are not always faster.
 
 ### 1.3 Gradient descent versus solving L′(a) = 0 (~0:40)
 
-> **Slide 7. Why not just solve L′(a) = 0?** Two columns. Left: L = c(a − a*)² + d, solve directly. Right: L = a² + e^a, L′ = 2a + e^a = 0 has no elementary solution, gradient descent gives −0.3517 in 77 steps.
+> **Slide 6. Why not just solve L′(a) = 0?** Left: the parabola, solved directly; L(a) = a² + e^a, where algebra gets stuck. Right: gradient descent reaching −0.3517 in 77 steps.
 
-At a minimum L′ = 0. When algebra can solve that, we get the exact answer at once, with no learning rate. For a parabola it can. But for L(a) = a² + e^a, the equation 2a + e^a = 0 has no solution in elementary functions, while gradient descent only evaluates the derivative and reaches −0.3517 to eight decimals in 77 steps. Near any minimum a smooth loss looks like a parabola with c = L″(a*)/2, so our rule still holds locally, as η < 2/L″(a*). This is why machine learning uses iteration.
+At a minimum L′ = 0. When algebra can solve that, we get the exact answer at once, with no learning rate and no start. For a parabola it can. But for L(a) = a² + e^a, the equation 2a + e^a = 0 has no solution in elementary functions, while gradient descent only evaluates the derivative and reaches −0.3517 in 77 steps. Near any minimum a smooth loss looks like a parabola with c = L″(a*)/2, so our rule still holds locally, as η < 2/L″(a*). The price is choosing η, a start and a stopping rule.
 
-### 1.4 A limitation: two local minima (~0:50)
+### 1.4 A limitation: two local minima (~0:40)
 
-> **Slide 8. The wrong valley.** L(a) = (a² − 1)² + ½a + 1, with the figure `local_minima_two_starts.png`. Bullet: 53% of starts reach the global minimum; 5 random restarts → about 98%.
+> **Slide 7. With two valleys, the start decides the answer.** L(a) = (a² − 1)² + ½a + 1, η = 0.05; starts −0.5 and 0.5; the fix 1 − 0.47⁵ ≈ 98%.
 
-The derivative points downhill locally, not towards the deepest valley. We built a loss with two valleys of different heights; the intermediate value theorem and the second-derivative test show two minima and one maximum.
+The derivative points downhill locally, not towards the deepest valley. We tilted a double well; the intermediate value theorem and the second-derivative test show two minima, at −1.057 and 0.930, and one maximum at 0.127.
 
-*[Point to the paths.]*
+*[Point to the two paths.]*
 
-With η = 0.05, starts left of the maximum reach the global minimum, and starts to the right end in the worse one, with a loss curve that flattens just like a success. The computer stays there because at any critical point L′ = 0, so a_{n+1} = a_n: it has no information about the other valley. One fix is **random restarts**. About 53% of starts succeed, so five starts succeed with probability 1 − 0.47⁵ ≈ 98%.
+With η = 0.05, the start −0.5 reaches the best valley, but 0.5 ends in the worse one. It stays there because at any minimum L′ = 0, so a_{n+1} = a_n: it has no information about the other valley. One fix is **random restarts**. About 53% of starts succeed, so five starts succeed with probability 1 − 0.47⁵ ≈ 98%.
 
-Now Hang will show how this works on real coffee data.
+Now Hang will show an application with real data.
 
 ---
 
-## 2. Application (Hang, ~3:30)
+## 2. Application (Hang, ~3:35)
 
-### 2.1 Application, data and assumptions (~0:50)
+### The question (~0:20)
 
-> **Slide 9. Two models, one parameter each.** Left: C = a·x, Starbucks brewed coffee, 4 sizes. Right: y = A·e^(a·t), Healy et al. 1991, with the figure `exp_healy_profile.png`. Bottom: the chain cup → D = a·x → D·e^(a·t) < N?
+> **Slide 8. The question.** A clock: coffee at 15:00, bed at 23:00, and 04:00, when the caffeine finally falls low enough.
 
-The first model is **C = a·x**, with a the concentration in mg/ml. It goes through the origin because an empty cup has no caffeine, and for one recipe twice the volume gives twice the caffeine. Data: four sizes of Starbucks brewed coffee; espresso drinks are excluded because their caffeine comes in whole shots.
+Thank you, Thao. Now our application. It is 15:00, you buy a medium coffee, and you want to sleep at 23:00. Will the caffeine still keep you awake? To answer, we need two numbers that nobody prints on the cup: how much caffeine is in it, and how fast the body removes it. Gradient descent can learn both from published data.
 
-The second model is **y = A·e^(a·t)** for the blood level after the peak, because the body removes caffeine at a rate proportional to the amount present. Data: the average of 16 healthy men after 200 mg (Healy et al. 1991). The level rises for the first 0.75 hours, so we fit only from the peak, start the clock there, and fix A at the measured peak, 4.13 mg/L.
+### 2.1–2.3 Two models and their results (~1:00)
 
-### 2.2–2.3 Gradient descent on the cup model (~0:50)
+> **Slide 9. Two models, each with one number to learn.** Left: C = ax on four Starbucks cups. Right: y = Ae^(at) on the Healy 1991 blood data. Both derivatives, both results, and the data sources.
 
-> **Slide 10. Cup model: theory meets data.** L(a) = c(a − a*)² + d with c = mean of x², the figure `linear_theory_zigzag.png`, and the small table η = 0.01 / 0.0265 / 0.04 / 0.053 / 0.06 → predicted and measured r.
+The first model is **C = a·x**, with a the concentration in mg/ml. It goes through the origin because an empty cup has no caffeine, and for one recipe twice the volume gives twice the caffeine. Data: four sizes of Starbucks brewed coffee.
 
-We derived both derivatives by hand and checked them numerically. The cup loss is exactly Thao's parabola, with c the mean of x², so we could predict every run in advance.
+The second model is **y = A·e^(a·t)** for the blood level after the peak, because the body removes caffeine at a rate proportional to the amount present. Data: the average of 16 healthy men after 200 mg (Healy et al. 1991). We fit only from the peak and fix A at the measured peak, 4.13 mg/L.
 
-One surprise was the units. In millilitres c is about 188,000, so even η = 0.01 explodes in three steps. Measuring in units of 100 ml gives c = 18.86, with boundaries at 0.0265 and 0.053. One learning rate in each regime behaved exactly as predicted, and the result, 0.553 mg/ml, equals the closed form.
+We derived both derivatives by hand, checked them numerically, and wrote gradient descent ourselves. The cup model learned **55 mg per 100 ml**, the same value as solving L′ = 0 by hand. The body model learned its own a, a different number with different units: −0.1434 per hour, so about 13% leaves each hour. To keep them apart we call them a_lin and a_exp. A·e^(a_exp·T) = A/2 gives the **half-life T = ln 2/|a_exp| = 4.83 hours**. The published value is 4.8 ± 1.1 hours.
 
-### Gradient descent on the body model (~0:50)
+### Learning rates on the cup data (~0:45)
 
-> **Slide 11. Body model: no formula, and traps.** The figure `exp_loss_shape_and_gd.png` (wall and plateau) and the figure `exp_starting_values.png`. Highlight: "a₀ = 0.05 → one step to a ≈ −208 → reported 'converged'".
+> **Slide 10. Theory predicted every learning rate on the cup data.** Path of a_n for three learning rates, the table of five η values, "How we chose η" and "Units matter".
 
-For the body there is no formula: L′ = 0 mixes exponentials at thirteen different times, so gradient descent is the only way.
+The cup loss is exactly Thao's parabola, with c the mean of x², so we could predict every run in advance.
 
-*[Point to the loss shape.]*
+*[Point to the table.]* We did not pick these learning rates by trial. We computed c = 18.86 first, which gives the limits 0.0265 and 0.053, and then took one value in each regime: 0.01 below the first limit, the two limits themselves, 0.04 between them, and 0.06 just above. Each run behaved exactly as predicted: the measured ratio matched 1 − 2cη to four decimals.
 
-The loss is not a parabola: a steep wall for positive a, a flat plateau for very negative a. Thao's rule holds only near the minimum, η < 2/L″ ≈ 0.027, and the start matters even more. From a₀ = 0.05 one step jumps to about −208, where the slope is almost zero, and the code reports "converged" at a meaningless value: a **false convergence**. So a small derivative does not prove a minimum, and we always check the final loss. A start from domain knowledge, a half-life of about 5 hours, so a₀ = −0.13, converges in 4 steps.
+One surprise was the units: in millilitres c is about 188,000, so even η = 0.01 explodes in three steps.
 
-### 2.4 Interpreting the results (~0:45)
+### The body model: a bad start (~0:50)
 
-> **Slide 12. What the computer learned.** Two boxes: a = 0.553 mg/ml (55 mg per 100 ml) and a = −0.1434 h⁻¹ (13% leaves per hour), with the figure `exp_fit.png`. Bottom: T = ln 2 / |a| = 4.83 h (published 4.8 ± 1.1 h).
->
-> **Slide 13. The latest coffee.** The figure `exp_bedtime.png` and the table of latest times for a 23:00 bedtime.
+> **Slide 11. A bad start can stop at a wrong answer.** The body loss (wall and plateau), the table of four starts, "False convergence" and "How we catch it".
 
-The cup model learned 0.553 mg/ml, about 55 mg per 100 ml. The body model learned a = −0.1434 per hour, so about 13% of the caffeine leaves each hour. Setting A·e^(aT) = A/2 gives the **half-life** T = ln 2 / |a| = **4.83 hours**. The published value for this study is 4.8 ± 1.1 hours.
+For the body there is no formula: L′ = 0 mixes exponentials at thirteen different times. The loss is not a parabola: a steep wall for positive a, a flat plateau for very negative a, and Thao's rule holds only near the minimum, η < 2/L″ ≈ 0.027.
 
-*[Slide 13]*
+*[Point to the row 0.05.]*
 
-Caffeine falls below a threshold N once t > ln(N/D)/a. No source gives a sleep threshold in mg, so we **assumed** N ≈ 34 mg, based on sleep advice from Gardiner et al. 2023. A Tall holds about 196 mg, needs about 13 hours, and so should be finished before 10:00 for a 23:00 bedtime. This answer is very sensitive: with other realistic half-lives and thresholds it ranges from about 7 to 24 hours.
+The start matters even more. From a₀ = 0.05 one step jumps to about −208, where the slope is almost zero, and the code reports "converged": a **false convergence**, meaning a half-life of 12 seconds. So a small slope does not prove a minimum; we check the final loss and the fitted curve. A start from a typical half-life of about 5 hours, a₀ = −0.13, converges in 4 steps.
 
 ### 2.5 Comparing the two models (~0:30)
 
-> **Slide 14. Linear versus exponential.** The comparison table (report Table 4): shape of the loss, solve L′ = 0?, learning-rate threshold, effect of the start, main trap, role of gradient descent.
+> **Slide 12. Same method, two very different losses.** The comparison table (report Table 4).
 
-To compare: the cup loss is an exact parabola, solvable directly, and gradient descent only confirms a known answer; the trap is the units. The body loss has a wall and a plateau and no formula, so gradient descent is the only way we found the answer; the traps are the start and the stopping rule.
-
-> **Slide 15. Try it yourself.** QR code to https://hangle02.github.io/MATH101-TEAM8/demo/ and a screenshot of the demo.
-
-You can try both models yourself in our demo, choose your own start and learning rate, and plan your own last coffee.
+To compare: the cup loss is an exact parabola, solvable directly, and gradient descent only confirms a known answer; the trap is the units. The body loss has a wall and a plateau and no formula, so gradient descent is the only way we found the answer; the traps are the start and the stopping rule. Neither loss has two valleys, so the trap of slide 7 does not arise here.
 
 ---
 
-## 3. Discussion (Hang, ~0:40)
+## Latest coffee and discussion (Hang, ~1:10)
 
-> **Slide 16. Discussion.** Three columns: Strengths / Limitations / Extensions, two or three short bullets each.
->
-> **Slide 17. Thank you. Questions?**
+> **Slide 13. A 15:00 Tall still leaves 69 mg at 23:00.** The caffeine curve after a Tall at 15:00, the table of latest times for a 23:00 bedtime, and Strengths / Limits / Next.
 
-Our main **strength** is that every learning-rate regime was predicted by calculus before we ran the code, then observed on real data, and our half-life matches the published one.
+Back to the cup. A Tall has 354 ml, so about 196 mg. At 23:00, eight hours later, 69 mg is left, about twice our sleep limit of 34 mg. Here the two models work together: the cup model gives the dose D = a_lin·x, and the body model says the caffeine falls below a limit N once t > ln(N/D)/a_exp, which for a Tall is 13 hours. So for a 23:00 bedtime, the last Tall should be before 10:00, or a Short before 12:47.
 
-The main **limitations** are these. The data are four cups from one chain and an average of 16 men. Real half-lives range from about 3 to 10 hours, and the threshold N is our assumption. So this is a mathematics exercise, not medical advice.
+*[Point to the three boxes.]*
 
-As an **extension**, learning A and a together would turn the derivative into a gradient with two partial derivatives, which is how real machine learning works.
+Our main **strength** is that every learning-rate regime was predicted by calculus before we ran the code, and the half-life matches the published one. The **limits**: no source gives a sleep limit in mg; we derived 34 mg from Gardiner et al. 2023, and half-lives range from about 3 to 10 hours, so this is a maths exercise, not medical advice. **Next**, learning A and a together would turn the derivative into a gradient with two partial derivatives, which is how real machine learning works.
 
-*[Slide 17]*
+> **Slide 14. Thank you! Questions?** References, the QR code to the demo, and the repository link.
 
-Thank you. We are happy to take questions.
+You can try both models in our demo with this QR code, and plan your own last coffee. To close: a derivative is enough to let a computer learn, as long as we choose the step and the start with care and check the result. Thank you. We are happy to take questions.
 
 ---
 

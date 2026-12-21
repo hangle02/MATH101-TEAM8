@@ -144,7 +144,7 @@ The guideline also allows using a log fit to pick a₀. That gives −0.134, whi
 
 ### D1. The cup model gives mg, the body model gives mg/L. How can you combine them?
 
-**Short answer.** Concentration and the amount in the body decay at the same rate a, because the amount is the concentration times a fixed body volume. So we use the learned a with the dose D in mg as the starting amount. Oral caffeine is almost completely absorbed (Blanchard & Sawers 1983).
+**Short answer.** Concentration and the amount in the body decay at the same rate a_exp, because the amount is the concentration times a fixed body volume. So we use the learned a_exp with the dose D = a_lin·x in mg as the starting amount. (a_lin and a_exp are the parameters of the two different models.) Oral caffeine is almost completely absorbed (Blanchard & Sawers 1983).
 
 **Backup.** We assume the whole dose is in the body at the peak and ignore elimination during the 0.75 h of absorption. That is at most about 10% of the dose, and it makes our waiting times slightly too long. So the error is on the safe side.
 
@@ -166,7 +166,7 @@ Real half-lives range from 2.7 to 9.9 h between people. The model shows the meth
 
 ### D4. Derive the waiting time.
 
-The amount left t hours after the peak is D·e^(a·t). Then D·e^(a·t) < N ⟺ a·t < ln(N/D) ⟺ t > ln(N/D)/a. The inequality flips because a < 0. Adding the absorption time gives the total wait t_p + ln(D/N)/|a|.
+The amount left t hours after the peak is D·e^(a_exp·t), with D = a_lin·x. Then D·e^(a_exp·t) < N ⟺ a_exp·t < ln(N/D) ⟺ t > ln(N/D)/a_exp. The inequality flips because a_exp < 0. Adding the absorption time gives the total wait t_p + ln(D/N)/|a_exp|.
 
 Example, Tall: 0.75 + ln(196/33.7)/0.1434 = 0.75 + 12.3 ≈ 13.0 h, so 15:00 + 13 h ≈ 04:00.
 
@@ -193,3 +193,7 @@ Example, Tall: 0.75 + ln(196/33.7)/0.1434 = 0.75 + 12.3 ≈ 13.0 h, so 15:00 + 1
 ## If you do not know
 
 Say what you would check: "We did not test that. We would expect … because …, and we could check it by …". The rubric explicitly gives credit for an honest, reasoned answer.
+
+### Are the two a's the same number?
+
+**Short answer.** No. Each model has its own single parameter, and the guideline calls both "a". The cup model's a_lin = 0.553 mg/ml is a concentration; the body model's a_exp = −0.1434 h⁻¹ is an elimination rate. They are learned separately, from different data, with different units. They only meet in the bedtime formula: D = a_lin·x gives the dose, and D·e^(a_exp·t) gives what is left.

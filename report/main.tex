@@ -35,7 +35,7 @@
 \section*{Introduction}
 \addcontentsline{toc}{section}{Introduction}
 
-When a computer ``learns'' from data, it usually adjusts a number in a model until the model's predictions are as close to the data as possible. The mismatch is measured by a loss: a score that is large when the fit is poor and small when it is good. Imagine standing on a hillside in fog, unable to see the bottom of the valley. You can still feel which way the ground slopes under your feet, so you take a step downhill, feel the slope again, and repeat. This is gradient descent, and the slope is exactly what a derivative measures. We study this idea with the tools of first-semester calculus and ask how the derivative guides each step, why the size of the step matters (steps that are too large overshoot the valley and can even make things worse), when it is better simply to solve for the bottom of the valley, and how the method can be fooled by a valley that is not the deepest one.
+When a computer ``learns'' from data, it usually adjusts a number in a model until the model's predictions are as close to the data as possible. The mismatch is measured by a loss: a score that is large when the fit is poor and small when it is good. Imagine standing on a hillside in fog, unable to see the bottom of the valley. You can still feel which way the ground slopes under your feet, so you take a step downhill, feel the slope again, and repeat. This is gradient descent, and the slope is exactly what a derivative measures. We study this idea with the tools of Calculus 1 and ask how the derivative guides each step, why the size of the step matters (steps that are too large overshoot the valley and can even make things worse), when it is better simply to solve for the bottom of the valley, and how the method can be fooled by a valley that is not the deepest one.
 
 We apply the method to a question students care about: if you drink coffee in the afternoon, how long does the caffeine stay in your body, and what is the latest time you can drink a cup and still fall asleep? We answer it with two simple models, each with a single number learned by gradient descent from published measurements. The first relates the size of a cup to the caffeine it contains; for Starbucks brewed coffee the method finds about 55\,mg of caffeine per 100\,ml, exactly the value given by the textbook formula, and every behaviour predicted by our theory appears in the experiments. The second describes how the body removes caffeine after the peak in the blood. Here no formula exists, so gradient descent is the only way we found the answer; it gives a half-life of about 4.8 hours, matching the published value for the same study, but only after a sensible starting guess, because a poor one can make the method stop at a completely wrong answer. Combining the two models with an assumed ``safe for sleep'' level, a medium (Tall) coffee needs about 13 hours, an answer that depends strongly on that level and on the person.
 
@@ -517,28 +517,29 @@ With the same $\eta=0.01$, gradient descent now converges to $55.3364$\,mg per 1
 \subsection{Interpreting the results}\label{sec:interpret}
 
 \paragraph{Meaning and units of $a$.}
+The two models have different parameters; where both appear we write $a_{\mathrm{lin}}$ (mg/ml) and $a_{\mathrm{exp}}$ (h$^{-1}$).
 \begin{itemize}
-  \item \textbf{Linear model:} $a = 0.553$\,mg/ml is the caffeine concentration of the drink, about \textbf{55\,mg per 100\,ml}. The USDA value for generic brewed coffee is 0.40\,mg/ml~\cite{usda}, so ``brewed coffee'' has no single concentration. The model predicts 131.1, 195.9, 261.7 and 327.0\,mg for the four sizes (published: 131.7, 209.8, 254.6, 324.2\,mg).
-  \item \textbf{Exponential model:} $a = -0.14337$\,h$^{-1}$ is the fractional elimination rate: each hour the body removes about $1-e^{a}\approx13.4\%$ of the caffeine present.
+  \item \textbf{Linear model:} $a_{\mathrm{lin}} = 0.553$\,mg/ml is the caffeine concentration of the drink, about \textbf{55\,mg per 100\,ml}. The USDA value for generic brewed coffee is 0.40\,mg/ml~\cite{usda}, so ``brewed coffee'' has no single concentration. The model predicts 131.1, 195.9, 261.7 and 327.0\,mg for the four sizes (published: 131.7, 209.8, 254.6, 324.2\,mg).
+  \item \textbf{Exponential model:} $a_{\mathrm{exp}} = -0.14337$\,h$^{-1}$ is the fractional elimination rate: each hour the body removes about $1-e^{a_{\mathrm{exp}}}\approx13.4\%$ of the caffeine present.
 \end{itemize}
 
 \paragraph{Half-life.} We look for the time $T$ after which the concentration has halved, starting from any time $t$:
 \[
-  A e^{a(t+T)} = \tfrac12 A e^{at}
-  \iff e^{aT} = \tfrac12
-  \iff T = -\frac{\ln 2}{a} = \frac{\ln 2}{|a|} \quad (a<0).
+  A e^{a_{\mathrm{exp}}(t+T)} = \tfrac12 A e^{a_{\mathrm{exp}}t}
+  \iff e^{a_{\mathrm{exp}}T} = \tfrac12
+  \iff T = -\frac{\ln 2}{a_{\mathrm{exp}}} = \frac{\ln 2}{|a_{\mathrm{exp}}|} \quad (a_{\mathrm{exp}}<0).
 \]
-$T$ depends neither on $A$ nor on $t$. With the fitted $a$, \textbf{$T = 4.83$\,h}, against the published $4.8\pm1.1$\,h for the same study~\cite{healy1991}. It also lies in the general range: DrugBank gives about 5\,h for an average adult~\cite{pubchem}, and Blanchard and Sawers measured 2.7 to 9.9\,h in 10 healthy men~\cite{blanchard1983}.
+$T$ depends neither on $A$ nor on $t$. With the fitted $a_{\mathrm{exp}}$, \textbf{$T = 4.83$\,h}, against the published $4.8\pm1.1$\,h for the same study~\cite{healy1991}. It also lies in the general range: DrugBank gives about 5\,h for an average adult~\cite{pubchem}, and Blanchard and Sawers measured 2.7 to 9.9\,h in 10 healthy men~\cite{blanchard1983}.
 
-\paragraph{The latest coffee before bed.} The caffeine left $t$ hours after the peak is $De^{at}$. For a threshold $N$,
+\paragraph{The latest coffee before bed.} A cup of volume $x$ holds $D = a_{\mathrm{lin}}x$ mg, and the caffeine left $t$ hours after the peak is $De^{a_{\mathrm{exp}}t}$. For a threshold $N$,
 \[
-  D e^{a t} < N \iff a t < \ln\frac{N}{D} \iff t > \frac{\ln(N/D)}{a} \quad(a<0),
+  D e^{a_{\mathrm{exp}} t} < N \iff a_{\mathrm{exp}} t < \ln\frac{N}{D} \iff t > \frac{\ln(N/D)}{a_{\mathrm{exp}}} \quad(a_{\mathrm{exp}}<0),
 \]
-so the latest time to drink is bedtime minus $t_{\mathrm{peak}} + \ln(N/D)/a$, where $t_{\mathrm{peak}} = 0.75$\,h is the absorption time.
+so the latest time to drink is bedtime minus $t_{\mathrm{peak}} + \ln(N/D)/a_{\mathrm{exp}}$, where $t_{\mathrm{peak}} = 0.75$\,h is the absorption time.
 
 \paragraph{Choosing $N$ (an assumption).} No source gives a ``can sleep'' threshold in mg. Gardiner et al.\ recommend drinking a typical coffee (107\,mg) at least 8.8\,h before bed~\cite{gardiner2023}. We take $N$ to be what is left of 107\,mg after 8.8\,h, of which the first 0.75\,h is absorption:
 \[
-  N = 107\,e^{a(8.8-0.75)} = 33.7\ \text{mg}.
+  N = 107\,e^{a_{\mathrm{exp}}(8.8-0.75)} = 33.7\ \text{mg}.
 \]
 By construction, a 107\,mg coffee then needs exactly 8.8\,h. Table~\ref{tab:bed} and Figure~\ref{fig:bed} give the answer for each cup size.
 

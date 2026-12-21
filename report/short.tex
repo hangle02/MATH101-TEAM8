@@ -24,8 +24,9 @@
 \large Applied to: How long does your coffee stay in your body?}
 \author{MATH101 --- Team 8\\[2pt]
 \normalsize Ta Thi Thao, Le Thu Hang, Nguyen Ngoc Anh Thu, Nguyen Thi Hai An}
-\date{\today}
+\date{December 2026}
 
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.1}\renewcommand{\floatpagefraction}{0.8}
 \begin{document}
 \maketitle
 
@@ -33,7 +34,7 @@
 \section*{Introduction}
 \addcontentsline{toc}{section}{Introduction}
 
-When a computer ``learns'' from data, it usually adjusts a number in a model until the model's predictions are as close to the data as possible. The mismatch is measured by a loss: a score that is large when the fit is poor and small when it is good. Imagine standing on a hillside in fog, unable to see the bottom of the valley. You can still feel which way the ground slopes under your feet, so you take a step downhill, feel the slope again, and repeat. This is gradient descent, and the slope is exactly what a derivative measures. Using first-semester calculus, we ask how the derivative guides each step, why steps that are too large overshoot the valley, when it is better simply to solve for the bottom, and how the method can be fooled by a valley that is not the deepest one.
+When a computer ``learns'' from data, it usually adjusts a number in a model until the model's predictions are as close to the data as possible. The mismatch is measured by a loss: a score that is large when the fit is poor and small when it is good. Imagine standing on a hillside in fog, unable to see the bottom of the valley. You can still feel which way the ground slopes under your feet, so you take a step downhill, feel the slope again, and repeat. This is gradient descent, and the slope is exactly what a derivative measures. Using only Calculus 1, we ask how the derivative guides each step, why steps that are too large overshoot the valley, when it is better simply to solve for the bottom, and how the method can be fooled by a valley that is not the deepest one.
 
 We apply the method to a question students care about: if you drink coffee in the afternoon, how long does the caffeine stay in your body, and what is the latest time you can drink a cup and still fall asleep? Two simple models, each with one number learned by gradient descent from published measurements, answer it. The first relates the size of a cup to its caffeine; for Starbucks brewed coffee the method finds about 55\,mg per 100\,ml, exactly the value of the textbook formula. The second describes how the body removes caffeine after its peak in the blood. Here no formula exists, so gradient descent is the only way we found the answer: a half-life of about 4.8 hours, matching the published value, but only after a sensible starting guess. Combining the two models with an assumed ``safe for sleep'' level, a medium (Tall) coffee needs about 13 hours, an answer that depends strongly on that level and on the person.
 
@@ -141,7 +142,7 @@ Since $L'(-2)<0<L'(-1)$, $L'(0.5)<0<L'(1)$ and $L'(0)>0$, the intermediate value
   \label{fig:healy}
 \end{figure}
 
-\paragraph{Linking the models.} The caffeine in a cup, $D=a_{\mathrm{lin}}x$, starts the elimination curve $De^{at}$; amount and concentration decay at the same rate, and oral caffeine is almost fully absorbed~\cite{blanchard1983}. We neglect elimination during the 0.75\,h of absorption, which makes our waiting times slightly too long (on the safe side). All data are published measurements; \textbf{no simulated data} are used.
+\paragraph{Linking the models.} The caffeine in a cup, $D=a_{\mathrm{lin}}x$, starts the elimination curve $De^{a_{\mathrm{exp}}t}$, where $a_{\mathrm{exp}}$ is the rate learned by the exponential model (the two models have different parameters, written $a_{\mathrm{lin}}$ and $a_{\mathrm{exp}}$ when both appear); amount and concentration decay at the same rate, and oral caffeine is almost fully absorbed~\cite{blanchard1983}. We neglect elimination during the 0.75\,h of absorption, which makes our waiting times slightly too long (on the safe side). All data are published measurements; \textbf{no simulated data} are used.
 
 \subsection{Loss functions and derivatives}\label{sec:loss}
 
@@ -159,7 +160,14 @@ $L'(a)=0$ mixes $e^{at_i}$ and $e^{2at_i}$ for 13 different times and has no clo
 
 Our own code (\path{src/gd.py}) runs $a_{n+1}=a_n-\eta L'(a_n)$ and stops when $|L'(a_n)|$ is below a tolerance, after a maximum number of steps, or on divergence; \texttt{scipy.optimize} was used only once as a cross-check.
 
-\paragraph{Linear model.} With $x$ in ml, $c=188\,624$, so Section~\ref{sec:lr} predicts divergence for any $\eta>1/c\approx5.3\times10^{-6}$; indeed $\eta=0.01$ explodes in three steps. Measuring $x$ in units of 100\,ml divides $c$ by $10^4$ ($c=18.86$, $1/c=0.053$): the curvature depends on the units, which is why machine learning normalises its inputs. From $a_0=30$, five learning rates give exactly the five regimes of Table~\ref{tab:classify}, with measured ratios $e_{n+1}/e_n$ equal to $1-2c\eta$ to four decimals (Table~\ref{tab:coffee}).
+\paragraph{Linear model.} With $x$ in ml, $c=188\,624$, so Section~\ref{sec:lr} predicts divergence for any $\eta>1/c\approx5.3\times10^{-6}$; indeed $\eta=0.01$ explodes in three steps. Measuring $x$ in units of 100\,ml divides $c$ by $10^4$ ($c=18.86$, $1/c=0.053$): the curvature depends on the units, which is why machine learning normalises its inputs. We chose the learning rates from $c$, not by trial: $c=18.86$ gives the two thresholds $1/(2c)\approx0.0265$ and $1/c\approx0.053$, and we took one value in each regime of Table~\ref{tab:classify}: a round value below the first threshold ($0.01$), the two thresholds themselves (computed exactly in the code, rounded in the table), a round value between them ($0.04$) and one just above the second ($0.06$). All runs start from the same $a_0=30$, far enough from $a_*=55.34$ for the path to be visible. The measured ratios $e_{n+1}/e_n$ equal $1-2c\eta$ to four decimals, and the step counts follow from $|e_n|=|r|^n|e_0|$ (Table~\ref{tab:coffee}, Figure~\ref{fig:linlr}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\linewidth]{linear_theory_zigzag.png}
+  \caption{Linear model ($x$ in 100\,ml): path of $a_n$ from $a_0=30$ for several learning rates (blue: converges to $a_*=55.34$\,mg per 100\,ml; red: does not).}
+  \label{fig:linlr}
+\end{figure}
 
 \begin{table}[htbp]
   \centering
@@ -221,11 +229,11 @@ The mean squared error is $0.0062$\,(mg/L)$^2$; the residuals show that the data
 
 \subsection{Interpreting the results}\label{sec:interpret}
 
-\paragraph{Meaning and units of $a$.} $a_{\mathrm{lin}}=0.553$\,mg/ml is the caffeine concentration of the drink, about 55\,mg per 100\,ml (USDA gives 0.40\,mg/ml for generic brewed coffee~\cite{usda}). $a_{\mathrm{exp}}=-0.1434$\,h$^{-1}$ is the fractional elimination rate: each hour the body removes $1-e^{a}\approx13.4\%$ of the caffeine present.
+\paragraph{Meaning and units of $a$.} $a_{\mathrm{lin}}=0.553$\,mg/ml is the caffeine concentration of the drink, about 55\,mg per 100\,ml (USDA gives 0.40\,mg/ml for generic brewed coffee~\cite{usda}). $a_{\mathrm{exp}}=-0.1434$\,h$^{-1}$ is the fractional elimination rate: each hour the body removes $1-e^{a_{\mathrm{exp}}}\approx13.4\%$ of the caffeine present.
 
-\paragraph{Half-life.} $Ae^{a(t+T)}=\tfrac12Ae^{at} \iff e^{aT}=\tfrac12 \iff T=\ln2/|a|$, independent of $A$ and $t$. We get $\mathbf{T=4.83}$\,h, against the published $4.8\pm1.1$\,h~\cite{healy1991}.
+\paragraph{Half-life.} $Ae^{a_{\mathrm{exp}}(t+T)}=\tfrac12Ae^{a_{\mathrm{exp}}t} \iff e^{a_{\mathrm{exp}}T}=\tfrac12 \iff T=\ln2/|a_{\mathrm{exp}}|$, independent of $A$ and $t$. We get $\mathbf{T=4.83}$\,h, against the published $4.8\pm1.1$\,h~\cite{healy1991}.
 
-\paragraph{The latest coffee.} Caffeine falls below a threshold $N$ when $De^{at}<N \iff t>\ln(N/D)/a$, counted after the peak. No source gives a sleep threshold in mg, so we \textbf{assume} the value implied by the advice to drink a 107\,mg coffee at least 8.8\,h before bed~\cite{gardiner2023}: $N=107\,e^{a(8.8-0.75)}=33.7$\,mg. Table~\ref{tab:bed} and Figure~\ref{fig:bed} give the result. The answer is sensitive: for a Tall coffee, a half-life of 3\,h and $N=50$\,mg give 6.7\,h, while 7\,h and $N=20$\,mg give 23.8\,h. The model is a rough guide, not a personal prescription.
+\paragraph{The latest coffee.} Caffeine falls below a threshold $N$ when $De^{a_{\mathrm{exp}}t}<N \iff t>\ln(N/D)/a_{\mathrm{exp}}$ (with $D=a_{\mathrm{lin}}x$), counted after the peak. No source gives a sleep threshold in mg, so we \textbf{assume} the value implied by the advice to drink a 107\,mg coffee at least 8.8\,h before bed~\cite{gardiner2023}: $N=107\,e^{a_{\mathrm{exp}}(8.8-0.75)}=33.7$\,mg. Table~\ref{tab:bed} and Figure~\ref{fig:bed} give the result. The answer is sensitive: for a Tall coffee, a half-life of 3\,h and $N=50$\,mg give 6.7\,h, while 7\,h and $N=20$\,mg give 23.8\,h. The model is a rough guide, not a personal prescription.
 
 \begin{figure}[htbp]
   \centering
@@ -290,7 +298,7 @@ Table~\ref{tab:models} summarises the comparison. For the \textbf{linear} model 
 \section*{Acknowledgements}
 \addcontentsline{toc}{section}{Acknowledgements}
 
-We thank Professor Tung for enthusiastic guidance and feedback throughout the project. \textbf{Use of AI:} we used Claude (Anthropic) to check derivations, debug plotting code, build the interactive demo, and draft and edit parts of the text; all mathematics, numbers, code and text were checked by the team, which takes full responsibility for the content. Software: Python with NumPy, pandas and Matplotlib; SciPy for one cross-check only. No code was adapted from other sources. A longer version of this report, with all tables and experiments, is available in the project repository.
+We thank Professor Tung for enthusiastic guidance and feedback throughout the project. \textbf{Use of AI:} we used Claude (Anthropic) to check derivations, debug plotting code, build the interactive demo, and draft and edit parts of the text; all mathematics, numbers, code and text were checked by the team, which takes full responsibility for the content. Software: Python with NumPy, pandas and Matplotlib; SciPy for one cross-check only. No code was adapted from other sources. All figures were made by the team from our notebooks. The data, code, notebooks and a longer version of this report, with all tables and experiments, are available at \url{https://github.com/hangle02/MATH101-TEAM8}.
 
 \section*{Author contributions}
 \addcontentsline{toc}{section}{Author contributions}
