@@ -114,13 +114,15 @@ Thank you, Thao. Now let's see this in action. Have you ever wondered how long a
 
 > **Slide 9. Two models, each with one number to learn.** Left: C = a_lin·x on four Starbucks cups. Right: y = A·e^(a_exp·t) on the Healy 1991 blood data. Both derivatives, both learned values with units, and the data sources.
 
-So we built two separate models, each with its own parameter to learn—so to keep them apart, we call them **a_lin** and **a_exp**, since they have completely different units.
+So we built two separate models:
 
-On the left is the cup model, **C = a_lin · x**, where **a_lin** is the caffeine concentration, measured in **mg per 100 ml**. The line passes through the origin because an empty cup has zero caffeine, and for one brew recipe, twice the volume means twice the caffeine. We fit this on four sizes of Starbucks brewed coffee.
+On the left is the cup model, **C = a_lin · x**, where **a_lin** is the caffeine concentration, measured in **mg per 100 ml**. We fit this on four sizes of Starbucks brewed coffee.
 
-On the right is the body model, **y = A · e^(a_exp · t)**, tracking blood caffeine after the peak, where **a_exp** is the decay rate, measured in **per hour (h⁻¹)**, since the body clears caffeine proportional to how much is left. Using Healy and colleagues' data—an average of 16 healthy men after 200 mg—we fit from the peak onward and fixed A at 4.13 mg/L.
+The cup model learned **a_lin = 55 mg per 100 ml** (or **0.55 mg/ml**), matching L′ = 0 by hand.
 
-We derived both derivatives by hand, checked them numerically, and coded gradient descent ourselves. The cup model learned **a_lin = 55 mg per 100 ml** (or **0.55 mg/ml**), matching L′ = 0 by hand. Meanwhile, the body model learned **a_exp = −0.1434 per hour (h⁻¹)**—meaning about 13% clears out each hour. From a_exp, we get a **half-life of 4.83 hours**, matching the published 4.8 ± 1.1 hours.
+On the right is the body model, **y = A · e^(a_exp · t)**, tracking blood caffeine after the peak, where **a_exp** is the decay rate, measured in **per hour (h⁻¹)**, since the body clears caffeine proportional to how much is left. Using data OF an average of 16 healthy men after 200 mg, we fit from the peak onward and fixed A at 4.13 mg/L.
+
+The body model learned **a_exp = −0.1434 per hour (h⁻¹)**—meaning about 13% clears out each hour. From a_exp, we get a **half-life of 4.83 hours**, matching the published 4.8 ± 1.1 hours.
 
 ### Learning rates on the cup data (~0:45)
 
@@ -128,7 +130,7 @@ We derived both derivatives by hand, checked them numerically, and coded gradien
 
 Looking closer at the cup model: its loss is an exact parabola, with c equal to the mean of x², so we could predict every run ahead of time.
 
-*[Point to the table.]* We didn't pick these learning rates by guesswork. From the data we found c = 18.86, giving the thresholds 0.0265 and 0.053. We then tested both boundaries plus one value inside each regime: 0.01, 0.04, and 0.06. Every run matched our theoretical error ratio 1 − 2cη to four decimal places.
+*[Point to the table.]* We didn't pick these learning rates by guesswork. From the data we found c = 18.86, giving the thresholds 0.0265 and 0.053. We then tested both boundaries plus one value inside each regime. Every run matched our theoretical error ratio 1 − 2cη.
 
 One fun surprise was how much units matter: if we use raw milliliters instead of 100 ml units, c shoots up to 188,000—making the curve so steep that even η = 0.01 blows up in just three steps!
 
@@ -136,7 +138,7 @@ One fun surprise was how much units matter: if we use raw milliliters instead of
 
 > **Slide 11. A bad start can stop at a wrong answer.** The body loss (wall and plateau), the table of four starts, "False convergence" and "How we catch it".
 
-The body model is much trickier. Setting L′ = 0 mixes exponentials at thirteen different times, so there's no exact formula. And instead of a parabola, the loss has a steep wall for positive a and a flat plateau on the left—so Thao's rule only holds near the minimum, η < 0.027.
+The body model is much trickier. Setting L′ = 0 mixes exponentials at thirteen different times, so there's no exact formula. And instead of a parabola, the loss has a steep wall for positive a and a flat plateau on the left—so the rule only holds near the minimum, η < 0.027
 
 *[Point to the row 0.05.]*
 
