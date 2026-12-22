@@ -112,15 +112,15 @@ Thank you, Thao. Now let's see this in action. Have you ever wondered how long a
 
 ### 2.1–2.3 Two models and their results (~1:00)
 
-> **Slide 9. Two models, each with one number to learn.** Left: C = ax on four Starbucks cups. Right: y = Ae^(at) on the Healy 1991 blood data. Both derivatives, both results, and the data sources.
+> **Slide 9. Two models, each with one number to learn.** Left: C = a_lin·x on four Starbucks cups. Right: y = A·e^(a_exp·t) on the Healy 1991 blood data. Both derivatives, both learned values with units, and the data sources.
 
-So we built two models, each with one number to learn.
+So we built two separate models, each with its own parameter to learn—so to keep them apart, we call them **a_lin** and **a_exp**, since they have completely different units.
 
-On the left is the cup model, **C = a · x**, where a is caffeine concentration. It passes through the origin because an empty cup has zero caffeine, and for one brew recipe, twice the volume means twice the caffeine. We fit this on four sizes of Starbucks brewed coffee.
+On the left is the cup model, **C = a_lin · x**, where **a_lin** is the caffeine concentration, measured in **mg per 100 ml**. The line passes through the origin because an empty cup has zero caffeine, and for one brew recipe, twice the volume means twice the caffeine. We fit this on four sizes of Starbucks brewed coffee.
 
-On the right is the body model, **y = A · e^(at)**, tracking blood caffeine after the peak, since the body clears caffeine proportional to how much is left. Using Healy and colleagues' data—an average of 16 healthy men after 200 mg—we fit from the peak onward and fixed A at 4.13 mg/L.
+On the right is the body model, **y = A · e^(a_exp · t)**, tracking blood caffeine after the peak, where **a_exp** is the decay rate, measured in **per hour (h⁻¹)**, since the body clears caffeine proportional to how much is left. Using Healy and colleagues' data—an average of 16 healthy men after 200 mg—we fit from the peak onward and fixed A at 4.13 mg/L.
 
-We derived both derivatives by hand, checked them numerically, and coded gradient descent ourselves. The cup model learned **55 mg per 100 ml**, matching L′ = 0 by hand. The body model learned **−0.1434 per hour**—about 13% cleared each hour. Calling them **a_lin** and **a_exp**, a_exp gives a **half-life of 4.83 hours**, matching the published 4.8 ± 1.1 hours.
+We derived both derivatives by hand, checked them numerically, and coded gradient descent ourselves. The cup model learned **a_lin = 55 mg per 100 ml** (or **0.55 mg/ml**), matching L′ = 0 by hand. Meanwhile, the body model learned **a_exp = −0.1434 per hour (h⁻¹)**—meaning about 13% clears out each hour. From a_exp, we get a **half-life of 4.83 hours**, matching the published 4.8 ± 1.1 hours.
 
 ### Learning rates on the cup data (~0:45)
 
@@ -146,7 +146,7 @@ Here, your starting point is critical. Starting slightly positive at a₀ = 0.05
 
 > **Slide 12. Same method, two very different losses.** The comparison table (report Table 4).
 
-Comparing the two side by side: the cup loss is a clean parabola we can solve directly, so gradient descent just confirms the answer—and the trap is units. The body loss has a wall, a plateau, and no formula, so we truly need gradient descent—and the traps are the starting point and stopping rule. Neither has two valleys, so Slide 7's local-minima trap doesn't appear here.
+Comparing the two side by side: the cup loss is a clean parabola we can solve directly, so gradient descent just confirms the answer—and the trap is units. The body loss has a wall, a plateau, and no formula, so we truly need gradient descent—and the traps are the starting point and stopping rule. Neither has two valleys, so local-minima trap doesn't appear here.
 
 ---
 
