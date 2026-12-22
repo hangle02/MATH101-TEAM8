@@ -88,7 +88,7 @@ The guideline also allows using a log fit to pick a₀. That gives −0.134, whi
 
 ### B2. How do you know it has converged?
 
-**Short answer.** The code stops when |L′(a_n)| is below a small tolerance, or after a maximum number of steps, or if a_n blows up. But the a₀ = 0.05 case shows that a small derivative does not prove a minimum, so we also check the final loss, compare with the closed form (cup) or with `scipy.optimize` (body), and look at the fitted curve.
+**Short answer.** The code stops when |L′(a_n)| is below a small tolerance (10⁻¹⁰ for the cup, 10⁻¹² for the body), or after a maximum number of steps (1000 and 10 000), or if a_n blows up (|a_n| > 10⁸ or inf). But the a₀ = 0.05 case shows that a small derivative does not prove a minimum, so we also check the final loss, compare with the closed form (cup) or with `scipy.optimize` (body), and look at the fitted curve.
 
 ---
 
